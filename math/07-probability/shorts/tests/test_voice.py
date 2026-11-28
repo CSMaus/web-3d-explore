@@ -76,7 +76,9 @@ def test_cache_note(cache):
         "lang": "en",
         "text": "The dice are fair.",
         "seconds": clip.seconds,
+        "retries": 0,
     }
+    assert clip.parts == ((0.0, clip.seconds),)
     assert clip.path.parent == cache
     assert len(clip.path.stem) == 24
 
@@ -133,6 +135,43 @@ def test_all_single():
     assert voice.speak_all(lines, "ru", source) == clips
     assert source.calls == 3
     assert [clip.seconds for clip in clips] == pytest.approx([0.5] * 3, abs=0.02)
+
+
+def test_sentence_parts(cache):
+    source = Batch()
+    clip = voice.speak_all([("b01", "Раз. Два! Три?")], "ru", source)[0]
+    assert source.asked == [["b01", "b01", "b01"]]
+    gap = settings.PART_PAUSE
+    assert [b - a for a, b in clip.parts] == pytest.approx([0.5] * 3, abs=0.02)
+    for before, after in zip(clip.parts, clip.parts[1:]):
+        assert after[0] - before[1] == pytest.approx(gap, abs=1e-3)
+    assert clip.parts[0][0] == 0.0
+    assert clip.seconds == pytest.approx(clip.parts[-1][1], abs=1e-6)
+    assert voice.seconds(clip.path) == pytest.approx(clip.seconds, abs=1e-4)
+    with wave.open(str(clip.path), "rb") as made:
+        data = array.array("h", made.readframes(made.getnframes()))
+    rate = settings.AUDIO_RATE
+    quiet = data[round(clip.parts[0][1] * rate) + 1:round(clip.parts[1][0] * rate) - 1]
+    assert quiet and not any(quiet)
+    assert voice.speak_all([("b01", "Раз. Два! Три?")], "ru", source)[0] == clip
+    assert len(source.asked) == 1
+    assert voice.speak("Два!", "ru", source).seconds == pytest.approx(0.5, abs=0.02)
+
+
+def test_silent_sentences():
+    clip = voice.speak("Раз. Два.", "ru", voice.SilentProvider())
+    one = settings.SILENT_LEAD + 4 / settings.SILENT_CHARS_PER_SECOND
+    assert clip.seconds == pytest.approx(2 * one + settings.PART_PAUSE, abs=1e-3)
+    assert len(clip.parts) == 2
+
+
+def test_print(cache, monkeypatch, capsys):
+    monkeypatch.setenv(settings.VOICE_ENV, "silent")
+    monkeypatch.setattr("sys.argv", ["voice.py", "--v", "v01_dice", "--l", "ru"])
+    voice.main()
+    rows = capsys.readouterr().out.strip().splitlines()
+    assert rows[0].split()[0] == "b01" and rows[0].split()[2] == "0"
+    assert rows[-1].split()[0] == "sum" and rows[-1].split()[2] == "0"
 
 
 def test_silent_length():

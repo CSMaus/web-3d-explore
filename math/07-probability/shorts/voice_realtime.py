@@ -3,8 +3,8 @@ import json
 import os
 import re
 import wave
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from typing import Iterable, Iterator
 
 from websockets.sync.client import connect
 
@@ -63,6 +63,7 @@ def session_event(lang: str, voice: str) -> dict:
             "output": {
                 "format": {"type": settings.REALTIME_FORMAT, "rate": settings.REALTIME_RATE},
                 "voice": voice,
+                "speed": settings.REALTIME_SPEED,
             },
         },
         "instructions": settings.READ_STYLE[lang],
@@ -125,24 +126,23 @@ class RealtimeProvider:
             socket.send(json.dumps(event))
         return collect(incoming(socket))
 
-    def take(self, socket, beat: str, text: str, lang: str, out_path) -> None:
+    def take(self, socket, beat: str, text: str, lang: str, out_path) -> int:
         heard = ""
-        for _ in range(settings.VOICE_TRIES):
+        for failed in range(settings.VOICE_TRIES):
             chunks, heard = self.read(socket, text, lang)
             if same_text(text, heard, lang):
                 pcm_to_wav(chunks, settings.REALTIME_RATE, out_path)
-                return
+                return failed
         raise VoiceMismatch(beat, text, heard)
 
-    def synth_mixed(self, lines: list[tuple]) -> None:
+    def synth_mixed(self, lines: list[tuple]) -> list[int]:
         if not lines:
-            return
+            return []
         with self.open(lines[0][2]) as socket:
-            for beat, text, lang, out_path in lines:
-                self.take(socket, beat, text, lang, out_path)
+            return [self.take(socket, beat, text, lang, out_path) for beat, text, lang, out_path in lines]
 
-    def synth_all(self, lines: list[tuple], lang: str) -> None:
-        self.synth_mixed([(beat, text, lang, out_path) for beat, text, out_path in lines])
+    def synth_all(self, lines: list[tuple], lang: str) -> list[int]:
+        return self.synth_mixed([(beat, text, lang, out_path) for beat, text, out_path in lines])
 
-    def synth(self, text: str, lang: str, out_path) -> None:
-        self.synth_all([(settings.LONE_BEAT, text, out_path)], lang)
+    def synth(self, text: str, lang: str, out_path) -> int:
+        return self.synth_all([(settings.LONE_BEAT, text, out_path)], lang)[0]

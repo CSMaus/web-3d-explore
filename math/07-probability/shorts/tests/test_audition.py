@@ -20,6 +20,13 @@ def test_plan():
     assert {t.text for t in takes} == lines
 
 
+def test_plan_voices():
+    takes = audition.plan(voices=["cedar"], folder="audition-cedar")
+    assert [t.path for t in takes] == [settings.OUT / "audition-cedar" / f"cedar-{lang}.wav" for lang in beats.LANGS]
+    assert {t.text for t in takes} == {t.text for t in audition.plan()}
+    assert {t.path.parent for t in audition.plan()} == {settings.OUT / "audition"}
+
+
 def test_plan_beat():
     _, steps = beats.load("v01_dice")
     takes = audition.plan("v01_dice", steps[1].id)

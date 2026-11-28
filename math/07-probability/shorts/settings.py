@@ -4,8 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
-MEDIA = OUT / "media"
-CACHE = ROOT / "voice_cache"
+BUILD = OUT / "n1"
+MEDIA = BUILD / "media"
+CACHE = ROOT / "voice_cache_n1"
 ENV_FILE = os.getenv("SHORT_ENV_FILE", str(ROOT.parents[1] / "web-math-fr" / ".env"))
 ENV_COMMENT, ENV_EXPORT, ENV_QUOTES = "#", "export ", ("'", '"')
 
@@ -17,8 +18,7 @@ def load_env(path: str) -> None:
         line = raw.strip()
         if not line or line.startswith(ENV_COMMENT) or "=" not in line:
             continue
-        if line.startswith(ENV_EXPORT):
-            line = line[len(ENV_EXPORT):]
+        line = line.removeprefix(ENV_EXPORT)
         key, value = (part.strip() for part in line.split("=", 1))
         if len(value) > 1 and value[0] == value[-1] and value[0] in ENV_QUOTES:
             value = value[1:-1]
@@ -40,6 +40,9 @@ STAGE_W, STAGE_H = 100, 97.5
 CAPTION_Y_PX, CAPTION_SIZE_PX = 1488, 64
 CAPTION_FONT = "DejaVu Sans"
 LEAD, TAIL, PAUSE = 0.4, 0.8, 0.35
+PART_PAUSE = 0.18
+STILL_MAX = 5.0
+PULSE_LOW = 0.7
 
 VOICE = os.getenv("SHORT_VOICE_NAME", "cedar")
 SPEECH_VOICE = "onyx"
@@ -64,16 +67,23 @@ REALTIME_MODEL = os.getenv("SHORT_REALTIME_MODEL", "gpt-realtime-2.1-mini")
 REALTIME_URL = "wss://api.openai.com/v1/realtime"
 REALTIME_RATE = 24000
 REALTIME_FORMAT = "audio/pcm"
+REALTIME_SPEED = float(os.getenv("SHORT_VOICE_SPEED", "1.05"))
 REALTIME_WAIT = 60
 VOICE_TRIES = 3
 READ_STYLE = {
-    "ru": "Прочитай вслух текст пользователя слово в слово, на языке самого текста. Голос рассказчика: мужской, низкий, спокойный, неторопливый. Ничего не добавляй и ничего не пропускай. Не комментируй текст и не отвечай на него.",
-    "en": "Read the user's text aloud word for word, in the language of the text. The voice of a narrator: male, low, calm, unhurried. Add nothing and omit nothing. Do not comment on the text and do not answer it.",
+    "ru": "Прочитай вслух текст пользователя слово в слово, на языке самого текста. Ничего не добавляй и ничего не пропускай. Не комментируй текст и не отвечай на него. Голос рассказчика: мужской, низкий, спокойный. Темп спокойный и ровный, как в обычной речи: не медленно и не торопливо. Каждое предложение произноси на одном дыхании, без паузы на запятой. Между предложениями только короткая пауза. Интонация ровная и естественная, без драматических акцентов. Темп рассказа ровный: фразы звучат связно и плавно, без паузы после каждого слова, а утверждения произносятся без вопросительной интонации.",
+    "en":"Read the user's text aloud word for word, in the language of the text. Add nothing and omit nothing. Do not comment on the text and do not answer it. The voice of a narrator: male, low, calm. The pace is calm and even, the pace of ordinary speech: neither slow nor hurried. Say each sentence in one breath, with no pause at a comma. Only a short pause between sentences. The intonation is even and natural, with no dramatic emphasis. Keep an even storytelling pace: the sentences are connected and flowing, with no pause after each word, and statements carry no questioning intonation.",
 }
 LONE_BEAT = "line"
 
 NUMBER_MARK = "0"
 SAME_LETTERS = ("ё", "е")
+EN_NUMBERS = (
+    "zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve",
+    "(?:thir|four|fif|six|seven|eigh|nine)teen",
+    "(?:twen|thir|for|fif|six|seven|eigh|nine)ty",
+    "(?:hundred|thousand|million)s?",
+)
 RU_CASES = "(?:две|двух|двум|двумя|три|трех|трем|тремя|четыре|четырех|четырем|четырьмя|пять|пяти|пятью|шесть|шести|шестью|семь|семи|семью|восемь|восьми|восемью|восьмью|девять|девяти|девятью)"
 NUMBER_WORDS = {
     "ru": "|".join((
@@ -92,17 +102,13 @@ NUMBER_WORDS = {
         "тысяч(?:а|и|е|у|ей|ью|ам|ами|ах)?",
         "милли(?:он|ард)(?:а|у|ом|е|ы|ов|ам|ами|ах)?",
     )),
-    "en": "|".join((
-        "zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve",
-        "(?:thir|four|fif|six|seven|eigh|nine)teen",
-        "(?:twen|thir|for|fif|six|seven|eigh|nine)ty",
-        "(?:hundred|thousand|million)s?",
-    )),
+    "en": "|".join(EN_NUMBERS),
 }
 
 AUDITION_VOICES = ("cedar", "ash", "echo", "ballad", "verse", "marin")
 AUDITION_VIDEO = "v01_dice"
 AUDITION_BEAT = "b01"
+AUDITION_FOLDER = "audition"
 
 LOUDNESS = "loudnorm=I=-16:TP=-1.5:LRA=11"
 LANG_ENV = "SHORT_LANG"
@@ -112,7 +118,11 @@ CAPTION_MAX_PX = 960
 CAPTION_CHAR_W = 0.62
 VIDEO_CRF = 18
 RENDER_LIMIT = int(os.getenv("SHORT_RENDER_LIMIT", "900"))
+MUX_LIMIT = int(os.getenv("SHORT_MUX_LIMIT", "180"))
+TOOL_LIMIT = int(os.getenv("SHORT_TOOL_LIMIT", "120"))
+TOOL_TAIL = 2000
 SOUND_RATE = "192k"
+SOUND_CHANNELS = 2
 VOICE_NOTE = {
     "ru": "Голос синтезирован (OpenAI).",
     "en": "The voice is AI-generated (OpenAI).",

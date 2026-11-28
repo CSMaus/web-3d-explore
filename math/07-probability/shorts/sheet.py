@@ -1,27 +1,27 @@
 import argparse
 import io
-import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import external
 import settings
 import timeline
 
 
 def frame(path, at: float) -> Image.Image:
-    shot = subprocess.run([
+    shot = external.run([
         settings.FFMPEG, "-v", "error", "-ss", f"{at:.3f}", "-i", str(path),
         "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-",
-    ], capture_output=True, check=True)
+    ])
     return Image.open(io.BytesIO(shot.stdout)).convert("RGB")
 
 
 def probe(path) -> str:
-    seen = subprocess.run([
+    seen = external.run([
         settings.FFPROBE, "-v", "error", "-select_streams", "v:0",
         "-show_entries", "stream=width,height:format=duration", "-of", "csv=p=0", str(path),
-    ], capture_output=True, text=True, check=True)
+    ], text=True)
     return " ".join(seen.stdout.split())
 
 

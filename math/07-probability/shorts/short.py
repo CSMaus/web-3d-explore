@@ -1,10 +1,13 @@
+import json
 import os
 from contextlib import contextmanager
 from dataclasses import dataclass
 
-from manim import FadeIn, FadeOut, Scene, config
+from manim import FadeIn, FadeOut, Scene, config, there_and_back
 
 import beats
+import captions
+import chunks
 import layout
 import settings
 import timeline
@@ -24,12 +27,22 @@ class BeatTime:
     seconds: float
     speech: float
     start: float = 0.0
+    parts: tuple[tuple[float, float], ...] = ()
+    text: str = ""
+    lang: str = beats.LANGS[0]
 
     def share(self, f: float) -> float:
         return self.seconds * f
 
     def at(self, f: float) -> float:
         return self.start + self.seconds * f
+
+    def said(self, i: int) -> float:
+        return self.parts[i][0]
+
+    def word(self, i: int, n: int) -> float:
+        begin, end = self.parts[i]
+        return captions.placed(chunks.sentences(self.text)[i], self.lang, begin, end)[n].start
 
 
 def pick_top(spec: str, lang: str, **values) -> str | None:
@@ -61,6 +74,26 @@ def dec(v: float, places: int, lang: str) -> str:
 class Short(Scene):
     video = ""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.still = []
+        self.current = ""
+
+    def render(self, preview: bool = False):
+        try:
+            return super().render(preview)
+        except BaseException:
+            self.release()
+            raise
+
+    # an error inside an animation leaves manim's frame writer thread waiting, and the process never exits
+    def release(self) -> None:
+        writer = self.renderer.file_writer
+        thread = getattr(writer, "writer_thread", None)
+        if thread is not None and thread.is_alive():
+            writer.queue.put((-1, None))
+            thread.join()
+
     def setup(self):
         self.lang = os.getenv(settings.LANG_ENV, beats.LANGS[0])
         self.timeline = timeline.load_or_build(self.video, self.lang)
@@ -77,15 +110,23 @@ class Short(Scene):
 
     def hold(self, until: float) -> None:
         gap = until - self.now()
+        if gap > settings.STILL_MAX:
+            self.still.append((self.current, round(self.now(), PLACES), round(gap, PLACES)))
         if gap >= self.frame():
             self.wait(gap)
+
+    def pulse(self, thing, until: float) -> None:
+        gap = until - self.now()
+        if gap >= self.frame():
+            self.play(thing.animate(rate_func=there_and_back).fade(1 - settings.PULSE_LOW), run_time=gap)
 
     @contextmanager
     def beat(self, id: str):
         slot = self.timeline[id]
         self.hold(slot.start)
+        self.current = id
         length = round(slot.end - slot.start, PLACES)
-        yield BeatTime(seconds=length, speech=slot.speech, start=slot.start)
+        yield BeatTime(length, slot.speech, slot.start, slot.parts, slot.text, self.timeline.lang)
         if self.now() - slot.end > self.frame():
             took = self.now() - slot.start
             raise BeatOverrun(f"{id}: animations took {took:.2f} s, the beat has {length:.2f} s")
@@ -126,3 +167,6 @@ class Short(Scene):
 
     def finish(self) -> None:
         self.hold(self.timeline.total)
+        path = timeline.folder(self.timeline.video, self.timeline.lang) / "still.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.still, indent=2), encoding="utf-8")

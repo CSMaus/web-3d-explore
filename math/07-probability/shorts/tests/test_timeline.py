@@ -87,3 +87,39 @@ def test_save_load():
     timeline.save(made)
     assert timeline.load("probe", "ru") == made
     assert timeline.load_or_build("probe", "ru") == made
+
+
+def joined(monkeypatch):
+    steps = [beats.Beat("b01", ru="Раз. Два.", en="Раз. Два."), beats.Beat("b02", ru="Три.", en="Три.")]
+    monkeypatch.setattr(beats, "load", lambda video: ({"ru": "Проба", "en": "Probe"}, steps))
+    return timeline.build("probe", "ru", Tone())
+
+
+def test_parts(monkeypatch):
+    made = joined(monkeypatch)
+    first, second = made.slots
+    assert first.parts[0] == (0.4, pytest.approx(1.4, abs=0.02))
+    assert first.parts[1][0] - first.parts[0][1] == pytest.approx(settings.PART_PAUSE, abs=2e-3)
+    assert first.parts[1][1] == pytest.approx(first.start + first.speech, abs=2e-3)
+    assert first.speech == pytest.approx(3.0 + settings.PART_PAUSE, abs=0.03)
+    assert second.parts == ((second.start, pytest.approx(second.start + 0.5, abs=0.02)),)
+    timeline.save(made)
+    back = timeline.load("probe", "ru")
+    assert back == made
+    assert isinstance(back.slots[0].parts, tuple) and isinstance(back.slots[0].parts[0], tuple)
+
+
+def test_parts_mix(monkeypatch):
+    made = joined(monkeypatch)
+    line = timeline.mix(made, Tone())
+    slot = made.slots[0]
+    for a, b in slot.parts:
+        assert line[round(a * RATE) + 1] != 0
+    gap = line[round(slot.parts[0][1] * RATE) + 2:round(slot.parts[1][0] * RATE) - 2]
+    assert gap and not any(gap)
+
+
+def test_build_folder():
+    assert settings.BUILD == settings.OUT / "n1"
+    assert settings.MEDIA.parent == settings.BUILD
+    assert settings.CACHE == settings.ROOT / "voice_cache_n1"

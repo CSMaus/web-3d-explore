@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 import assemble
@@ -32,6 +34,7 @@ def test_plain_command():
     assert after(cmd, "-c:v") == ["libx264"] and after(cmd, "-crf") == ["18"]
     assert after(cmd, "-pix_fmt") == ["yuv420p"]
     assert after(cmd, "-c:a") == ["aac"] and after(cmd, "-b:a") == ["192k"]
+    assert after(cmd, "-ac") == ["2"]
 
 
 def test_pitch_command():
@@ -54,9 +57,16 @@ def test_scene_unnamed(tmp_path, monkeypatch):
 
 def test_describe(monkeypatch):
     monkeypatch.setenv(settings.VOICE_ENV, "silent")
-    assert assemble.describe("v01_dice", "en") == "Why seven comes up most\nTwo dice, thrown five thousand times.\n"
+    assert assemble.describe("v01_dice", "en") == "Why seven comes up most\nThe game is simple: two dice are thrown and the two numbers are added.\n"
     monkeypatch.setenv(settings.VOICE_ENV, "speech")
     assert assemble.describe("v01_dice", "ru").splitlines()[-1] == "Голос синтезирован (OpenAI)."
+
+
+def test_build_paths():
+    assert assemble.OUT == Path("out") / "n1"
+    assert assemble.MEDIA == Path("out") / "n1" / "media"
+    assert timeline.OUT == settings.ROOT / "out" / "n1"
+    assert timeline.folder("v01_dice", "ru") == settings.ROOT / "out" / "n1" / "v01_dice" / "ru"
 
 
 def test_sheet_moments():

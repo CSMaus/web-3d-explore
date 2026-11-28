@@ -51,20 +51,27 @@ def letters(word: str) -> int:
     return max(1, len(re.sub(r"[^\w]", "", word, flags=re.UNICODE)))
 
 
+def placed(text: str, lang: str, begin: float, end: float) -> list[Event]:
+    parts = chunks.chunks(text, lang)
+    spans = []
+    for part, share in zip(parts, chunks.weights(parts)):
+        words = tuple(part.split())
+        total = sum(letters(w) for w in words)
+        spans += [(words, lit, share * letters(w) / total) for lit, w in enumerate(words)]
+    out, done, length = [], 0.0, end - begin
+    for at, (words, lit, share) in enumerate(spans):
+        start = begin + length * done
+        done = 1.0 if at == len(spans) - 1 else done + share
+        out.append(Event(start, begin + length * done, words, lit))
+    return out
+
+
 def events(timeline: Timeline) -> list[Event]:
     out = []
     for slot in timeline.slots:
-        parts = chunks.chunks(slot.text, timeline.lang)
-        spans = []
-        for part, share in zip(parts, chunks.weights(parts)):
-            words = tuple(part.split())
-            total = sum(letters(w) for w in words)
-            spans += [(words, lit, share * letters(w) / total) for lit, w in enumerate(words)]
-        done = 0.0
-        for at, (words, lit, share) in enumerate(spans):
-            start = slot.start + slot.speech * done
-            done = 1.0 if at == len(spans) - 1 else done + share
-            out.append(Event(start, slot.start + slot.speech * done, words, lit))
+        spoken = list(zip(chunks.sentences(slot.text), slot.parts))
+        for text, (begin, end) in spoken or [(slot.text, (slot.start, slot.start + slot.speech))]:
+            out += placed(text, timeline.lang, begin, end)
     return out
 
 

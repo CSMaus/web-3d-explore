@@ -54,7 +54,12 @@ def test_session_event():
     assert "model" not in session
     assert session["output_modalities"] == ["audio"]
     assert session["audio"]["input"] == {"turn_detection": None}
-    assert session["audio"]["output"] == {"format": {"type": "audio/pcm", "rate": 24000}, "voice": "ash"}
+    assert session["audio"]["output"] == {
+        "format": {"type": "audio/pcm", "rate": 24000},
+        "voice": "ash",
+        "speed": settings.REALTIME_SPEED,
+    }
+    assert 0.25 <= settings.REALTIME_SPEED <= 1.5
     assert session["instructions"] == settings.READ_STYLE["ru"]
 
 
@@ -129,6 +134,31 @@ def test_retries_pass(monkeypatch, tmp_path):
     for _, _, path in lines:
         with wave.open(str(path), "rb") as made:
             assert (made.getframerate(), made.getnframes()) == (24000, 2400)
+
+
+def test_retries_count(monkeypatch, tmp_path):
+    wire(monkeypatch, ["Раз.", "Кубики.", "Кубики нечестные.", "Кубики честные."])
+    lines = [("b01", "Раз.", tmp_path / "a.wav"), ("b02", "Кубики честные.", tmp_path / "b.wav")]
+    assert voice_realtime.RealtimeProvider().synth_all(lines, "ru") == [0, 2]
+
+
+def test_sentence_retry(monkeypatch, tmp_path):
+    monkeypatch.setattr(voice, "CACHE", tmp_path / "voice_cache")
+    tone = (b"\x00\x30" * 2400)
+    asked, heard = [], iter(["Кубики.", "Кубики честные.", "Клетка пуста."])
+    monkeypatch.setattr(voice_realtime.RealtimeProvider, "open", lambda self, lang: contextlib.nullcontext())
+
+    def reading(self, socket, text, lang):
+        asked.append(text)
+        return [tone], next(heard)
+
+    monkeypatch.setattr(voice_realtime.RealtimeProvider, "read", reading)
+    source = voice_realtime.RealtimeProvider()
+    clip = voice.speak_all([("b01", "Кубики честные. Клетка пуста.")], "ru", source)[0]
+    assert asked == ["Кубики честные.", "Кубики честные.", "Клетка пуста."]
+    assert len(clip.parts) == 2
+    assert voice.retries(source, "ru", "Кубики честные. Клетка пуста.") == 1
+    assert voice.retries(source, "ru", "Клетка пуста.") == 0
 
 
 def test_synth_single(monkeypatch, tmp_path):
