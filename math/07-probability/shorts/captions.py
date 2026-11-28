@@ -51,27 +51,43 @@ def letters(word: str) -> int:
     return max(1, len(re.sub(r"[^\w]", "", word, flags=re.UNICODE)))
 
 
+def placed(text: str, lang: str, begin: float, end: float) -> list[Event]:
+    parts = chunks.chunks(text, lang)
+    spans = []
+    for part, share in zip(parts, chunks.weights(parts)):
+        words = tuple(part.split())
+        total = sum(letters(w) for w in words)
+        spans += [(words, lit, share * letters(w) / total) for lit, w in enumerate(words)]
+    out, done, length = [], 0.0, end - begin
+    for at, (words, lit, share) in enumerate(spans):
+        start = begin + length * done
+        done = 1.0 if at == len(spans) - 1 else done + share
+        out.append(Event(start, begin + length * done, words, lit))
+    return out
+
+
 def events(timeline: Timeline) -> list[Event]:
     out = []
     for slot in timeline.slots:
-        parts = chunks.chunks(slot.text, timeline.lang)
-        spans = []
-        for part, share in zip(parts, chunks.weights(parts)):
-            words = tuple(part.split())
-            total = sum(letters(w) for w in words)
-            spans += [(words, lit, share * letters(w) / total) for lit, w in enumerate(words)]
-        done = 0.0
-        for at, (words, lit, share) in enumerate(spans):
-            start = slot.start + slot.speech * done
-            done = 1.0 if at == len(spans) - 1 else done + share
-            out.append(Event(start, slot.start + slot.speech * done, words, lit))
+        spoken = list(zip(chunks.sentences(slot.text), slot.parts))
+        for text, (begin, end) in spoken or [(slot.text, (slot.start, slot.start + slot.speech))]:
+            out += placed(text, timeline.lang, begin, end)
     return out
+
+
+def fitted(words) -> int:
+    full = settings.CAPTION_SIZE_PX
+    width = len(" ".join(words)) * full * settings.CAPTION_CHAR_W
+    return full if width <= settings.CAPTION_MAX_PX else int(full * settings.CAPTION_MAX_PX / width)
 
 
 def line(event: Event) -> str:
     lit, plain = ass_colour(settings.INK), ass_colour(settings.MUTED)
     words = [f"{{\\c{lit}}}{w}{{\\c{plain}}}" if i == event.lit else w for i, w in enumerate(event.words)]
     place = f"{{\\an5\\pos({settings.PIXEL_W // 2},{settings.CAPTION_Y_PX})}}"
+    size = fitted(event.words)
+    if size < settings.CAPTION_SIZE_PX:
+        place += f"{{\\fs{size}}}"
     return f"Dialogue: 0,{stamp(event.start)},{stamp(event.end)},{STYLE},,0,0,0,,{place}{' '.join(words)}"
 
 

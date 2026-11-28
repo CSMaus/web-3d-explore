@@ -22,8 +22,8 @@ def test_sentences(video, lang):
     for beat in steps:
         parts = chunks.sentences(beat.say(lang))
         sizes = [len(p.split()) for p in parts]
-        assert max(sizes) <= 8, f"{video} {beat.id} {lang}"
-        assert len(parts) <= 2 or set(sizes) == {1}, f"{video} {beat.id} {lang}"
+        assert max(sizes) <= 24, f"{video} {beat.id} {lang}"
+        assert len(parts) <= 3 or set(sizes) == {1}, f"{video} {beat.id} {lang}"
 
 
 @pytest.mark.parametrize("video, lang", CASES)
@@ -37,7 +37,7 @@ def test_signs(video, lang):
 def test_word_total(video, lang):
     _, steps = beats.load(video)
     total = sum(len(b.say(lang).split()) for b in steps)
-    assert 85 <= total <= 160, total
+    assert 220 <= total <= 420, total
 
 
 @pytest.mark.parametrize("video, lang", CASES)

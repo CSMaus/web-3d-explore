@@ -1,5 +1,4 @@
 import json
-import subprocess
 import sys
 import wave
 from array import array
@@ -7,10 +6,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import beats
+import external
 import settings
 import voice
 
-OUT = settings.OUT
+OUT = settings.BUILD
 PLACES = 3
 
 
@@ -21,6 +21,7 @@ class Slot:
     start: float
     speech: float
     end: float
+    parts: tuple[tuple[float, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -43,13 +44,15 @@ def folder(video: str, lang: str) -> Path:
 
 def build(video: str, lang: str, provider=None) -> Timeline:
     _, steps = beats.load(video)
+    lines = [(beat.id, beat.say(lang)) for beat in steps]
+    clips = voice.speak_all(lines, lang, provider)
     slots = []
     at = settings.LEAD
-    for beat in steps:
-        text = beat.say(lang)
-        speech = round(voice.speak(text, lang, provider).seconds, PLACES)
+    for beat, (_, text), clip in zip(steps, lines, clips):
+        speech = round(clip.seconds, PLACES)
         end = round(at + speech + beat.pause, PLACES)
-        slots.append(Slot(beat.id, text, round(at, PLACES), speech, end))
+        parts = tuple((round(at + a, PLACES), round(at + b, PLACES)) for a, b in clip.parts)
+        slots.append(Slot(beat.id, text, round(at, PLACES), speech, end, parts))
         at = end
     return Timeline(video, lang, tuple(slots), round(at + settings.TAIL, PLACES))
 
@@ -63,7 +66,7 @@ def save(timeline: Timeline) -> Path:
 
 def load(video: str, lang: str) -> Timeline:
     raw = json.loads((folder(video, lang) / "timeline.json").read_text(encoding="utf-8"))
-    slots = tuple(Slot(**slot) for slot in raw["slots"])
+    slots = tuple(Slot(**slot | {"parts": tuple(tuple(p) for p in slot.get("parts", ()))}) for slot in raw["slots"])
     return Timeline(raw["video"], raw["lang"], slots, raw["total"])
 
 
@@ -106,8 +109,8 @@ def track(timeline: Timeline, path, provider=None) -> Path:
         return path
     raw = path.with_name(f"{path.stem}_raw{path.suffix}")
     voice.write_wav(raw, line.tobytes())
-    subprocess.run([
+    external.run([
         settings.FFMPEG, "-y", "-v", "error", "-i", str(raw), "-af", settings.LOUDNESS,
         "-ac", "1", "-ar", str(settings.AUDIO_RATE), "-c:a", "pcm_s16le", str(path),
-    ], check=True)
+    ])
     return path

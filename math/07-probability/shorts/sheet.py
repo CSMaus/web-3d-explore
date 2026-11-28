@@ -1,20 +1,28 @@
 import argparse
 import io
-import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import external
 import settings
 import timeline
 
 
 def frame(path, at: float) -> Image.Image:
-    shot = subprocess.run([
+    shot = external.run([
         settings.FFMPEG, "-v", "error", "-ss", f"{at:.3f}", "-i", str(path),
         "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-",
-    ], capture_output=True, check=True)
+    ])
     return Image.open(io.BytesIO(shot.stdout)).convert("RGB")
+
+
+def probe(path) -> str:
+    seen = external.run([
+        settings.FFPROBE, "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height:format=duration", "-of", "csv=p=0", str(path),
+    ], text=True)
+    return " ".join(seen.stdout.split())
 
 
 def moments(made: timeline.Timeline) -> list[tuple[str, float]]:
@@ -45,6 +53,7 @@ def main() -> None:
     out_path = timeline.folder(video, lang) / "sheet.png"
     count = sheet(args.v, out_path, made)
     print(f"{out_path} {count} frames")
+    print(f"video {probe(args.v)} timeline {made.total}")
 
 
 if __name__ == "__main__":
