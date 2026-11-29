@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Swatch, Text } from "@kit/index";
+import { Button, Swatch, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Caption } from "@/components/Caption";
 import { Equations } from "@/components/Equations";
@@ -17,6 +17,7 @@ import { L } from "@/lib/lang";
 import { UNIT, block, frame, label, pane, split } from "@/lib/panes";
 import { TOPIC } from "@/lib/probability";
 import { useRunner } from "@/lib/runner";
+import { num } from "@/lib/storyline";
 import * as scene from "@/scenes/probability/test";
 import type { Values } from "@/scenes/probability/test";
 import { STEPS as STORY } from "@/storylines/probability/test";
@@ -34,17 +35,16 @@ const ROWS = 200;
 /** one step tests this many people, two rows of the block */
 const BATCH = 1000;
 const STEPS = PEOPLE / BATCH;
-const ILL_LEAST = 1;
-const ILL_MOST = 300;
-
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
-    case "prevalence":
+    case "common":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Ill people in every 1000")} min={ILL_LEAST} max={ILL_MOST} step={1} value={values.per1000} format={(v) => String(Math.round(v))} onChange={(v) => change({ per1000: Math.round(v) })} />
+          <Slider label={L("How common the illness is")} min={0} max={scene.RATES.length - 1} step={1} value={scene.rateIndex(values)} format={(v) => L("1 in {{n}}", { n: num(scene.RATES[Math.round(v)] ?? scene.DEFAULTS.per) })} onChange={(v) => change(scene.setRate(values, v))} />
         </div>
       );
+    case "again":
+      return <Button onClick={() => change(scene.testAgain(values))}>{L("Test again")}</Button>;
   }
 }
 
@@ -86,7 +86,8 @@ function TestPage() {
   return (
     <TaskPage
       title={system?.name ?? L("A positive test")}
-      job={L("After a positive test result, how likely is the disease?")}
+      job={L("An accurate test says \"ill\". How far can that be trusted?")}
+      lead={L("The answer depends on more than the test. The rule for counting it is called Bayes' rule, and the page builds it from dots.")}
       story={<StoryOf steps={STORY} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

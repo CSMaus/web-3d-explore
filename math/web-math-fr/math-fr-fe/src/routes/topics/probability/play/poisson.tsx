@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Swatch, Text } from "@kit/index";
+import { Button, Swatch, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Caption } from "@/components/Caption";
 import { Equations } from "@/components/Equations";
@@ -29,16 +29,19 @@ export const Route = createFileRoute("/topics/probability/play/poisson")({
 });
 
 const SHOWN = 12;
-const MEAN_LEAST = 0.5;
-const MEAN_MOST = 6;
-const MEAN_STEP = 0.5;
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
-    case "mean":
+    case "finer":
+      return (
+        <Button disabled={!scene.canCut(values)} onClick={() => change(scene.cutMore(values))}>
+          {L("Cut finer")}
+        </Button>
+      );
+    case "rate":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Average number of calls a minute")} min={MEAN_LEAST} max={MEAN_MOST} step={MEAN_STEP} value={values.mean} format={(v) => v.toFixed(1)} onChange={(v) => change({ mean: v })} />
+          <Slider label={L("Average number of calls")} min={scene.RANGE.min} max={scene.RANGE.max} step={scene.RANGE.step} value={values.mean} format={(v) => v.toFixed(1)} onChange={(v) => change({ ...values, mean: Math.round(v / scene.RANGE.step) * scene.RANGE.step })} />
         </div>
       );
   }
@@ -75,7 +78,8 @@ function PoissonPage() {
   return (
     <TaskPage
       title={system?.name ?? L("Rare events: a minute with no call")}
-      job={L("A call centre gets three calls a minute on average. How often does a minute pass with no call?")}
+      job={L("A call centre gets 3 calls a minute on average. How often is a whole minute silent?")}
+      lead={L("About 1 minute in 20, and the number e turns up by itself.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

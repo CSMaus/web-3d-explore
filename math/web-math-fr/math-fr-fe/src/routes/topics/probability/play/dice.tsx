@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Text } from "@kit/index";
+import { Button, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Caption } from "@/components/Caption";
 import { Choices } from "@/components/Choices";
@@ -35,10 +35,12 @@ const OPTIONS = SUMS.map((s) => ({ id: String(s), label: String(s) }));
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
+    case "throw":
+      return <Button onClick={() => change({ ...values, roll: values.roll + 1 })}>{L("Throw the dice")}</Button>;
     case "sum":
       return (
-        <OptionGroup title={L("Sum of the two dice")} note={L("Each button lights the cells of the grid that give that sum.")}>
-          <Choices options={OPTIONS} value={String(values.sum)} onPick={(id) => change({ sum: Number(id) })} />
+        <OptionGroup title={L("Sum of the two dice")}>
+          <Choices options={OPTIONS} value={String(values.sum)} onPick={(id) => change({ ...values, sum: Number(id) })} />
         </OptionGroup>
       );
   }
@@ -81,7 +83,8 @@ function DicePage() {
   return (
     <TaskPage
       title={system?.name ?? L("Two dice: why 7 comes up six times as often as 2")}
-      job={L("When two dice are thrown, why does a sum of 7 come up six times as often as a sum of 2?")}
+      job={L("Two fair dice are thrown. Why does the sum 7 come up six times as often as 2?")}
+      lead={L("By the end, a probability is a count of equally likely cases.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

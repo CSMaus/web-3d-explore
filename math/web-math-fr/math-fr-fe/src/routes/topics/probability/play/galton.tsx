@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Swatch, Text } from "@kit/index";
+import { Button, Swatch, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Caption } from "@/components/Caption";
 import { Equations } from "@/components/Equations";
@@ -30,16 +30,19 @@ export const Route = createFileRoute("/topics/probability/play/galton")({
 
 const MOST = 5000;
 const TRAIL = 6;
-const TILT_LEAST = 0.2;
-const TILT_MOST = 0.8;
-const TILT_STEP = 0.05;
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
-    case "tilt":
+    case "drop":
+      return (
+        <Button disabled={!scene.canDrop(values)} onClick={() => change(scene.dropMore(values))}>
+          {L("Drop {{n}} balls", { n: scene.BALLS })}
+        </Button>
+      );
+    case "rows":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Tilt: chance of going right")} min={TILT_LEAST} max={TILT_MOST} step={TILT_STEP} value={values.p} format={(v) => v.toFixed(2)} onChange={(v) => change({ p: v })} />
+          <Slider label={L("Number of rows")} min={scene.RANGE.min} max={scene.RANGE.max} step={1} value={values.rows} format={(v) => String(Math.round(v))} onChange={(v) => change({ ...values, rows: Math.round(v) })} />
         </div>
       );
   }
@@ -81,7 +84,8 @@ function GaltonPage() {
   return (
     <TaskPage
       title={system?.name ?? L("The Galton board")}
-      job={L("Why do balls falling at random always pile up in the same shape?")}
+      job={L("A ball falls through rows of pegs and bounces left or right at random. Where does it land?")}
+      lead={L("One ball cannot be predicted. A pile of many always takes the same shape, the bell.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

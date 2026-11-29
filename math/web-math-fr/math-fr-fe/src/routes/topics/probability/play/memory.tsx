@@ -34,14 +34,12 @@ const BATCH = 100;
 const STEPS = COUNT / BATCH;
 const SPAN = 40;
 const BINS = 20;
-const WAITED_MOST = 30;
-
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
     case "waited":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Already waited, in minutes")} min={0} max={WAITED_MOST} step={1} value={values.waited} format={(v) => String(Math.round(v))} onChange={(v) => change({ waited: Math.round(v) })} />
+          <Slider label={L("Already waited, min")} min={0} max={scene.MOST_WAITED} step={1} value={values.waited} format={(v) => String(Math.round(v))} onChange={(v) => change({ waited: Math.round(v) })} />
         </div>
       );
   }
@@ -81,7 +79,8 @@ function MemoryPage() {
   return (
     <TaskPage
       title={system?.name ?? L("Waiting that forgets the past")}
-      job={L("After ten minutes of waiting for a taxi, how much longer is the wait?")}
+      job={L("Free taxis pass at random, one in 10 minutes on average. Someone has already waited 10 minutes. How much longer?")}
+      lead={L("10 more minutes on average, the same as at the very start.")}
       story={<StoryOf steps={STORY} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

@@ -1,6 +1,9 @@
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import type { AnyRouter } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 import { Button, Text, Heading, Panel, Verdict as KitVerdict } from "@kit/index";
 import { L } from "@/lib/lang";
+import { nextPage } from "@/lib/sequence";
 
 const LAB = "lab";
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -12,11 +15,13 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
  *
  * `result` comes first in the right column and is the visible outcome of the
  * job, in words a person can check against the picture. the measured numbers
- * follow it, never lead it.
+ * follow it, never lead it. `lead`, when given, is one sentence under the question saying where
+ * the page leads.
  */
 type Props = {
   title: string;
   job: string;
+  lead?: string;
   input: ReactNode;
   run: ReactNode;
   picture: ReactNode;
@@ -62,11 +67,35 @@ export function ToLab(): JSX.Element {
   );
 }
 
-export function TaskPage({ title, job, input, run, picture, result, more, below, story }: Props) {
+function NextLink(): JSX.Element | null {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const next = nextPage(path);
+  if (!next) return null;
+  return (
+    <span data-slot="story-next">
+      <Button variant="outline" asChild>
+        <Link to={next.to}>{L("Next page")}</Link>
+      </Button>
+    </span>
+  );
+}
+
+/** the link to the next page of the topic, at the end of a story; nothing after a topic's last page or outside a router */
+export function ToNext(): JSX.Element | null {
+  const router: AnyRouter | undefined = useRouter({ warn: false });
+  return router ? <NextLink /> : null;
+}
+
+export function TaskPage({ title, job, lead, input, run, picture, result, more, below, story }: Props) {
   return (
     <>
       <Heading className="mt-4">{title}</Heading>
       <Text kind="body" as="p" data-slot="task-job" className="mt-2 max-w-2xl">{job}</Text>
+      {lead ? (
+        <Text kind="note" as="p" data-slot="task-lead" className="mt-1 max-w-2xl">
+          {lead}
+        </Text>
+      ) : null}
       {story ? (
         <>
           <div className="mt-4">{story}</div>

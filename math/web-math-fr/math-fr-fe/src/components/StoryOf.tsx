@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from "react";
 import { Plot } from "@/components/Plot";
 import type { Pen } from "@/components/Plot";
 import { Story } from "@/components/Story";
-import { ToLab } from "@/components/TaskPage";
+import { ToLab, ToNext } from "@/components/TaskPage";
 import { UNIT } from "@/lib/panes";
 import { useStoryClock } from "@/lib/storyClock";
 import { clampStep, easeFade, settled } from "@/lib/storyline";
@@ -17,7 +17,7 @@ export type Scene<F extends Fades, S extends Sets, T extends string, A extends s
   DEFAULTS: V;
   build: (values: V) => D;
   draw: (pen: Pen, data: D, fade: F, set: S, t: number, playing?: boolean) => void;
-  topLine: (top: T, data: D, set: S) => string;
+  topLine: (top: T, data: D, set: S, fade?: F, t?: number, playing?: boolean) => string;
   applyAct: (set: S, values: V, act: A | null) => S;
   onStep: (values: V) => V;
 };
@@ -108,7 +108,9 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
   };
 
   const own = top?.(current, data, set);
-  const line = own !== undefined ? own : current.top !== null ? scene.topLine(current.top, data, set) : null;
+  const line = own !== undefined ? own : current.top !== null ? scene.topLine(current.top, data, set, shown, clock.time, clock.playing) : null;
+  const says = useMemo(() => steps.map((s) => s.say), [steps]);
+  const acts = steps.flatMap((s) => (s.act !== null ? [act(s.act, values, () => {}, data, set)] : []));
 
   return (
     <Story
@@ -116,6 +118,7 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
       step={step}
       onStep={go}
       say={current.say}
+      says={says}
       top={line}
       picture={
         <Plot
@@ -130,7 +133,13 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
       aside={aside?.(current, data, set)}
       tune={tune?.(current, values, setValues, data, set)}
       act={current.act !== null ? act(current.act, values, setValues, data, set) : null}
-      end={<ToLab />}
+      acts={acts}
+      end={
+        <>
+          <ToLab />
+          <ToNext />
+        </>
+      }
       playing={clock.playing}
       onToggle={clock.toggle}
       hostRef={host}

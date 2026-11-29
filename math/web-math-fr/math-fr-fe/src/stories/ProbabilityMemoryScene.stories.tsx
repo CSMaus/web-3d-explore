@@ -18,17 +18,18 @@ function Scene({ id }: { id: string }) {
         className="h-full w-full"
         box={UNIT}
         deps={[step]}
-        draw={(pen) => draw(pen, DATA, step.fade, set)}
+        draw={(pen) => draw(pen, DATA, step.fade, set, 0, false)}
       />
     </div>
   );
 }
 
 export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
-export const Bus: StoryObj = { render: () => <Scene id="bus" /> };
-export const BusLeft: StoryObj = { render: () => <Scene id="bus-left" /> };
-export const Taxi: StoryObj = { render: () => <Scene id="taxi" /> };
+export const Claim: StoryObj = { render: () => <Scene id="claim" /> };
+export const All: StoryObj = { render: () => <Scene id="all" /> };
 export const Take: StoryObj = { render: () => <Scene id="take" /> };
+export const Shift: StoryObj = { render: () => <Scene id="shift" /> };
 export const Same: StoryObj = { render: () => <Scene id="same" /> };
-export const Name: StoryObj = { render: () => <Scene id="name" /> };
 export const Change: StoryObj = { render: () => <Scene id="change" /> };
+export const Bus: StoryObj = { render: () => <Scene id="bus" /> };
+export const Next: StoryObj = { render: () => <Scene id="next" /> };

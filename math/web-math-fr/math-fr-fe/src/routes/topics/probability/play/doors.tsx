@@ -34,21 +34,20 @@ const COUNTS = [
   { id: "3", label: L("3 doors") },
   { id: "100", label: L("100 doors") },
 ];
+const WAYS: { id: Values["mode"]; label: string }[] = [
+  { id: "swap", label: L("Always swap") },
+  { id: "stay", label: L("Always stay") },
+];
 type Hand = { car: number; first: number; left: number; choice: "stay" | "switch" | null } | null;
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
-    case "hand":
+    case "play":
       return (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" disabled={values.choice !== "none"} onClick={() => change(scene.decide(values, "stay"))}>
-            {L("Keep the first door")}
-          </Button>
-          <Button variant="outline" size="sm" disabled={values.choice !== "none"} onClick={() => change(scene.decide(values, "switch"))}>
-            {L("Switch to the other door")}
-          </Button>
-          <Button variant="outline" size="sm" disabled={values.choice === "none"} onClick={() => change(scene.deal(values))}>
-            {L("Deal a new game")}
+        <div className="flex flex-wrap items-center gap-2">
+          <Choices options={WAYS} value={values.mode} onPick={(id) => change({ ...values, mode: id })} />
+          <Button disabled={!scene.canPlay(values)} onClick={() => change(scene.playMore(values))}>
+            {L("Play {{n}} rounds", { n: scene.ROUND })}
           </Button>
         </div>
       );
@@ -115,7 +114,8 @@ function DoorsPage() {
   return (
     <TaskPage
       title={system?.name ?? L("Three doors: stay or switch")}
-      job={L("Three doors, one car: is it better to stay or to switch?")}
+      job={L("A prize is behind one of three doors. The host opens an empty door and offers a swap. Does swapping help?")}
+      lead={L("Swapping doubles the chance, and the reason is the rule from the test page.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Swatch, Text } from "@kit/index";
+import { Button, Swatch, Text } from "@kit/index";
 import { useRef, useState } from "react";
 import { Caption } from "@/components/Caption";
 import { Equations } from "@/components/Equations";
@@ -30,19 +30,25 @@ export const Route = createFileRoute("/topics/probability/play/ruin")({
 
 const KEEP = 12;
 const SEED = 20;
-const COIN_LEAST = 0.4;
-const COIN_MOST = 0.6;
-const COIN_STEP = 0.01;
-const START_LEAST = 1;
-const START_MOST = 19;
+const IN = 100;
+const WINS_LEAST = 40;
+const WINS_MOST = 60;
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
-    case "coin":
+    case "hundred":
+    case "result": {
+      const kind = act === "hundred" ? "fair" : "unfair";
       return (
-        <div className="max-w-2xl space-y-3">
-          <Slider label={L("Chance to win one toss")} min={COIN_LEAST} max={COIN_MOST} step={COIN_STEP} value={values.p} format={(v) => v.toFixed(2)} onChange={(v) => change({ ...values, p: v })} />
-          <Slider label={L("Coins at the start")} min={START_LEAST} max={START_MOST} step={1} value={values.start} format={(v) => String(Math.round(v))} onChange={(v) => change({ ...values, start: Math.round(v) })} />
+        <Button disabled={!scene.canPlay(values, kind)} onClick={() => change(scene.playMore(values, kind))}>
+          {L("Play {{n}} games", { n: scene.GAMES })}
+        </Button>
+      );
+    }
+    case "slide":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Winning tosses in 100")} min={WINS_LEAST} max={WINS_MOST} step={1} value={Math.round(values.p * IN)} format={(v) => String(Math.round(v))} onChange={(v) => change(scene.setCoin(values, Math.round(v) / IN))} />
         </div>
       );
   }
@@ -91,7 +97,8 @@ function RuinPage() {
   return (
     <TaskPage
       title={system?.name ?? L("Gambler's ruin")}
-      job={L("A gambler starts with 10 and bets 1 at a time on a coin. How often is 20 reached before 0?")}
+      job={L("A player has 10 coins and bets 1 coin a toss until the coins reach 20 or run out. He wins 49 tosses in 100. What are his chances?")}
+      lead={L("40 in 100. A tiny tilt, repeated many times, becomes large.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

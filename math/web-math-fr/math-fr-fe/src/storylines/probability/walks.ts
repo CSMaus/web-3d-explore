@@ -2,86 +2,91 @@ import { L } from "@/lib/lang";
 import type { StoryStep } from "@/lib/storyline";
 
 /**
- * the story of the walks page of the probability topic: one sentence and one change of the picture a step.
- * fade: parts of the picture, 0 hidden to 1 shown, eased by the page. set: values that switch at once.
- * top: which line stands above the picture. act: the one thing the reader can do on this step.
+ * the story of the walks page of the probability topic.
+ * fade: parts of the picture, 0 to 1, eased by the page; each step raises the part that moves on it,
+ * and a part that later steps build on stays at 1. set: values that switch at once: the tosses of a
+ * whole line. top: which line stands above the picture. act: the one thing the reader can do on
+ * this step.
  */
-export type Fade = { fan: number; envelope: number; side: number; hist: number };
-export type Set = { count: number };
-export type Top = "players" | "spread";
-export type Act = "again";
+export type Fade = {
+  guess: number;
+  many: number;
+  root: number;
+  lead: number;
+  shares: number;
+  more: number;
+  next: number;
+};
+export type Set = { tosses: number };
+export type Top = "step" | "guess" | "many" | "root" | "lead" | "shares" | "more";
+export type Act = "start" | "more";
+
+const NONE: Fade = { guess: 0, many: 0, root: 0, lead: 0, shares: 0, more: 0, next: 0 };
+const WHOLE: Set = { tosses: 400 };
 
 export const STEPS: StoryStep<Fade, Set, Top, Act>[] = [
   {
-    id: "hook",
-    say: L("The coin is fair. Yet a player often stays on one side nearly all the time."),
-    fade: { fan: 1, envelope: 0, side: 0, hist: 0 },
-    set: { count: 50 },
-    top: "players",
-    act: null,
-  },
-  {
     id: "step",
-    say: L("Heads is one step up. Tails is one step down."),
-    fade: { fan: 1, envelope: 0, side: 0, hist: 0 },
-    set: { count: 1 },
-    top: "players",
+    say: L("A fair coin is tossed. Heads adds 1 to the score, tails takes 1 away. The line shows the score toss after toss."),
+    fade: NONE,
+    set: WHOLE,
+    top: "step",
     act: null,
   },
   {
-    id: "ten",
-    say: L("Now ten players at once."),
-    fade: { fan: 1, envelope: 0, side: 0, hist: 0 },
-    set: { count: 10 },
-    top: "players",
+    id: "guess",
+    say: L("A fair coin favours nobody. So the line might be expected to stay near zero and cross it often."),
+    fade: { ...NONE, guess: 1 },
+    set: WHOLE,
+    top: "guess",
     act: null,
   },
   {
-    id: "fifty",
-    say: L("And fifty."),
-    fade: { fan: 1, envelope: 0, side: 0, hist: 0 },
-    set: { count: 50 },
-    top: "players",
-    act: null,
+    id: "many",
+    say: L("Start many such lines. After 400 tosses they are spread wide: a typical distance from zero is 20."),
+    fade: { ...NONE, guess: 1, many: 1 },
+    set: WHOLE,
+    top: "many",
+    act: "start",
   },
   {
     id: "root",
-    say: L("Four times as many tosses spread the lines only twice as far."),
-    fade: { fan: 1, envelope: 1, side: 0, hist: 0 },
-    set: { count: 50 },
-    top: "spread",
+    say: L("The spread grows as the square root of the number of tosses: 10 after 100 tosses, 20 after 400, 100 after 10 000. It grows without limit, only more and more slowly."),
+    fade: { ...NONE, guess: 1, many: 1, root: 1 },
+    set: WHOLE,
+    top: "root",
     act: null,
   },
   {
-    id: "cross",
-    say: L("A line might be expected to cross zero often."),
-    fade: { fan: 1, envelope: 0, side: 0, hist: 0 },
-    set: { count: 50 },
+    id: "lead",
+    say: L("Now watch one line. It crosses zero rarely. One side takes the lead and keeps it for most of the game."),
+    fade: { ...NONE, guess: 1, many: 1, root: 1, lead: 1 },
+    set: WHOLE,
+    top: "lead",
+    act: null,
+  },
+  {
+    id: "shares",
+    say: L("Find for every line the share of time it spent above zero. Shares near a half are the rarest. Nearly always above and nearly always below are the most common."),
+    fade: { ...NONE, guess: 1, many: 1, root: 1, lead: 1, shares: 1 },
+    set: WHOLE,
+    top: "shares",
+    act: null,
+  },
+  {
+    id: "more",
+    say: L("Run new lines and watch which columns grow first."),
+    fade: { ...NONE, guess: 1, many: 1, root: 1, lead: 1, shares: 1, more: 1 },
+    set: WHOLE,
+    top: "more",
+    act: "more",
+  },
+  {
+    id: "next",
+    say: L("A fair game does not mean an even game. Long leads are normal. The next page puts two walls around this line: a goal and ruin."),
+    fade: { guess: 1, many: 1, root: 1, lead: 1, shares: 1, more: 1, next: 1 },
+    set: WHOLE,
     top: null,
     act: null,
-  },
-  {
-    id: "stay",
-    say: L("Instead it goes to one side and stays there for long."),
-    fade: { fan: 0.25, envelope: 0, side: 1, hist: 0 },
-    set: { count: 50 },
-    top: null,
-    act: null,
-  },
-  {
-    id: "hist",
-    say: L("The likeliest result is nearly all the time above zero. Or nearly all of it below."),
-    fade: { fan: 0.25, envelope: 0, side: 0, hist: 1 },
-    set: { count: 50 },
-    top: null,
-    act: null,
-  },
-  {
-    id: "again",
-    say: L("Run fifty new walks and look again."),
-    fade: { fan: 1, envelope: 0, side: 0, hist: 0 },
-    set: { count: 50 },
-    top: "players",
-    act: "again",
   },
 ];

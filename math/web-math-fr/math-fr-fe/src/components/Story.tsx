@@ -7,11 +7,13 @@ type Props = {
   step: number;
   onStep: (n: number) => void;
   say: string;
+  says?: string[];
   top?: ReactNode;
   picture: ReactNode;
   aside?: ReactNode;
   tune?: ReactNode;
   act?: ReactNode;
+  acts?: ReactNode[];
   end: ReactNode;
   playing: boolean;
   onToggle: () => void;
@@ -25,18 +27,26 @@ const FIELDS = 'input, textarea, select, [role="slider"]';
 /**
  * a story read one step at a time: a line above the picture, the picture, the sentence of the
  * step, the one action of the step, and the buttons that move between steps. the slots keep
- * their heights from step to step, so the buttons stay where they are.
+ * their heights from step to step, so the buttons stay where they are: the sentences of every
+ * step (`says`) stand hidden in the same place as the shown one, so the slot is as tall as the
+ * longest of them at any width. the actions of every step (`acts`) stand hidden and inert in the
+ * place of the action in the same way, so that place is as tall as the tallest action. the
+ * buttons of the last step stand hidden behind the row from the small breakpoint up, so there the
+ * row is as tall on every step as on the last; on a phone the row wraps on every step and keeps
+ * its own height.
  */
 export function Story({
   count,
   step,
   onStep,
   say,
+  says = [],
   top,
   picture,
   aside,
   tune,
   act,
+  acts = [],
   end,
   playing,
   onToggle,
@@ -44,6 +54,8 @@ export function Story({
   stepId,
 }: Props): JSX.Element {
   const last = step >= count - 1;
+  const toggle = playing ? L("Stop the picture") : L("Move the picture");
+  const counted = L("Step {{n}} of {{m}}", { n: step + 1, m: count });
 
   const onKeys = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
@@ -74,37 +86,63 @@ export function Story({
             </div>
           ) : null}
         </div>
-        <Text kind="intro" as="p" data-slot="story-say" aria-live="polite" className="mt-3 min-h-[3.4em]">
-          {say}
-        </Text>
+        <div data-slot="story-text" className="mt-3 grid">
+          {says.map((text, i) => (
+            <Text key={i} kind="intro" as="p" data-slot="story-room" aria-hidden="true" className="invisible col-start-1 row-start-1">
+              {text}
+            </Text>
+          ))}
+          <Text kind="intro" as="p" data-slot="story-say" aria-live="polite" className="col-start-1 row-start-1 min-h-[3.4em]">
+            {say}
+          </Text>
+        </div>
         {tune ? (
           <div data-slot="story-tune" className="mt-2">
             {tune}
           </div>
         ) : null}
-        <div data-slot="story-act" className="mt-2 min-h-[2.75rem]">
-          {act}
+        <div className="mt-2 grid">
+          <div data-slot="story-act" className="col-start-1 row-start-1 min-h-[2.75rem]">
+            {act}
+          </div>
+          {acts.map((each, i) => (
+            <div key={i} data-slot="story-act-room" aria-hidden="true" inert className="invisible col-start-1 row-start-1">
+              {each}
+            </div>
+          ))}
         </div>
-        <div data-slot="story-nav" className="mt-2 flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={() => onStep(step - 1)} disabled={step === 0}>
-            {L("Back")}
-          </Button>
-          <Button variant="outline" onClick={onToggle}>
-            {playing ? L("Stop the picture") : L("Move the picture")}
-          </Button>
-          {last ? (
-            <>
-              <Button variant="outline" onClick={() => onStep(0)}>
-                {L("Start the story again")}
+        <div className="mt-2 grid">
+          <div data-slot="story-nav" className="col-start-1 row-start-1 flex flex-wrap items-center gap-2 self-start">
+            <Button variant="outline" onClick={() => onStep(step - 1)} disabled={step === 0}>
+              {L("Back")}
+            </Button>
+            <Button variant="outline" onClick={onToggle}>
+              {toggle}
+            </Button>
+            {last ? (
+              <>
+                <Button variant="outline" onClick={() => onStep(0)}>
+                  {L("Start the story again")}
+                </Button>
+                {end}
+              </>
+            ) : (
+              <Button onClick={() => onStep(step + 1)}>{L("Next step")}</Button>
+            )}
+            <Text kind="note" as="span" data-slot="story-count">
+              {counted}
+            </Text>
+          </div>
+          <div data-slot="story-nav-room" aria-hidden="true" className="invisible col-start-1 row-start-1 hidden flex-wrap items-center gap-2 sm:flex">
+            {[L("Back"), toggle, L("Start the story again"), L("Go to the experiment"), L("Next page")].map((name) => (
+              <Button key={name} variant="outline" tabIndex={-1}>
+                {name}
               </Button>
-              {end}
-            </>
-          ) : (
-            <Button onClick={() => onStep(step + 1)}>{L("Next step")}</Button>
-          )}
-          <Text kind="note" as="span" data-slot="story-count">
-            {L("Step {{n}} of {{m}}", { n: step + 1, m: count })}
-          </Text>
+            ))}
+            <Text kind="note" as="span">
+              {L("Step {{n}} of {{m}}", { n: count, m: count })}
+            </Text>
+          </div>
         </div>
       </section>
     </Panel>

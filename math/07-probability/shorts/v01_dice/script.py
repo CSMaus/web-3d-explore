@@ -17,7 +17,7 @@ BEATS = [
     Beat("b09", ru="Четыре, пять, шесть: с каждой следующей суммой клеток на одну больше.", en="Four, five, six: each next sum has one more cell."),
     Beat("b10", ru="А сумму семь даёт целая диагональ, шесть клеток: один и шесть, два и пять, три и четыре, и те же пары наоборот.", en="And a whole diagonal gives the sum seven, six cells: one and six, two and five, three and four, and the same pairs reversed."),
     Beat("b11", ru="После семёрки клеток снова становится меньше. Сумму двенадцать даёт одна: шесть и шесть.", en="After seven the cells get fewer again. Only one gives twelve: six and six."),
-    Beat("b12", ru="Если собрать клетки каждой суммы в столбик, получится одиннадцать столбиков разной высоты.", en="Stack the cells of each sum into a column, and there are eleven columns of different heights."),
+    Beat("b12", ru="Если собрать клетки каждой суммы в столбик, получится одиннадцать столбиков: от одной клетки по краям до шести в середине.", en="Stack the cells of each sum into a column, and there are eleven columns: from one cell at the edges to six in the middle."),
     Beat("b13", ru="Вышла горка. И она совпадает с той, что получилась из пяти тысяч настоящих бросков.", en="The result is a hill. And it matches the one that came from five thousand real throws."),
     Beat("b14", ru="Вероятность суммы равна доле её клеток в таблице. У семёрки шесть клеток из тридцати шести, то есть одна шестая.", en="The probability of a sum is the share of the grid its cells take. Seven has six cells out of thirty-six, which is one sixth."),
     Beat("b15", ru="У двойки клетка одна из тридцати шести. Поэтому семёрка и выпадает в шесть раз чаще.", en="Two has one cell out of thirty-six. That is why seven comes up six times as often."),
