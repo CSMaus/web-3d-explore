@@ -35,9 +35,15 @@ function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
     case "shuffle":
       return (
-        <Button variant="outline" size="sm" onClick={() => change({ seed: values.seed + 1 })}>
+        <Button disabled={!scene.canShuffle(values)} onClick={() => change(scene.shuffleMore(values))}>
           {L("Shuffle the hats")}
         </Button>
+      );
+    case "guests":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Number of guests")} min={scene.RANGE.min} max={scene.RANGE.max} step={1} value={values.guests} format={(v) => String(Math.round(v))} onChange={(v) => change({ ...values, guests: Math.round(v) })} />
+        </div>
       );
   }
 }
@@ -81,7 +87,8 @@ function HatsPage() {
   return (
     <TaskPage
       title={system?.name ?? L("Hats handed back at random")}
-      job={L("Hats come back at random. How many people get their own?")}
+      job={L("10 guests leave their hats, and the hats are handed back at random. How many guests get their own hat?")}
+      lead={L("On average exactly 1, for any number of guests.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

@@ -175,6 +175,81 @@ describe("The story", () => {
     expect(still.onToggle).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the room of its longest sentence on every step, so the slot does not change height", () => {
+    const says = ["One arrow turns.", "Two arrows turn. They add. The tip draws a wave. The wave has a corner."];
+    const at = (step: number) => {
+      cleanup();
+      render(
+        <Story count={2} step={step} onStep={vi.fn()} say={says[step]} says={says} picture={<canvas />} end={null} playing={false} onToggle={vi.fn()} />,
+      );
+      const box = document.querySelector('[data-slot="story-text"]') as HTMLElement;
+      const rooms = Array.from(box.querySelectorAll('[data-slot="story-room"]'));
+      const say = box.querySelector('[data-slot="story-say"]') as HTMLElement;
+      return { box, rooms, say };
+    };
+    for (const step of [0, 1]) {
+      const { box, rooms, say } = at(step);
+      expect(box.className).toContain("grid");
+      expect(rooms.map((r) => r.textContent)).toEqual(says);
+      for (const room of rooms) {
+        expect(room.getAttribute("aria-hidden")).toBe("true");
+        expect(room.className).toContain("invisible");
+        expect(room.className).toContain("col-start-1 row-start-1");
+        expect(room.getAttribute("data-text")).toBe(say.getAttribute("data-text"));
+      }
+      expect(say.className).toContain("col-start-1 row-start-1");
+      expect(say.textContent).toBe(says[step]);
+      expect(say.getAttribute("aria-live")).toBe("polite");
+    }
+  });
+
+  it("keeps the room of the last step's buttons on every step, hidden and out of reach", () => {
+    for (const step of [0, 2]) {
+      cleanup();
+      const { slot } = show({ step });
+      const room = slot("story-nav-room") as HTMLElement;
+      const nav = slot("story-nav") as HTMLElement;
+      expect(room.parentElement).toBe(nav.parentElement);
+      expect(room.getAttribute("aria-hidden")).toBe("true");
+      expect(room.className).toContain("invisible");
+      expect(room.className).toContain("col-start-1 row-start-1");
+      expect(nav.className).toContain("col-start-1 row-start-1");
+      const names = Array.from(room.querySelectorAll("button")).map((b) => b.textContent);
+      expect(names).toEqual(["Back", "Stop the picture", "Start the story again", "Go to the experiment", "Next page"]);
+      for (const b of Array.from(room.querySelectorAll("button"))) expect(b.getAttribute("tabindex")).toBe("-1");
+      expect(room.textContent).toContain("Step 3 of 3");
+    }
+  });
+
+  it("keeps the room of every action of the story in the place of the action, hidden and out of reach", () => {
+    render(
+      <Story
+        count={2}
+        step={0}
+        onStep={vi.fn()}
+        say="One arrow turns."
+        picture={<canvas />}
+        acts={[<button key="a" type="button">Add an arrow</button>, <span key="b">A taller action</span>]}
+        end={null}
+        playing={false}
+        onToggle={vi.fn()}
+      />,
+    );
+    const act = document.querySelector('[data-slot="story-act"]') as HTMLElement;
+    const rooms = Array.from(document.querySelectorAll('[data-slot="story-act-room"]'));
+    expect(act.childNodes.length).toBe(0);
+    expect(rooms.map((r) => r.textContent)).toEqual(["Add an arrow", "A taller action"]);
+    for (const room of rooms) {
+      expect(room.parentElement).toBe(act.parentElement);
+      expect(room.getAttribute("aria-hidden")).toBe("true");
+      expect(room.hasAttribute("inert")).toBe(true);
+      expect(room.className).toContain("invisible");
+      expect(room.className).toContain("col-start-1 row-start-1");
+    }
+    expect(act.className).toContain("col-start-1 row-start-1");
+    expect(screen.queryByRole("button", { name: "Add an arrow" })).toBeNull();
+  });
+
   it("carries the id of its step when one is given, and no such mark otherwise", () => {
     const named = show({ stepId: "one-arrow" });
     expect(named.story.getAttribute("data-step")).toBe("one-arrow");

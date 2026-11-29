@@ -35,10 +35,12 @@ const BINS = 20;
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
-    case "again":
+    case "start":
+      return <Button onClick={() => change(scene.restart(values))}>{L("Start the lines")}</Button>;
+    case "more":
       return (
-        <Button variant="outline" size="sm" onClick={() => change({ seed: values.seed + 1 })}>
-          {L("Fifty new walks")}
+        <Button disabled={!scene.canAdd(values)} onClick={() => change(scene.addMore(values))}>
+          {L("Add {{n}} lines", { n: scene.LINES })}
         </Button>
       );
   }
@@ -97,7 +99,8 @@ function WalksPage() {
   return (
     <TaskPage
       title={system?.name ?? L("Fifty walks of coin tosses")}
-      job={L("Where does a player end up after hundreds of fair coin tosses?")}
+      job={L("A fair coin is tossed again and again: heads adds 1 to the score, tails takes 1 away. How does the score move?")}
+      lead={L("It does not stay near zero. It drifts away, and one side leads for most of the game.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

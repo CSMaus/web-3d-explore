@@ -2,86 +2,101 @@ import { L } from "@/lib/lang";
 import type { StoryStep } from "@/lib/storyline";
 
 /**
- * the story of the galton page of the probability topic: one sentence and one change of the picture a step.
- * fade: parts of the picture, 0 hidden to 1 shown, eased by the page. set: values that switch at once.
- * top: which line stands above the picture. act: the one thing the reader can do on this step.
+ * the story of the galton page of the probability topic.
+ * fade: parts of the picture, 0 to 1, eased by the page; each step raises the part that moves on it,
+ * and a part that later steps build on stays at 1. set: values that switch at once; `own` 1 lets the
+ * board follow the reader's number of rows. top: which line stands above the picture. act: the one
+ * thing the reader can do on this step.
  */
-export type Fade = { pile: number; paths: number; counts: number; triangle: number };
-export type Set = { rows: number; ball: number };
-export type Top = "row" | "tilt";
-export type Act = "tilt";
+export type Fade = {
+  many: number;
+  edge: number;
+  middle: number;
+  paths: number;
+  match: number;
+  rows: number;
+  where: number;
+  end: number;
+};
+export type Set = { rows: number; own: number };
+export type Top = "one" | "many" | "edge" | "middle" | "paths" | "rows";
+export type Act = "drop" | "rows";
+
+const NONE: Fade = { many: 0, edge: 0, middle: 0, paths: 0, match: 0, rows: 0, where: 0, end: 0 };
+const FIXED: Set = { rows: 12, own: 0 };
+const OWN: Set = { rows: 12, own: 1 };
 
 export const STEPS: StoryStep<Fade, Set, Top, Act>[] = [
   {
-    id: "hook",
-    say: L("Every ball falls at random. Yet the pile always has the same shape."),
-    fade: { pile: 1, paths: 0, counts: 0, triangle: 0 },
-    set: { rows: 12, ball: 0 },
-    top: null,
+    id: "one",
+    say: L("A ball falls onto a peg and bounces left or right with equal chance. Below is another peg, and another: 12 rows. Where one ball lands cannot be told in advance."),
+    fade: NONE,
+    set: FIXED,
+    top: "one",
     act: null,
   },
   {
-    id: "pin",
-    say: L("At a pin the ball goes left or right. The chances are equal."),
-    fade: { pile: 0, paths: 0, counts: 0, triangle: 0 },
-    set: { rows: 1, ball: 1 },
-    top: null,
-    act: null,
+    id: "many",
+    say: L("Drop many balls. Every path is different, but the pile takes a shape: high in the middle, low at the edges."),
+    fade: { ...NONE, many: 1 },
+    set: FIXED,
+    top: "many",
+    act: "drop",
   },
   {
-    id: "row-one",
-    say: L("One row of pins gives two bins."),
-    fade: { pile: 0, paths: 0, counts: 1, triangle: 0 },
-    set: { rows: 1, ball: 1 },
-    top: "row",
-    act: null,
-  },
-  {
-    id: "row-two",
-    say: L("Two rows give three bins. Two paths lead to the middle one."),
-    fade: { pile: 0, paths: 1, counts: 1, triangle: 0 },
-    set: { rows: 2, ball: 0 },
-    top: "row",
-    act: null,
-  },
-  {
-    id: "row-three",
-    say: L("Three rows."),
-    fade: { pile: 0, paths: 1, counts: 1, triangle: 0 },
-    set: { rows: 3, ball: 0 },
-    top: "row",
-    act: null,
-  },
-  {
-    id: "row-four",
-    say: L("Four rows."),
-    fade: { pile: 0, paths: 1, counts: 1, triangle: 0 },
-    set: { rows: 4, ball: 0 },
-    top: "row",
+    id: "edge",
+    say: L("To reach the far left, a ball must bounce left 12 times in a row. There is only 1 such path."),
+    fade: { ...NONE, many: 1, edge: 1 },
+    set: FIXED,
+    top: "edge",
     act: null,
   },
   {
     id: "middle",
-    say: L("Most paths lead to the middle. So most balls land there."),
-    fade: { pile: 1, paths: 0, counts: 1, triangle: 0 },
-    set: { rows: 12, ball: 0 },
+    say: L("To reach the middle it needs 6 lefts and 6 rights in any order. There are 924 such paths."),
+    fade: { ...NONE, many: 1, edge: 1, middle: 1 },
+    set: FIXED,
+    top: "middle",
+    act: null,
+  },
+  {
+    id: "paths",
+    say: L("Every path is equally likely, like the cells of the dice grid. So the chance of a cell is its number of paths out of 4096."),
+    fade: { ...NONE, many: 1, edge: 1, middle: 1, paths: 1 },
+    set: FIXED,
+    top: "paths",
+    act: null,
+  },
+  {
+    id: "match",
+    say: L("The bars from counting paths and the pile of real balls agree."),
+    fade: { ...NONE, many: 1, edge: 1, middle: 1, paths: 1, match: 1 },
+    set: FIXED,
     top: null,
     act: null,
   },
   {
-    id: "pascal",
-    say: L("These numbers are called Pascal's triangle."),
-    fade: { pile: 0, paths: 0, counts: 0, triangle: 1 },
-    set: { rows: 6, ball: 0 },
-    top: "row",
+    id: "rows",
+    say: L("Change the number of rows. More rows make the hill smoother, and it approaches one curve, the bell."),
+    fade: { ...NONE, many: 1, edge: 1, middle: 1, paths: 1, match: 1, rows: 1 },
+    set: OWN,
+    top: "rows",
+    act: "rows",
+  },
+  {
+    id: "where",
+    say: L("The same bell appears whenever many small independent pushes add up: sums of dice, errors of measurement, heights of people."),
+    fade: { ...NONE, many: 1, edge: 1, middle: 1, paths: 1, match: 1, rows: 1, where: 1 },
+    set: OWN,
+    top: null,
     act: null,
   },
   {
-    id: "tilt",
-    say: L("Tilt the board. The pile moves, and its bell shape stays."),
-    fade: { pile: 1, paths: 0, counts: 0, triangle: 0 },
-    set: { rows: 12, ball: 0 },
-    top: "tilt",
-    act: "tilt",
+    id: "next",
+    say: L("One ball is chance, and a thousand balls are a law. The next page turns to events that are rare: calls that come at random moments."),
+    fade: { ...NONE, many: 1, edge: 1, middle: 1, paths: 1, match: 1, rows: 1, where: 1, end: 1 },
+    set: OWN,
+    top: null,
+    act: null,
   },
 ];

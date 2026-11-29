@@ -11,6 +11,7 @@ import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
 import { StoryOf } from "@/components/StoryOf";
+import type { At } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { GROUND, INK, MUTED, ONE, SKY, blend } from "@/lib/draw";
@@ -21,7 +22,7 @@ import { useRunner } from "@/lib/runner";
 import * as scene from "@/scenes/probability/bins";
 import type { Values } from "@/scenes/probability/bins";
 import { STEPS } from "@/storylines/probability/bins";
-import type { Act } from "@/storylines/probability/bins";
+import type { Act, Fade, Set, Top } from "@/storylines/probability/bins";
 import { BINS, beyond, density, histogram, samples, shareAbove, type Shape } from "@/systems/probability";
 
 export const Route = createFileRoute("/topics/probability/play/bins")({
@@ -32,16 +33,36 @@ export const Route = createFileRoute("/topics/probability/play/bins")({
 const COUNT = 10000;
 const SPAN = 50;
 
+const LAST_WIDTH = scene.WIDTHS.length - 1;
+
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
-    case "cut":
+    case "narrow":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Border, in minutes")} min={0} max={SPAN} step={1} value={values.cut} format={(v) => String(Math.round(v))} onChange={(v) => change({ cut: Math.round(v) })} />
+          <Slider label={L("Bin width")} min={0} max={LAST_WIDTH} step={1} value={Math.max(0, scene.WIDTHS.indexOf(values.width))} format={(v) => L("{{w}} min", { w: scene.WIDTHS[Math.round(v)] })} onChange={(v) => change({ ...values, width: scene.WIDTHS[Math.round(v)] })} />
+        </div>
+      );
+    case "border":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Border, in minutes")} min={0} max={SPAN} step={1} value={values.cut} format={(v) => String(Math.round(v))} onChange={(v) => change({ ...values, cut: Math.round(v) })} />
         </div>
       );
   }
 }
+
+type Where = At<Fade, Set, Top, Act, Values>;
+
+/** on the border step a press or a drag on the picture puts the border under the pointer; the slider does the same from the keyboard */
+const storyPointer = {
+  onDrag: (sx: number, _sy: number, at: Where) => {
+    if (at.step.act !== "border") return;
+    const cut = scene.cutAt(sx);
+    if (cut !== at.values.cut) at.change({ ...at.values, cut });
+  },
+  onRelease: () => {},
+};
 const SHAPES: { id: Shape; label: string }[] = [
   { id: "exponential", label: L("Taxis at random") },
   { id: "uniform", label: L("A bus every 20 minutes") },
@@ -79,8 +100,9 @@ function BinsPage() {
   return (
     <TaskPage
       title={system?.name ?? L("From bars to a curve: waits for a taxi")}
-      job={L("Taxis come at random, 10 minutes apart on average. How often is the wait over 20 minutes?")}
-      story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
+      job={L("A wait can last any time: 3 minutes, 3.5, 3.52. What is the chance of one exact value?")}
+      lead={L("It is zero. For such quantities a probability is an area under a curve.")}
+      story={<StoryOf steps={STEPS} scene={scene} act={storyAct} pointer={storyPointer} />}
       input={
         <div className="space-y-3">
           <OptionGroup title={L("How the waits arise")} note={L("Taxis at random: the curve falls steadily, and it is called the exponential curve. A bus every 20 minutes, reached at a random moment: the average wait is also 10 minutes, and the curve is flat from 0 to 20. About 10 minutes, give or take 3: the curve is a bell, called the normal curve.")}>

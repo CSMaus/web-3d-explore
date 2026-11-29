@@ -28,13 +28,13 @@ function Scene({ id }: { id: string }) {
   );
 }
 
-export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
-export const Why: StoryObj = { render: () => <Scene id="why" /> };
+export const Throws: StoryObj = { render: () => <Scene id="throws" /> };
 export const One: StoryObj = { render: () => <Scene id="one" /> };
-export const Two: StoryObj = { render: () => <Scene id="two" /> };
+export const Pair: StoryObj = { render: () => <Scene id="pair" /> };
 export const Grid: StoryObj = { render: () => <Scene id="grid" /> };
-export const Equal: StoryObj = { render: () => <Scene id="equal" /> };
-export const SumTwo: StoryObj = { render: () => <Scene id="sum-two" /> };
-export const SumSeven: StoryObj = { render: () => <Scene id="sum-seven" /> };
+export const Cell: StoryObj = { render: () => <Scene id="cell" /> };
+export const Count: StoryObj = { render: () => <Scene id="count" /> };
 export const Pick: StoryObj = { render: () => <Scene id="pick" /> };
+export const Stack: StoryObj = { render: () => <Scene id="stack" /> };
 export const Chance: StoryObj = { render: () => <Scene id="chance" /> };
+export const Next: StoryObj = { render: () => <Scene id="next" /> };

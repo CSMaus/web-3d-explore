@@ -18,17 +18,18 @@ function Scene({ id }: { id: string }) {
         className="h-full w-full"
         box={UNIT}
         deps={[step]}
-        draw={(pen) => draw(pen, DATA, step.fade, set)}
+        draw={(pen) => draw(pen, DATA, step.fade, set, 0, false)}
       />
     </div>
   );
 }
 
-export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
 export const Marks: StoryObj = { render: () => <Scene id="marks" /> };
-export const Five: StoryObj = { render: () => <Scene id="five" /> };
-export const Narrower: StoryObj = { render: () => <Scene id="narrower" /> };
+export const Exact: StoryObj = { render: () => <Scene id="exact" /> };
+export const Stretch: StoryObj = { render: () => <Scene id="stretch" /> };
+export const Narrow: StoryObj = { render: () => <Scene id="narrow" /> };
+export const Density: StoryObj = { render: () => <Scene id="density" /> };
 export const Curve: StoryObj = { render: () => <Scene id="curve" /> };
 export const Area: StoryObj = { render: () => <Scene id="area" /> };
-export const Move: StoryObj = { render: () => <Scene id="move" /> };
-export const Seventh: StoryObj = { render: () => <Scene id="seventh" /> };
+export const Border: StoryObj = { render: () => <Scene id="border" /> };
+export const Next: StoryObj = { render: () => <Scene id="next" /> };

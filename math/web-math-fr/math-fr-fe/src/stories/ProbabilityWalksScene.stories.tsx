@@ -18,18 +18,17 @@ function Scene({ id }: { id: string }) {
         className="h-full w-full"
         box={UNIT}
         deps={[step]}
-        draw={(pen) => draw(pen, DATA, step.fade, set)}
+        draw={(pen) => draw(pen, DATA, step.fade, set, 0, false)}
       />
     </div>
   );
 }
 
-export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
 export const Step: StoryObj = { render: () => <Scene id="step" /> };
-export const Ten: StoryObj = { render: () => <Scene id="ten" /> };
-export const Fifty: StoryObj = { render: () => <Scene id="fifty" /> };
+export const Guess: StoryObj = { render: () => <Scene id="guess" /> };
+export const Many: StoryObj = { render: () => <Scene id="many" /> };
 export const Root: StoryObj = { render: () => <Scene id="root" /> };
-export const Cross: StoryObj = { render: () => <Scene id="cross" /> };
-export const Stay: StoryObj = { render: () => <Scene id="stay" /> };
-export const Hist: StoryObj = { render: () => <Scene id="hist" /> };
-export const Again: StoryObj = { render: () => <Scene id="again" /> };
+export const Lead: StoryObj = { render: () => <Scene id="lead" /> };
+export const Shares: StoryObj = { render: () => <Scene id="shares" /> };
+export const More: StoryObj = { render: () => <Scene id="more" /> };
+export const Next: StoryObj = { render: () => <Scene id="next" /> };

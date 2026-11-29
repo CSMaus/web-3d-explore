@@ -59,3 +59,16 @@ export function nextAfter(path: string): Stop | null {
   }
   return SEQUENCE[at + 1] ?? null;
 }
+
+/**
+ * the play page after the one at this path inside the same topic, for the end of a story: none
+ * after a topic's last page, and none for a path that is not a play page.
+ */
+export function nextPage(path: string): Stop | null {
+  const clean = path.replace(/\/+$/, "");
+  for (const pages of Object.values(PAGES)) {
+    const at = pages.findIndex((p) => p.to === clean);
+    if (at >= 0) return pages[at + 1] ?? null;
+  }
+  return null;
+}

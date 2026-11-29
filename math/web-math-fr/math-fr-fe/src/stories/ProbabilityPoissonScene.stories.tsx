@@ -11,25 +11,25 @@ const DATA = build(DEFAULTS);
 
 function Scene({ id }: { id: string }) {
   const step = STEPS.find((s) => s.id === id) ?? STEPS[0];
-  const set = applyAct(step.set);
+  const set = applyAct(step.set, DEFAULTS, step.act);
   return (
     <div data-slot="plot" className="h-[420px] w-[720px] max-w-full overflow-hidden">
       <Plot
         className="h-full w-full"
         box={UNIT}
         deps={[step]}
-        draw={(pen) => draw(pen, DATA, step.fade, set)}
+        draw={(pen) => draw(pen, DATA, step.fade, set, 0, false)}
       />
     </div>
   );
 }
 
-export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
-export const Random: StoryObj = { render: () => <Scene id="random" /> };
-export const Six: StoryObj = { render: () => <Scene id="six" /> };
-export const Coin: StoryObj = { render: () => <Scene id="coin" /> };
-export const Sixty: StoryObj = { render: () => <Scene id="sixty" /> };
-export const SixHundred: StoryObj = { render: () => <Scene id="six-hundred" /> };
+export const Tape: StoryObj = { render: () => <Scene id="tape" /> };
+export const Cut: StoryObj = { render: () => <Scene id="cut" /> };
+export const Piece: StoryObj = { render: () => <Scene id="piece" /> };
+export const Flaw: StoryObj = { render: () => <Scene id="flaw" /> };
+export const Finer: StoryObj = { render: () => <Scene id="finer" /> };
+export const Limit: StoryObj = { render: () => <Scene id="limit" /> };
 export const E: StoryObj = { render: () => <Scene id="e" /> };
-export const Mean: StoryObj = { render: () => <Scene id="mean" /> };
-export const Uses: StoryObj = { render: () => <Scene id="uses" /> };
+export const Rate: StoryObj = { render: () => <Scene id="rate" /> };
+export const Next: StoryObj = { render: () => <Scene id="next" /> };

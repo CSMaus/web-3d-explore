@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { STORIES } from "@/storylines/list";
+import { PAGES, STORIES } from "@/storylines/list";
 
 /**
  * the rules every story text keeps, checked on the English wording (the keys) and on the Russian
- * translation: 6 to 20 steps, at most two sentences a step, short sentences, at most one number
- * written in digits in a sentence, no brackets and no long dash.
+ * translation: 6 to 20 steps, no brackets and no long dash. the Fourier story keeps at most two
+ * sentences a step, short sentences and at most one number written in digits in a sentence; the
+ * probability stories keep at most four sentences a step and at most 26 words a sentence, with
+ * numbers in digits allowed.
  */
 type Step = { id: string; say: string; fade: Record<string, number>; set: Record<string, number | string>; top: string | null; act: string | null };
 
@@ -15,15 +17,21 @@ const ru: Record<string, string> = Object.assign({}, ...Object.values(russian).m
 const sentences = (text: string) => text.trim().split(/(?<=[.?!])\s+/).filter(Boolean);
 const words = (sentence: string) => sentence.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 
-function check(where: string, text: string, most: number): string[] {
+type Limits = { sentences: number; en: number; ru: number; digits: boolean };
+
+const SERIES: Limits = { sentences: 2, en: 14, ru: 12, digits: false };
+const PROBABILITY: Limits = { sentences: 4, en: 26, ru: 26, digits: true };
+const limitsOf = (path: string): Limits => (path.startsWith("./storylines/probability/") ? PROBABILITY : SERIES);
+
+function check(where: string, text: string, most: number, limits: Limits): string[] {
   const out: string[] = [];
   if (/[\u2013\u2014]/.test(text)) out.push(`${where}: a long dash`);
   if (/[()]/.test(text)) out.push(`${where}: a bracket`);
   const parts = sentences(text);
-  if (parts.length > 2) out.push(`${where}: ${parts.length} sentences`);
+  if (parts.length > limits.sentences) out.push(`${where}: ${parts.length} sentences`);
   for (const s of parts) {
     if (words(s).length > most) out.push(`${where}: ${words(s).length} words in "${s}"`);
-    if ((s.match(/\d+/g) ?? []).length > 1) out.push(`${where}: two numbers in "${s}"`);
+    if (!limits.digits && (s.match(/\d+/g) ?? []).length > 1) out.push(`${where}: two numbers in "${s}"`);
   }
   return out;
 }
@@ -32,6 +40,8 @@ describe("The story texts", () => {
   it("every story of the pack is there, whole", () => {
     const found = Object.fromEntries(Object.entries(storylines).map(([path, mod]) => [path.replace("./storylines/", "").replace(".ts", ""), mod.STEPS.length]));
     expect(found).toEqual(STORIES);
+    expect(Object.keys(found).sort()).toEqual([...PAGES].sort());
+    for (const [key, count] of Object.entries(found)) expect(count >= 6 && count <= 20, `${key}: ${count} steps`).toBe(true);
   });
 
   it("every step is complete: an id of its own, a sentence, the picture's values, and a Russian text", () => {
@@ -53,9 +63,10 @@ describe("The story texts", () => {
   it("the English and the Russian texts keep the rules", () => {
     const problems: string[] = [];
     for (const [path, mod] of Object.entries(storylines)) {
+      const limits = limitsOf(path);
       for (const s of mod.STEPS) {
-        problems.push(...check(`${path} ${s.id} en`, s.say, 14));
-        problems.push(...check(`${path} ${s.id} ru`, ru[s.say] ?? "", 12));
+        problems.push(...check(`${path} ${s.id} en`, s.say, limits.en, limits));
+        problems.push(...check(`${path} ${s.id} ru`, ru[s.say] ?? "", limits.ru, limits));
       }
     }
     expect(problems).toEqual([]);

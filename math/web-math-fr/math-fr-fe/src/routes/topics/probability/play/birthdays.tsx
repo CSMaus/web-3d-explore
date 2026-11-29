@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Swatch, Text } from "@kit/index";
+import { Button, Swatch, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Caption } from "@/components/Caption";
 import { Equations } from "@/components/Equations";
@@ -31,14 +31,16 @@ export const Route = createFileRoute("/topics/probability/play/birthdays")({
 const MOST = 70;
 const ROOMS = 500;
 const ROOM_LEAST = 2;
-const ROOM_MOST = 60;
+const ROOM_MOST = 70;
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
+    case "room":
+      return <Button onClick={() => change({ ...values, room: values.room + 1 })}>{L("New room")}</Button>;
     case "people":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Number of people")} min={ROOM_LEAST} max={ROOM_MOST} step={1} value={values.people} format={(v) => String(Math.round(v))} onChange={(v) => change({ people: Math.round(v) })} />
+          <Slider label={L("Number of people")} min={ROOM_LEAST} max={ROOM_MOST} step={1} value={values.people} format={(v) => String(Math.round(v))} onChange={(v) => change({ ...values, people: Math.round(v) })} />
         </div>
       );
   }
@@ -74,7 +76,8 @@ function BirthdaysPage() {
   return (
     <TaskPage
       title={system?.name ?? L("Shared birthdays")}
-      job={L("How many people does a room need for a likely shared birthday?")}
+      job={L("How many people must be in a room for two of them to share a birthday, more likely than not?")}
+      lead={L("The answer is 23, and the reason is the number of pairs.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

@@ -18,19 +18,18 @@ function Scene({ id }: { id: string }) {
         className="h-full w-full"
         box={UNIT}
         deps={[step]}
-        draw={(pen) => draw(pen, DATA, step.fade, set)}
+        draw={(pen) => draw(pen, DATA, step.fade, set, 0, false)}
       />
     </div>
   );
 }
 
-export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
-export const Six: StoryObj = { render: () => <Scene id="six" /> };
-export const Paid: StoryObj = { render: () => <Scene id="paid" /> };
-export const Won: StoryObj = { render: () => <Scene id="won" /> };
-export const Third: StoryObj = { render: () => <Scene id="third" /> };
-export const Name: StoryObj = { render: () => <Scene id="name" /> };
-export const Twenty: StoryObj = { render: () => <Scene id="twenty" /> };
-export const Thousand: StoryObj = { render: () => <Scene id="thousand" /> };
-export const Pull: StoryObj = { render: () => <Scene id="pull" /> };
+export const Rules: StoryObj = { render: () => <Scene id="rules" /> };
 export const Long: StoryObj = { render: () => <Scene id="long" /> };
+export const Six: StoryObj = { render: () => <Scene id="six" /> };
+export const Pay: StoryObj = { render: () => <Scene id="pay" /> };
+export const Mean: StoryObj = { render: () => <Scene id="mean" /> };
+export const Short: StoryObj = { render: () => <Scene id="short" /> };
+export const Drift: StoryObj = { render: () => <Scene id="drift" /> };
+export const Fair: StoryObj = { render: () => <Scene id="fair" /> };
+export const Next: StoryObj = { render: () => <Scene id="next" /> };

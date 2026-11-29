@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef } from "react";
 import { Plot } from "@/components/Plot";
 import { UNIT } from "@/lib/panes";
-import { useStoryClock } from "@/lib/storyClock";
 import { DEFAULTS, applyAct, build, draw } from "@/scenes/probability/ruin";
 import { STEPS } from "@/storylines/probability/ruin";
 
@@ -12,30 +10,26 @@ export default meta;
 const DATA = build(DEFAULTS);
 
 function Scene({ id }: { id: string }) {
-  const host = useRef<HTMLDivElement | null>(null);
-  const clock = useStoryClock(host);
   const step = STEPS.find((s) => s.id === id) ?? STEPS[0];
   const set = applyAct(step.set);
   return (
-    <div ref={host} data-slot="plot" className="h-[420px] w-[720px] max-w-full overflow-hidden">
+    <div data-slot="plot" className="h-[420px] w-[720px] max-w-full overflow-hidden">
       <Plot
         className="h-full w-full"
         box={UNIT}
-        deps={[step, clock.time, clock.playing]}
-        draw={(pen) => draw(pen, DATA, step.fade, set, clock.time, clock.playing)}
+        deps={[step]}
+        draw={(pen) => draw(pen, DATA, step.fade, set, 0, false)}
       />
     </div>
   );
 }
 
-export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
-export const Loses: StoryObj = { render: () => <Scene id="loses" /> };
-export const Bet: StoryObj = { render: () => <Scene id="bet" /> };
 export const Walls: StoryObj = { render: () => <Scene id="walls" /> };
-export const Middle: StoryObj = { render: () => <Scene id="middle" /> };
-export const Half: StoryObj = { render: () => <Scene id="half" /> };
-export const Unfair: StoryObj = { render: () => <Scene id="unfair" /> };
-export const Long: StoryObj = { render: () => <Scene id="long" /> };
-export const Forty: StoryObj = { render: () => <Scene id="forty" /> };
-export const Change: StoryObj = { render: () => <Scene id="change" /> };
-export const Casino: StoryObj = { render: () => <Scene id="casino" /> };
+export const Fair: StoryObj = { render: () => <Scene id="fair" /> };
+export const Hundred: StoryObj = { render: () => <Scene id="hundred" /> };
+export const Tilt: StoryObj = { render: () => <Scene id="tilt" /> };
+export const Push: StoryObj = { render: () => <Scene id="push" /> };
+export const Result: StoryObj = { render: () => <Scene id="result" /> };
+export const Bold: StoryObj = { render: () => <Scene id="bold" /> };
+export const Slide: StoryObj = { render: () => <Scene id="slide" /> };
+export const End: StoryObj = { render: () => <Scene id="end" /> };

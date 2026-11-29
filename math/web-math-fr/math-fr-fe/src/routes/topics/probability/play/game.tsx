@@ -35,9 +35,15 @@ function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
     case "play":
       return (
-        <Button variant="outline" size="sm" onClick={() => change({ seed: values.seed + 1 })}>
+        <Button disabled={!scene.canPlay(values)} onClick={() => change(scene.playMore(values))}>
           {L("Play 20 rounds")}
         </Button>
+      );
+    case "prize":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Prize for a six")} min={scene.PRIZE_LEAST} max={scene.PRIZE_MOST} step={1} value={values.prize} format={(v) => String(Math.round(v))} onChange={(v) => change(scene.setPrize(values, v))} />
+        </div>
       );
   }
 }
@@ -85,7 +91,8 @@ function GamePage() {
   return (
     <TaskPage
       title={system?.name ?? L("A game with a die: pay 2, win 10 on a six")}
-      job={L("A round costs 2, and a six on a die wins 10. How much has a player won or lost after 1000 rounds?")}
+      job={L("A throw costs 2 coins and a six pays 10. Is the game worth playing?")}
+      lead={L("The answer is one number, the expected gain.")}
       story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
       input={
         <div className="space-y-3">

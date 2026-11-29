@@ -18,20 +18,20 @@ function Scene({ id }: { id: string }) {
         className="h-full w-full"
         box={UNIT}
         deps={[step]}
-        draw={(pen) => draw(pen, DATA, step.fade, set)}
+        draw={(pen) => draw(pen, DATA, step.fade, set, 0, false)}
       />
     </div>
   );
 }
 
 export const Hook: StoryObj = { render: () => <Scene id="hook" /> };
-export const Count: StoryObj = { render: () => <Scene id="count" /> };
-export const Field: StoryObj = { render: () => <Scene id="field" /> };
+export const Town: StoryObj = { render: () => <Scene id="town" /> };
 export const Ill: StoryObj = { render: () => <Scene id="ill" /> };
 export const Found: StoryObj = { render: () => <Scene id="found" /> };
-export const Rare: StoryObj = { render: () => <Scene id="rare" /> };
-export const Many: StoryObj = { render: () => <Scene id="many" /> };
-export const Gather: StoryObj = { render: () => <Scene id="gather" /> };
+export const False: StoryObj = { render: () => <Scene id="false" /> };
+export const Group: StoryObj = { render: () => <Scene id="group" /> };
 export const Share: StoryObj = { render: () => <Scene id="share" /> };
+export const Rule: StoryObj = { render: () => <Scene id="rule" /> };
 export const Common: StoryObj = { render: () => <Scene id="common" /> };
-export const Bayes: StoryObj = { render: () => <Scene id="bayes" /> };
+export const Again: StoryObj = { render: () => <Scene id="again" /> };
+export const Next: StoryObj = { render: () => <Scene id="next" /> };

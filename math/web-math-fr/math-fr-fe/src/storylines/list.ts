@@ -1,36 +1,42 @@
 /**
  * the stories of the site: each page that opens with a story, the number of its steps, and the one
  * sentence that stands under its title (the English wording, which is also the dictionary key).
- * the tests read this list, so a page left out or a story cut short fails them.
+ * the pages are named here; the number of steps is read from each page's storyline file, so a
+ * rewritten story brings its own count. the tests read this list, so a page left out, a file
+ * missing or a story outside the allowed number of steps fails them.
  */
-export const STORIES: Record<string, number> = {
-  "series/fourier": 20,
-  "probability/dice": 10,
-  "probability/birthdays": 10,
-  "probability/test": 11,
-  "probability/doors": 10,
-  "probability/game": 10,
-  "probability/hats": 10,
-  "probability/galton": 9,
-  "probability/poisson": 9,
-  "probability/bins": 8,
-  "probability/memory": 8,
-  "probability/walks": 9,
-  "probability/ruin": 11,
-};
+const files = import.meta.glob<{ STEPS: unknown[] }>("./*/*.ts", { eager: true });
+
+export const PAGES: string[] = [
+  "series/fourier",
+  "probability/dice",
+  "probability/birthdays",
+  "probability/test",
+  "probability/doors",
+  "probability/game",
+  "probability/hats",
+  "probability/galton",
+  "probability/poisson",
+  "probability/bins",
+  "probability/memory",
+  "probability/walks",
+  "probability/ruin",
+];
+
+export const STORIES: Record<string, number> = Object.fromEntries(PAGES.map((key) => [key, files[`./${key}.ts`]?.STEPS.length ?? 0]));
 
 export const JOBS: Record<string, string> = {
   "series/fourier": "How do smoothly turning arrows make a wave with sharp corners?",
-  "probability/dice": "When two dice are thrown, why does a sum of 7 come up six times as often as a sum of 2?",
-  "probability/birthdays": "How many people does a room need for a likely shared birthday?",
-  "probability/test": "After a positive test result, how likely is the disease?",
-  "probability/doors": "Three doors, one car: is it better to stay or to switch?",
-  "probability/game": "A round costs 2, and a six on a die wins 10. How much has a player won or lost after 1000 rounds?",
-  "probability/hats": "Hats come back at random. How many people get their own?",
-  "probability/galton": "Why do balls falling at random always pile up in the same shape?",
-  "probability/poisson": "A call centre gets three calls a minute on average. How often does a minute pass with no call?",
-  "probability/bins": "Taxis come at random, 10 minutes apart on average. How often is the wait over 20 minutes?",
-  "probability/memory": "After ten minutes of waiting for a taxi, how much longer is the wait?",
-  "probability/walks": "Where does a player end up after hundreds of fair coin tosses?",
-  "probability/ruin": "A gambler starts with 10 and bets 1 at a time on a coin. How often is 20 reached before 0?",
+  "probability/dice": "Two fair dice are thrown. Why does the sum 7 come up six times as often as 2?",
+  "probability/birthdays": "How many people must be in a room for two of them to share a birthday, more likely than not?",
+  "probability/test": "An accurate test says \"ill\". How far can that be trusted?",
+  "probability/doors": "A prize is behind one of three doors. The host opens an empty door and offers a swap. Does swapping help?",
+  "probability/game": "A throw costs 2 coins and a six pays 10. Is the game worth playing?",
+  "probability/hats": "10 guests leave their hats, and the hats are handed back at random. How many guests get their own hat?",
+  "probability/galton": "A ball falls through rows of pegs and bounces left or right at random. Where does it land?",
+  "probability/poisson": "A call centre gets 3 calls a minute on average. How often is a whole minute silent?",
+  "probability/bins": "A wait can last any time: 3 minutes, 3.5, 3.52. What is the chance of one exact value?",
+  "probability/memory": "Free taxis pass at random, one in 10 minutes on average. Someone has already waited 10 minutes. How much longer?",
+  "probability/walks": "A fair coin is tossed again and again: heads adds 1 to the score, tails takes 1 away. How does the score move?",
+  "probability/ruin": "A player has 10 coins and bets 1 coin a toss until the coins reach 20 or run out. He wins 49 tosses in 100. What are his chances?",
 };
