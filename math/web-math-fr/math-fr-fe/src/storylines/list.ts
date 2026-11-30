@@ -21,6 +21,10 @@ export const PAGES: string[] = [
   "probability/memory",
   "probability/walks",
   "probability/ruin",
+  "chaos/field",
+  "chaos/solvers",
+  "chaos/phase",
+  "chaos/lorenz",
 ];
 
 export const STORIES: Record<string, number> = Object.fromEntries(PAGES.map((key) => [key, files[`./${key}.ts`]?.STEPS.length ?? 0]));
@@ -39,4 +43,8 @@ export const JOBS: Record<string, string> = {
   "probability/memory": "Free taxis pass at random, one in 10 minutes on average. Someone has already waited 10 minutes. How much longer?",
   "probability/walks": "A fair coin is tossed again and again: heads adds 1 to the score, tails takes 1 away. How does the score move?",
   "probability/ruin": "A player has 10 coins and bets 1 coin a toss until the coins reach 20 or run out. He wins 49 tosses in 100. What are his chances?",
+  "chaos/field": "The body removes a medicine faster when there is more of it. Knowing only that speed, can the whole future of the dose be drawn?",
+  "chaos/solvers": "A computer follows a rule in steps, and every step is slightly wrong. How fast does the error shrink when the steps get shorter?",
+  "chaos/phase": "A swing is pushed once and left alone. Where does it end up?",
+  "chaos/lorenz": "Can a rule with no chance in it still be impossible to forecast?",
 };

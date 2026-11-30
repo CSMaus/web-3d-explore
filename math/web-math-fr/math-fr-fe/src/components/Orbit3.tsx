@@ -17,6 +17,8 @@ export type OrbitProps = {
   period: number;
   /** how much of each path to show, 0 to 1 */
   reveal?: number;
+  /** where the shown part of each path starts, 0 to 1, for a trail that starts later than the path */
+  from?: number;
   /** a dot at the revealed end of each path: the state now */
   heads?: boolean;
   /** the picture was dragged: the page switches to aiming by hand and takes the new aim */
@@ -25,6 +27,14 @@ export type OrbitProps = {
   onZoom?: (zoom: number) => void;
   /** a page whose paths change in place bumps this so the lines are rebuilt */
   version?: number;
+  /** how strongly each path's line is drawn, 0 to 1, for a picture that fades a path in or out */
+  lineAlpha?: number[];
+  /** how strongly each path's dot is drawn, 0 to 1 */
+  headAlpha?: number[];
+  /** the camera stands far enough that the sphere around every path stays in view at every angle */
+  fit?: boolean;
+  /** the part of the box the drawing goes in, as shares of it: left, top, width, height; the rest shows the back colour */
+  port?: [number, number, number, number];
 };
 
 /**
@@ -64,6 +74,7 @@ export function Orbit3(props: OrbitProps) {
     let heads: THREE.Mesh[] = [];
     let centre = new THREE.Vector3();
     let reach = 1;
+    let ball = 1;
     let shape = "";
 
     const build = () => {
@@ -97,13 +108,17 @@ export function Orbit3(props: OrbitProps) {
         }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        // lines that fade are see-through, so a faint one never hides the line behind it; they are drawn in the order given
+        const fading = !!latest.current.lineAlpha;
         const mat = new THREE.LineBasicMaterial({
           color: new THREE.Color(colours[i % colours.length]),
           transparent: true,
           opacity: paths.length > 1 ? 0.85 : 0.95,
+          depthWrite: !fading,
         });
         const line = new THREE.Line(geo, mat);
         line.frustumCulled = false;
+        if (fading) line.renderOrder = i;
         holder.add(line);
         lines.push(line);
       });
@@ -111,12 +126,20 @@ export function Orbit3(props: OrbitProps) {
       centre = lo.clone().add(hi).multiplyScalar(0.5);
       reach = Math.max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z, 1e-6);
       holder.position.copy(centre).multiplyScalar(-1);
+      ball = 1e-6;
+      if (latest.current.fit) for (const p of paths) {
+        for (let k = 0; k < p.count; k++) {
+          const z = p.dim > 2 ? p.xs[k * p.dim + 2] : 0;
+          ball = Math.max(ball, Math.hypot(p.xs[k * p.dim] - centre.x, p.xs[k * p.dim + 1] - centre.y, z - centre.z));
+        }
+      }
 
       paths.forEach((_, i) => {
         const geo = new THREE.SphereGeometry(reach * 0.012, 12, 12);
-        const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colours[i % colours.length]) });
+        const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colours[i % colours.length]), transparent: !!latest.current.headAlpha });
         const head = new THREE.Mesh(geo, mat);
         head.visible = false;
+        if (latest.current.lineAlpha) head.renderOrder = paths.length + i;
         holder.add(head);
         heads.push(head);
       });
@@ -150,10 +173,18 @@ export function Orbit3(props: OrbitProps) {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       }
+      const port = p.port;
+      const view = port ? { x: w * port[0], y: h * (1 - port[1] - port[3]), w: Math.max(1, w * port[2]), h: Math.max(1, h * port[3]) } : null;
+      if (view && camera.aspect !== view.w / view.h) {
+        camera.aspect = view.w / view.h;
+        camera.updateProjectionMatrix();
+      }
 
       const spin = p.turning ? ((now - started) / (p.period * 1000)) * Math.PI * 2 : p.azimuth;
       const lift = p.turning ? 0.42 : p.elevation;
-      const away = (reach * 1.55) / Math.max(0.2, p.zoom);
+      const tall = THREE.MathUtils.degToRad(camera.fov / 2);
+      const narrow = Math.min(tall, Math.atan(Math.tan(tall) * camera.aspect));
+      const away = (p.fit ? ball / Math.sin(narrow) : reach * 1.55) / Math.max(0.2, p.zoom);
       camera.position.set(
         Math.cos(spin) * Math.cos(lift) * away,
         Math.sin(lift) * away,
@@ -168,16 +199,32 @@ export function Orbit3(props: OrbitProps) {
         const path = latest.current.paths[i];
         const count = path?.count ?? 0;
         const upTo = Math.max(2, Math.floor(count * show));
-        lines[i].geometry.setDrawRange(0, upTo);
+        const start = Math.min(Math.floor(count * (p.from ?? 0)), upTo - 2);
+        lines[i].geometry.setDrawRange(start, upTo - start);
+        if (p.lineAlpha) {
+          const a = p.lineAlpha[i] ?? 1;
+          (lines[i].material as THREE.LineBasicMaterial).opacity = (latest.current.paths.length > 1 ? 0.85 : 0.95) * a;
+          lines[i].visible = a > 0.01;
+        }
         const head = heads[i];
         if (head && path) {
-          head.visible = !!p.heads;
+          const a = p.headAlpha?.[i] ?? 1;
+          if (p.headAlpha) (head.material as THREE.MeshBasicMaterial).opacity = a;
+          head.visible = !!p.heads && a > 0.01;
           const k = Math.min(count - 1, upTo - 1);
           head.position.set(path.xs[k * path.dim], path.xs[k * path.dim + 1], path.dim > 2 ? path.xs[k * path.dim + 2] : 0);
         }
       }
 
       renderer.setClearColor(new THREE.Color(p.back), 1);
+      if (view) {
+        renderer.setScissorTest(false);
+        renderer.setViewport(0, 0, w, h);
+        renderer.clear();
+        renderer.setViewport(view.x, view.y, view.w, view.h);
+        renderer.setScissor(view.x, view.y, view.w, view.h);
+        renderer.setScissorTest(true);
+      }
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(tick);

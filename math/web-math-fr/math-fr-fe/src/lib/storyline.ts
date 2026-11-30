@@ -4,6 +4,7 @@
  * step's fade values and moves it towards the step's values every frame, so nothing on the picture
  * jumps. nothing here draws and nothing here reads the clock: the tests call these as they are.
  */
+import { language } from "@/lib/lang";
 
 /**
  * one step of a story.
@@ -58,9 +59,9 @@ export function clampStep(step: number, count: number): number {
   return Math.max(0, Math.min(count - 1, Math.round(step)));
 }
 
-/** a whole number as the pages write it: 5,000 and 100,000 */
+/** a whole number as the pages write it, its thousands grouped as the reader's language groups them: 5,000 in English, 5 000 in French */
 export function num(n: number): string {
-  return Math.round(n).toLocaleString("en");
+  return Math.round(n).toLocaleString(language());
 }
 
 /** a fraction in lowest terms, "6/36 = 1/6"; when it is already lowest, only "1/36" */

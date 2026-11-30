@@ -183,6 +183,35 @@ const TOP: Record<string, Record<string, RegExp>> = {
     bold: /^Bet 10: 49\/100\. Bet 1: 40\/100$/,
     slide: /^Wins: 45 in 100\. Goal: 12 in 100$/,
   },
+  "chaos/field": {
+    rule: /^0\.8 × 10 = 8\. 0\.8 × 5 = 4$/,
+    stroke: /^At 10: 8 an hour\. At 5: 4 an hour$/,
+    follow: /^Start: 10$/,
+    walk: /^Step: 0\.5 h\. 10 → 6 → 3\.6$/,
+    error: /^True 4\.49\. Steps 3\.6\. Error 0\.89$/,
+    shorter: /^Step 0\.25 h: 4\.10, error 0\.40$/,
+    starts: /^Start: 10$/,
+    next: /^Step: 0\.25 h\. Error: 0\.40$/,
+  },
+  "chaos/solvers": {
+    euler: /^Steps a turn: 16$/,
+    four: /^Places read in one step: 4$/,
+    halve: /^256 → 512 steps: ÷2\.0 ÷4\.0 ÷16\.0$/,
+    order: /^2¹ = 2\. 2² = 4\. 2⁴ = 16$/,
+    cost: /^Error at most 0\.001$/,
+  },
+  "chaos/phase": {
+    friction: /^Friction: 0\.30$/,
+    click: /^Starts: 3$/,
+  },
+  "chaos/lorenz": {
+    model: /^Lorenz, 1963: 3 equations$/,
+    twin: /^Second start: 0\.00000001 away$/,
+    gap: /^Gap ×10 every 2\.5 time units$/,
+    split: /^0\.00000001 → 10: 9 × 2\.5 = 22\.5 ≈ 23$/,
+    smaller: /^1,000 times smaller: \+7\.5 = 3 × 2\.5$/,
+    meaning: /^8, 11 digits: 22\.5, 30$/,
+  },
 };
 
 /** the stories whose scene is written so far; story.final.test.ts requires all of them */

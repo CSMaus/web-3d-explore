@@ -115,8 +115,9 @@ describe("Topic 2, with the backend down", () => {
       "/topics/chaos/play/bifurcation",
     ]) {
       const view = await siteAt(path);
-      await waitFor(() => expect(document.querySelector("main canvas")).toBeTruthy());
-      const column = document.querySelector("main canvas")?.closest("section")?.parentElement;
+      // the experiment's picture, not the story's, which stands above the experiment on a page with a story
+      await waitFor(() => expect(document.querySelector('main [data-slot="task-out"] canvas')).toBeTruthy());
+      const column = document.querySelector('main [data-slot="task-out"] canvas')?.closest("section")?.parentElement;
       expect(column?.className, path).toContain("lg:sticky");
       expect(column?.className, path).toContain("lg:top-24");
       view.unmount();

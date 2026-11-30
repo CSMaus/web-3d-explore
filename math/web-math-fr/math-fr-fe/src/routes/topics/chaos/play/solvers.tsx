@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Text } from "@kit/index";
+import { Button, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Equations } from "@/components/Equations";
 import { PaletteBar } from "@/components/PaletteBar";
@@ -9,13 +9,18 @@ import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
 import { INK, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
-import { oscillator, step as advance, type Method } from "@/systems/flow";
+import * as scene from "@/scenes/chaos/solvers";
+import type { Values } from "@/scenes/chaos/solvers";
+import { STEPS } from "@/storylines/chaos/solvers";
+import type { Act } from "@/storylines/chaos/solvers";
+import type { Method } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
 export const Route = createFileRoute("/topics/chaos/play/solvers")({
@@ -23,26 +28,26 @@ export const Route = createFileRoute("/topics/chaos/play/solvers")({
   component: SolversPage,
 });
 
-const METHODS: Method[] = ["euler", "midpoint", "rk4"];
 const ORDER: Record<Method, number> = { euler: 1, midpoint: 2, rk4: 4 };
 const NAME: Record<Method, string> = { euler: L("Euler's method"), midpoint: L("Midpoint method"), rk4: L("Runge-Kutta method") };
-const TURN = 2 * Math.PI;
+const LAST_AIM = scene.AIMS.length - 1;
+const { errorAfter, METHODS, slopeOf, TURN } = scene;
 
-/**
- * the error after a whole number of turns, so the end time lands exactly on the
- * exact answer. an end time a fraction of a step past the period contributes an
- * error of its own that swamps the method's, which is a real trap.
- */
-function errorAfter(how: Method, steps: number, turns: number) {
-  const f = oscillator(0, 1);
-  const dt = (TURN * turns) / steps;
-  let x = [1, 0];
-  const trail: [number, number][] = [[1, 0]];
-  for (let i = 0; i < steps; i++) {
-    x = advance(f, x, i * dt, dt, how);
-    trail.push([x[0], x[1]]);
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  switch (act) {
+    case "halve":
+      return (
+        <Button onClick={() => change({ ...values, halve: values.halve + 1 })} disabled={values.halve >= scene.HALVINGS}>
+          {L("Halve the step")}
+        </Button>
+      );
+    case "aim":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Accuracy needed")} min={0} max={LAST_AIM} step={1} value={Math.max(0, scene.AIMS.indexOf(values.aim))} format={(v) => String(scene.AIMS[Math.round(v)])} onChange={(v) => change({ ...values, aim: scene.AIMS[Math.round(v)] })} />
+        </div>
+      );
   }
-  return { error: Math.hypot(x[0] - 1, x[1]), dt, energy: 0.5 * (x[0] ** 2 + x[1] ** 2), trail };
 }
 
 function SolversPage() {
@@ -67,23 +72,7 @@ function SolversPage() {
           rows.push({ steps, ...errorAfter(how, steps, turns) });
         }
         const gains = rows.slice(1).map((r, i) => Math.log2(rows[i].error / r.error));
-        const usable = rows.filter((r) => r.error > 1e-13);
-        let slope = NaN;
-        if (usable.length >= 2) {
-          const xs = usable.map((r) => Math.log(r.dt));
-          const ys = usable.map((r) => Math.log(r.error));
-          const k = xs.length;
-          const mx = xs.reduce((a, b) => a + b, 0) / k;
-          const my = ys.reduce((a, b) => a + b, 0) / k;
-          let top = 0;
-          let bot = 0;
-          for (let i = 0; i < k; i++) {
-            top += (xs[i] - mx) * (ys[i] - my);
-            bot += (xs[i] - mx) ** 2;
-          }
-          slope = bot ? top / bot : NaN;
-        }
-        return { how, rows, gains, slope };
+        return { how, rows, gains, slope: slopeOf(rows) };
       }),
     [turns, coarsest, levels],
   );
@@ -109,9 +98,14 @@ function SolversPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("Solving an equation step by step")}
-        job={L("How much better does the answer get when the step is made shorter? The test case is a weight on a spring, with no friction. It swings back and forth, and after each full swing, called a turn, it is exactly back where it started. So the exact answer is known, and the error of each stepping method can be measured. The page runs the swing with three methods. Euler's method moves straight along the direction found at the start of each step. The midpoint method first looks half a step ahead. The Runge-Kutta method looks at four places inside the step. The page starts with 16 steps a turn, then halves the step again and again, and records how far each method ends from the start. The question: when the step is halved, how many times smaller does each error get?")}
+        job={L("A computer follows a rule in steps, and every step is slightly wrong. How fast does the error shrink when the steps get shorter?")}
+        lead={L("It depends on how far the step looks ahead: 2, 4 or 16 times smaller for each halving.")}
+        story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
         input={
           <div className="space-y-3">
+            <Text kind="note" as="p">
+              {L("The test case is a weight on a spring, with no friction. It swings back and forth, and after each full swing, called a turn, it is exactly back where it started. So the exact answer is known, and the error of each stepping method can be measured. The page runs the swing with three methods. Euler's method moves straight along the direction found at the start of each step. The midpoint method first looks half a step ahead. The Runge-Kutta method looks at four places inside the step. The page starts with 16 steps a turn, then halves the step again and again, and records how far each method ends from the start.")}
+            </Text>
             <Slider label={L("Full turns in one run")} min={1} max={8} step={1} value={turns} format={(v) => String(Math.round(v))} onChange={(v) => { setTurns(Math.round(v)); reset(); }} />
             <Slider label={L("Steps per turn at the start")} min={8} max={64} step={4} value={coarsest} format={(v) => L("{{n}} per turn", { n: Math.round(v) })} onChange={(v) => { setCoarsest(Math.round(v)); reset(); }} />
             <Slider label={L("Number of step lengths to try")} min={3} max={12} step={1} value={levels} format={(v) => String(Math.round(v))} onChange={(v) => { setLevels(Math.round(v)); reset(); }} />

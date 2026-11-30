@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Text } from "@kit/index";
+import { Button, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Aim } from "@/components/Aim";
 import { Choices } from "@/components/Choices";
@@ -12,12 +12,19 @@ import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
-import { FAINT, INK, MUTED, plate, ticks } from "@/lib/draw";
+import { FAINT, GROUND, INK, MUTED, plate, ticks } from "@/lib/draw";
+import { toned } from "@/lib/panes";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
+import { num } from "@/lib/storyline";
+import * as scene from "@/scenes/chaos/lorenz";
+import type { Data, Values } from "@/scenes/chaos/lorenz";
+import { STEPS as STORY } from "@/storylines/chaos/lorenz";
+import type { Act, Fade, Set } from "@/storylines/chaos/lorenz";
 import { boxDimension, integrate, kaplanYorke, localMax, lorenz, lyapunov, meanDivergence, orbitDiagram } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
@@ -42,6 +49,57 @@ const PRESETS = [
 ];
 
 const RHO: [number, number] = [0.5, 60];
+
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  switch (act) {
+    case "run":
+      return <Button onClick={() => change({ ...values, runs: values.runs + 1 })}>{L("Run both starts")}</Button>;
+    case "smaller":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Smaller by")} min={scene.SMALLER[0]} max={scene.SMALLER[1]} step={1} value={values.smaller} format={(v) => num(10 ** Math.round(v))} onChange={(v) => change({ ...values, smaller: Math.round(v) })} />
+        </div>
+      );
+    case "heat":
+      return <Choices options={PRESETS} value={PRESETS.find((p) => p.rho === values.rho)?.id ?? ""} onPick={(id) => change({ ...values, rho: PRESETS.find((p) => p.id === id)?.rho ?? values.rho })} />;
+  }
+}
+
+/** the colour of the story's picture behind its drawing in three dimensions, so the two read as one picture */
+function cardOf(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--c-card").trim() || GROUND;
+}
+
+/**
+ * the page's own drawing in three dimensions, put in the space of states of the story's picture and driven by the
+ * story's held values. it turns once a period of the story's own time, so it stands still when the story is stopped
+ */
+function storyLayer(data: Data, fade: Fade, set: Set, t: number, playing: boolean) {
+  const orbit = scene.orbitOf(data, fade, set, t, playing);
+  return (
+    <div className="absolute inset-0">
+      <Orbit3
+        className="h-full w-full"
+        paths={orbit.paths}
+        colours={orbit.colours.map(toned)}
+        back={cardOf()}
+        turning={false}
+        azimuth={AIM.azimuth + (t / START.period) * 2 * Math.PI}
+        elevation={AIM.elevation}
+        zoom={scene.ZOOM}
+        period={START.period}
+        reveal={orbit.reveal}
+        from={orbit.from}
+        heads
+        lineAlpha={orbit.lineAlpha}
+        headAlpha={orbit.headAlpha}
+        version={orbit.version}
+        fit
+        port={orbit.port}
+      />
+    </div>
+  );
+}
 
 function LorenzPage() {
   const system = Route.useLoaderData();
@@ -130,9 +188,14 @@ function LorenzPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("The Lorenz system")}
-        job={L("Can a rule with no chance in it still be impossible to forecast? In 1963 Edward Lorenz wrote three equations as a much simplified model of the weather: a layer of fluid heated from below. Warm fluid rises, cools and sinks, so the layer rolls over. The three unknowns x, y and z describe how fast the fluid rolls and how its temperature is spread. Nothing in the equations is random: the same start always gives the same future. This page follows two starts that differ by 0.00000001 at first, far less than any instrument could measure, and draws both paths in space. The run button sets them going. The thing to watch is the gap between them. It grows about tenfold every 2.5 time units, until the two paths have nothing to do with each other. This fast growth of a tiny difference, and not the two-winged shape in the picture, is what the word chaos means in mathematics.")}
+        job={L("Can a rule with no chance in it still be impossible to forecast?")}
+        lead={L("Yes. Two starts that no instrument could tell apart end up with nothing in common.")}
+        story={<StoryOf steps={STORY}scene={scene} act={storyAct} layer={storyLayer} />}
         input={
           <div className="space-y-3">
+            <Text kind="note" as="p">
+              {L("The three unknowns x, y and z describe how fast the fluid rolls and how its temperature is spread. This page follows two starts that differ by 0.00000001 at first and draws both paths in space. The run button sets them going.")}
+            </Text>
             <Choices options={PRESETS} value={preset} onPick={(id) => { const p = PRESETS.find((x) => x.id === id)!; setLook((was) => ({ ...was, sigma: p.sigma, rho: p.rho, beta: p.beta })); reset(); }} />
             <Slider label="Sigma" min={1} max={20} step={0.1} value={look.sigma} format={(v) => v.toFixed(1)} onChange={(v) => { set("sigma")(v); reset(); }} />
             <Slider label="Rho" min={0.5} max={60} step={0.1} value={look.rho} format={(v) => v.toFixed(1)} onChange={(v) => { set("rho")(v); reset(); }} />

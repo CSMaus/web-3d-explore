@@ -36,6 +36,8 @@ type Props<F extends Fades, S extends Sets, T extends string, A extends string, 
   tune?: (step: StoryStep<F, S, T, A>, values: V, change: (next: V) => void, data: D, set: S) => ReactNode;
   top?: (step: StoryStep<F, S, T, A>, data: D, set: S) => ReactNode | undefined;
   aside?: (step: StoryStep<F, S, T, A>, data: D, set: S) => ReactNode;
+  /** a picture drawn under the scene's canvas, such as a solid in three dimensions, driven by the same values */
+  layer?: (data: D, fade: F, set: S, t: number, playing: boolean) => ReactNode;
   pointer?: {
     onDrag: (x: number, y: number, at: At<F, S, T, A, V>) => void;
     onRelease: (at: At<F, S, T, A, V>) => void;
@@ -49,6 +51,7 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
   tune,
   top,
   aside,
+  layer,
   pointer,
 }: Props<F, S, T, A, V, D>): JSX.Element {
   const host = useRef<HTMLElement | null>(null);
@@ -112,6 +115,17 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
   const says = useMemo(() => steps.map((s) => s.say), [steps]);
   const acts = steps.flatMap((s) => (s.act !== null ? [act(s.act, values, () => {}, data, set)] : []));
 
+  const plot = (
+    <Plot
+      className="h-full w-full"
+      box={UNIT}
+      deps={[clock.time, clock.playing, shown, set, data]}
+      draw={(pen) => scene.draw(pen, data, shown, set, clock.time, clock.playing)}
+      onDrag={pointer ? drag : undefined}
+      onRelease={pointer ? () => pointer.onRelease(where()) : undefined}
+    />
+  );
+
   return (
     <Story
       count={steps.length}
@@ -121,14 +135,14 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
       says={says}
       top={line}
       picture={
-        <Plot
-          className="h-full w-full"
-          box={UNIT}
-          deps={[clock.time, clock.playing, shown, set, data]}
-          draw={(pen) => scene.draw(pen, data, shown, set, clock.time, clock.playing)}
-          onDrag={pointer ? drag : undefined}
-          onRelease={pointer ? () => pointer.onRelease(where()) : undefined}
-        />
+        layer ? (
+          <div className="relative h-full w-full [container-type:size]">
+            {layer(data, shown, set, clock.time, clock.playing)}
+            <div className="absolute inset-0">{plot}</div>
+          </div>
+        ) : (
+          plot
+        )
       }
       aside={aside?.(current, data, set)}
       tune={tune?.(current, values, setValues, data, set)}

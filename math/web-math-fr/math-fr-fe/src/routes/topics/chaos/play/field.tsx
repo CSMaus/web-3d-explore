@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Text } from "@kit/index";
+import { Button, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Choices } from "@/components/Choices";
 import { Equations } from "@/components/Equations";
@@ -10,12 +10,18 @@ import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
+import type { At } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
 import { INK, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
+import * as scene from "@/scenes/chaos/field";
+import type { Values } from "@/scenes/chaos/field";
+import { STEPS } from "@/storylines/chaos/field";
+import type { Act, Fade, Set, Top } from "@/storylines/chaos/field";
 import { integrate, type Field, type Method } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
@@ -23,6 +29,40 @@ export const Route = createFileRoute("/topics/chaos/play/field")({
   loader: () => api.system(TOPIC, "field"),
   component: FieldPage,
 });
+
+const LAST_LENGTH = scene.LENGTHS.length - 1;
+const START_STEP = 0.1;
+
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  switch (act) {
+    case "go":
+      return <Button onClick={() => change({ ...values, go: values.go + 1 })}>{L("Let the point go")}</Button>;
+    case "step":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Step, in hours")} min={0} max={LAST_LENGTH} step={1} value={Math.max(0, scene.LENGTHS.indexOf(values.h))} format={(v) => L("{{h}} h", { h: scene.LENGTHS[Math.round(v)] })} onChange={(v) => change({ ...values, h: scene.LENGTHS[Math.round(v)] })} />
+        </div>
+      );
+    case "start":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Start amount")} min={scene.START_MIN} max={scene.START_MAX} step={START_STEP} value={values.start} format={(v) => v.toFixed(1)} onChange={(v) => change({ ...values, start: scene.clampStart(v) })} />
+        </div>
+      );
+  }
+}
+
+type Where = At<Fade, Set, Top, Act, Values>;
+
+/** on the starts step a press or a drag on the picture puts the start under the pointer; the slider does the same from the keyboard */
+const storyPointer = {
+  onDrag: (_sx: number, sy: number, at: Where) => {
+    if (at.step.act !== "start") return;
+    const start = scene.startAt(sy);
+    if (start !== at.values.start) at.change({ ...at.values, start });
+  },
+  onRelease: () => {},
+};
 
 /** three equations whose closed form is known, so the stepping can be scored. */
 const KIND = {
@@ -108,9 +148,14 @@ function FieldPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("One equation for change, drawn as strokes")}
-        job={L("Can the future of a changing quantity be worked out from its speed of change alone? Here x is a quantity and t is time. The rule on this page gives the speed at which x changes, for every value of x. For example, with k = 0.8 the rule for decay says that x falls at a speed of 0.8 times its current value. Such a rule is called a differential equation. Its unknown is not a number but a whole curve x(t). The small arrows in the picture show, at each point, the direction the rule gives. A solution is a curve that follows the arrows everywhere. A computer finds it in steps: it reads the arrow at the current point, moves a short distance along it, and repeats. For the three rules on this page the exact curve is also known as a formula, so the error of the steps can be measured. The task: choose a start, press run, and see how far the steps drift from the exact curve.")}
+        job={L("The body removes a medicine faster when there is more of it. Knowing only that speed, can the whole future of the dose be drawn?")}
+        lead={L("Yes. The rule becomes a field of short strokes, and the future is the curve that follows them.")}
+        story={<StoryOf steps={STEPS} scene={scene} act={storyAct} pointer={storyPointer} />}
         input={
           <div className="space-y-3">
+            <Text kind="note" as="p">
+              {L("Here x is a quantity and t is time. For the three rules on this page the exact curve is also known as a formula, so the error of the steps can be measured. The task: choose a start, press run, and see how far the steps drift from the exact curve.")}
+            </Text>
             <Choices options={KINDS} value={kind} onPick={(id) => { setKind(id); setStart(KIND[id].start); reset(); }} />
             <Text kind="note" as="p">{spec.what}.</Text>
             <Slider label={L("Rate k: how fast x changes")} min={0.1} max={3} step={0.01} value={rate} format={(v) => v.toFixed(2)} onChange={(v) => { setRate(v); reset(); }} />

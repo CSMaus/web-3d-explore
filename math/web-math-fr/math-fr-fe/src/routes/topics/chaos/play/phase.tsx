@@ -11,12 +11,18 @@ import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
+import type { At } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
 
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
+import * as scene from "@/scenes/chaos/phase";
+import type { Values } from "@/scenes/chaos/phase";
+import { STEPS } from "@/storylines/chaos/phase";
+import type { Act, Fade, Set, Top } from "@/storylines/chaos/phase";
 import { divergence, equilibria, integrate, oscillator, predatorPrey, vanDerPol, type Field } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
@@ -24,6 +30,43 @@ export const Route = createFileRoute("/topics/chaos/play/phase")({
   loader: () => api.system(TOPIC, "phase"),
   component: PhasePage,
 });
+
+const FRICTION_MAX = 1;
+const FRICTION_STEP = 0.05;
+
+/** a start placed on the plane of the story, the oldest given up once more than the scene keeps are there */
+const placed = (values: Values, p: [number, number]): Values => ({ ...values, starts: [...values.starts, p].slice(-scene.KEEP), count: values.count + 1 });
+
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  switch (act) {
+    case "friction":
+      return (
+        <div className="max-w-2xl">
+          <Slider label={L("Friction")} min={0} max={FRICTION_MAX} step={FRICTION_STEP} value={values.friction} format={(v) => v.toFixed(2)} onChange={(v) => change({ ...values, friction: Number((Math.round(v / FRICTION_STEP) * FRICTION_STEP).toFixed(2)) })} />
+        </div>
+      );
+    case "click":
+      return <Button onClick={() => change(placed(values, scene.PLACES[values.count % scene.PLACES.length]))}>{L("Place a start")}</Button>;
+  }
+}
+
+type Where = At<Fade, Set, Top, Act, Values>;
+
+// whether the pointer is held down on the story's picture, so a press places one start and a drag adds no more
+const held = { down: false };
+
+/** on the click step a press on the plane places a start under the pointer; the button does the same from the keyboard */
+const storyPointer = {
+  onDrag: (sx: number, sy: number, at: Where) => {
+    if (at.step.act !== "click" || held.down) return;
+    held.down = true;
+    const p = scene.stateOf(sx, sy);
+    if (p) at.change(placed(at.values, p));
+  },
+  onRelease: () => {
+    held.down = false;
+  },
+};
 
 const KIND = {
   oscillator: {
@@ -123,9 +166,14 @@ function PhasePage() {
     <div>
       <TaskPage
         title={system?.name ?? L("Two quantities at once: the phase plane")}
-        job={L("Where does a swing end up if nobody touches it? To answer, two numbers are needed at once: where the swing is, and how fast it is moving. Together these two numbers are called the state. This page draws the state as one point. For the swing, the position is along the bottom and the speed up the side. As time passes, the point moves and leaves a curve. Time itself has no axis in this picture. The short strokes show which way a state at each place moves next. A picture of this kind is called the phase plane. A click places a starting state, and the run button sets all of them moving. The question is where they go: to rest at one point, round a closed loop for ever, or onto one loop from every side.")}
+        job={L("A swing is pushed once and left alone. Where does it end up?")}
+        lead={L("The answer is read from one picture, where a single point stands for the whole state of the swing.")}
+        story={<StoryOf steps={STEPS} scene={scene} act={storyAct} pointer={storyPointer} />}
         input={
           <div className="space-y-3">
+            <Text kind="note" as="p">
+              {L("As time passes, the point moves and leaves a curve. Time itself has no axis in this picture. The short strokes show which way a state at each place moves next. A picture of this kind is called the phase plane. A click places a starting state, and the run button sets all of them moving.")}
+            </Text>
             <Choices options={KINDS} value={kind} onPick={(id) => { setKind(id); setKnob(KIND[id].knob.at); setSeeds([[(KIND[id].box.x1 * 2) / 3, 0], [KIND[id].box.x1 / 5, KIND[id].box.y1 / 4]]); reset(); }} />
             <Text kind="note" as="p">{spec.note}</Text>
             <Slider label={spec.knob.label} min={spec.knob.min} max={spec.knob.max} step={spec.knob.step} value={knob} format={(v) => v.toFixed(2)} onChange={(v) => { setKnob(v); reset(); }} />

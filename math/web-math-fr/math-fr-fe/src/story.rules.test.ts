@@ -5,8 +5,8 @@ import { PAGES, STORIES } from "@/storylines/list";
  * the rules every story text keeps, checked on the English wording (the keys) and on the Russian
  * translation: 6 to 20 steps, no brackets and no long dash. the Fourier story keeps at most two
  * sentences a step, short sentences and at most one number written in digits in a sentence; the
- * probability stories keep at most four sentences a step and at most 26 words a sentence, with
- * numbers in digits allowed.
+ * probability and chaos stories keep at most four sentences a step and at most 26 words a
+ * sentence, with numbers in digits allowed.
  */
 type Step = { id: string; say: string; fade: Record<string, number>; set: Record<string, number | string>; top: string | null; act: string | null };
 
@@ -21,7 +21,8 @@ type Limits = { sentences: number; en: number; ru: number; digits: boolean };
 
 const SERIES: Limits = { sentences: 2, en: 14, ru: 12, digits: false };
 const PROBABILITY: Limits = { sentences: 4, en: 26, ru: 26, digits: true };
-const limitsOf = (path: string): Limits => (path.startsWith("./storylines/probability/") ? PROBABILITY : SERIES);
+const LONG_TOPICS = ["probability", "chaos"];
+const limitsOf = (path: string): Limits => (LONG_TOPICS.some((topic) => path.startsWith(`./storylines/${topic}/`)) ? PROBABILITY : SERIES);
 
 function check(where: string, text: string, most: number, limits: Limits): string[] {
   const out: string[] = [];
