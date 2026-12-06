@@ -1378,12 +1378,15 @@ function fractal(t: Theme): string {
   const f = t.fractal;
   // a new line fades in by its stroke's opacity up to its own level, never by its opacity: an
   // opacity that moves makes the browser lift each fading line into a texture the size of the
-  // page, and with lines added all the time Chrome ran out of room and dropped parts of the page
+  // page, and with lines added all the time Chrome ran out of room and dropped parts of the page.
+  // the wave's gradient is written into the mask itself, not kept in a custom property: such a property
+  // is inherited, so each step of the wave restyled every line under it, about 50 ms a step on a full page
+  const wave = `repeating-radial-gradient(circle at 100% 0, rgba(0,0,0,${f.waveLow}) var(--fractal-wave), #000 calc(var(--fractal-wave) + ${f.wave / 2}px), rgba(0,0,0,${f.waveLow}) calc(var(--fractal-wave) + ${f.wave}px))`;
   return `
 [data-slot="fractal"] { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; color: ${swatch(f.colour)}; opacity: ${f.on ? f.opacity : 0}; }
 ${f.on && f.lightOpacity !== undefined ? `html[data-mode="light"] [data-slot="fractal"] { opacity: ${f.lightOpacity}; }` : ""}
 ${f.wave > 0 ? `@property --fractal-wave { syntax: "<length>"; inherits: false; initial-value: 0px; }
-[data-slot="fractal"] { --wave-mask: repeating-radial-gradient(circle at 100% 0, rgba(0,0,0,${f.waveLow}) var(--fractal-wave), #000 calc(var(--fractal-wave) + ${f.wave / 2}px), rgba(0,0,0,${f.waveLow}) calc(var(--fractal-wave) + ${f.wave}px)); mask-image: var(--wave-mask); -webkit-mask-image: var(--wave-mask); animation: fractal-wave ${f.waveTime}s steps(${Math.max(1, Math.round(f.waveTime * 4))}) infinite; }
+[data-slot="fractal"] { mask-image: ${wave}; -webkit-mask-image: ${wave}; animation: fractal-wave ${f.waveTime}s steps(${Math.max(1, Math.round(f.waveTime * 4))}) infinite; }
 @keyframes fractal-wave { from { --fractal-wave: 0px; } to { --fractal-wave: ${f.wave}px; } }
 @media (prefers-reduced-motion: reduce) { [data-slot="fractal"] { animation: none; mask-image: none; -webkit-mask-image: none; } }
 html[data-scrolling] [data-slot="fractal"] { animation-play-state: paused; }

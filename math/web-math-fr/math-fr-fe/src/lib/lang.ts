@@ -20,13 +20,22 @@ const files = import.meta.glob<{ default: Dictionary }>("../locales/*/text/*.jso
 const byLanguage: Record<string, Dictionary> = {};
 
 /**
+ * dictionary files in the order they are merged, a later one winning: a file named after another plus a suffix
+ * (story-chaos-logistic after story-chaos) comes later, so a page's own dictionary beats the shared one
+ */
+export function readingOrder<T>(entries: [string, T][]): [string, T][] {
+  const stem = (path: string) => path.replace(/\.json$/, "");
+  return [...entries].sort(([a], [b]) => (stem(a) < stem(b) ? -1 : stem(a) > stem(b) ? 1 : 0));
+}
+
+/**
  * the reader's dictionary, loaded once before the pages: page modules call L as they load, so
  * main.tsx waits for this before it brings them in. english needs none.
  */
 export async function loadLanguage(code: string): Promise<void> {
   const lang = code.slice(0, 2);
   if (lang === "en" || byLanguage[lang]) return;
-  const own = Object.entries(files).filter(([path]) => path.split("/")[2] === lang);
+  const own = readingOrder(Object.entries(files).filter(([path]) => path.split("/")[2] === lang));
   const mods = await Promise.all(own.map(([, load]) => load()));
   byLanguage[lang] = Object.assign({}, ...mods.map((m) => m.default));
 }

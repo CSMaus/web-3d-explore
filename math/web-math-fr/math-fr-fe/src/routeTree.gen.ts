@@ -70,6 +70,7 @@ import { Route as TopicsChaosPlayLorenzRouteImport } from './routes/topics/chaos
 import { Route as TopicsChaosPlayPhaseRouteImport } from './routes/topics/chaos/play/phase'
 import { Route as TopicsChaosPlayRosslerRouteImport } from './routes/topics/chaos/play/rossler'
 import { Route as TopicsChaosPlaySolversRouteImport } from './routes/topics/chaos/play/solvers'
+import { Route as TopicsChaosPlaySpeedRouteImport } from './routes/topics/chaos/play/speed'
 import { Route as TopicsChaosUsesIndexRouteImport } from './routes/topics/chaos/uses/index'
 import { Route as TopicsChaosUsesPieceRouteImport } from './routes/topics/chaos/uses/$piece'
 import { Route as TopicsChaosUsesControlRouteImport } from './routes/topics/chaos/uses/control'
@@ -479,6 +480,11 @@ const TopicsChaosPlayRosslerRoute = TopicsChaosPlayRosslerRouteImport.update({
 const TopicsChaosPlaySolversRoute = TopicsChaosPlaySolversRouteImport.update({
   id: '/play/solvers',
   path: '/play/solvers',
+  getParentRoute: () => TopicsChaosRouteRoute,
+} as any)
+const TopicsChaosPlaySpeedRoute = TopicsChaosPlaySpeedRouteImport.update({
+  id: '/play/speed',
+  path: '/play/speed',
   getParentRoute: () => TopicsChaosRouteRoute,
 } as any)
 const TopicsChaosUsesIndexRoute = TopicsChaosUsesIndexRouteImport.update({
@@ -1104,6 +1110,7 @@ export interface FileRoutesByFullPath {
   '/topics/chaos/play/phase': typeof TopicsChaosPlayPhaseRoute
   '/topics/chaos/play/rossler': typeof TopicsChaosPlayRosslerRoute
   '/topics/chaos/play/solvers': typeof TopicsChaosPlaySolversRoute
+  '/topics/chaos/play/speed': typeof TopicsChaosPlaySpeedRoute
   '/topics/chaos/uses/$piece': typeof TopicsChaosUsesPieceRoute
   '/topics/chaos/uses/control': typeof TopicsChaosUsesControlRoute
   '/topics/complex/play/add': typeof TopicsComplexPlayAddRoute
@@ -1263,6 +1270,7 @@ export interface FileRoutesByTo {
   '/topics/chaos/play/phase': typeof TopicsChaosPlayPhaseRoute
   '/topics/chaos/play/rossler': typeof TopicsChaosPlayRosslerRoute
   '/topics/chaos/play/solvers': typeof TopicsChaosPlaySolversRoute
+  '/topics/chaos/play/speed': typeof TopicsChaosPlaySpeedRoute
   '/topics/chaos/uses/$piece': typeof TopicsChaosUsesPieceRoute
   '/topics/chaos/uses/control': typeof TopicsChaosUsesControlRoute
   '/topics/complex/play/add': typeof TopicsComplexPlayAddRoute
@@ -1431,6 +1439,7 @@ export interface FileRoutesById {
   '/topics/chaos/play/phase': typeof TopicsChaosPlayPhaseRoute
   '/topics/chaos/play/rossler': typeof TopicsChaosPlayRosslerRoute
   '/topics/chaos/play/solvers': typeof TopicsChaosPlaySolversRoute
+  '/topics/chaos/play/speed': typeof TopicsChaosPlaySpeedRoute
   '/topics/chaos/uses/$piece': typeof TopicsChaosUsesPieceRoute
   '/topics/chaos/uses/control': typeof TopicsChaosUsesControlRoute
   '/topics/complex/play/add': typeof TopicsComplexPlayAddRoute
@@ -1600,6 +1609,7 @@ export interface FileRouteTypes {
     | '/topics/chaos/play/phase'
     | '/topics/chaos/play/rossler'
     | '/topics/chaos/play/solvers'
+    | '/topics/chaos/play/speed'
     | '/topics/chaos/uses/$piece'
     | '/topics/chaos/uses/control'
     | '/topics/complex/play/add'
@@ -1759,6 +1769,7 @@ export interface FileRouteTypes {
     | '/topics/chaos/play/phase'
     | '/topics/chaos/play/rossler'
     | '/topics/chaos/play/solvers'
+    | '/topics/chaos/play/speed'
     | '/topics/chaos/uses/$piece'
     | '/topics/chaos/uses/control'
     | '/topics/complex/play/add'
@@ -1926,6 +1937,7 @@ export interface FileRouteTypes {
     | '/topics/chaos/play/phase'
     | '/topics/chaos/play/rossler'
     | '/topics/chaos/play/solvers'
+    | '/topics/chaos/play/speed'
     | '/topics/chaos/uses/$piece'
     | '/topics/chaos/uses/control'
     | '/topics/complex/play/add'
@@ -2483,6 +2495,13 @@ declare module '@tanstack/react-router' {
       path: '/play/solvers'
       fullPath: '/topics/chaos/play/solvers'
       preLoaderRoute: typeof TopicsChaosPlaySolversRouteImport
+      parentRoute: typeof TopicsChaosRouteRoute
+    }
+    '/topics/chaos/play/speed': {
+      id: '/topics/chaos/play/speed'
+      path: '/play/speed'
+      fullPath: '/topics/chaos/play/speed'
+      preLoaderRoute: typeof TopicsChaosPlaySpeedRouteImport
       parentRoute: typeof TopicsChaosRouteRoute
     }
     '/topics/chaos/uses/': {
@@ -3229,6 +3248,7 @@ interface TopicsChaosRouteRouteChildren {
   TopicsChaosPlayPhaseRoute: typeof TopicsChaosPlayPhaseRoute
   TopicsChaosPlayRosslerRoute: typeof TopicsChaosPlayRosslerRoute
   TopicsChaosPlaySolversRoute: typeof TopicsChaosPlaySolversRoute
+  TopicsChaosPlaySpeedRoute: typeof TopicsChaosPlaySpeedRoute
   TopicsChaosUsesPieceRoute: typeof TopicsChaosUsesPieceRoute
   TopicsChaosUsesControlRoute: typeof TopicsChaosUsesControlRoute
   TopicsChaosPlayIndexRoute: typeof TopicsChaosPlayIndexRoute
@@ -3248,6 +3268,7 @@ const TopicsChaosRouteRouteChildren: TopicsChaosRouteRouteChildren = {
   TopicsChaosPlayPhaseRoute: TopicsChaosPlayPhaseRoute,
   TopicsChaosPlayRosslerRoute: TopicsChaosPlayRosslerRoute,
   TopicsChaosPlaySolversRoute: TopicsChaosPlaySolversRoute,
+  TopicsChaosPlaySpeedRoute: TopicsChaosPlaySpeedRoute,
   TopicsChaosUsesPieceRoute: TopicsChaosUsesPieceRoute,
   TopicsChaosUsesControlRoute: TopicsChaosUsesControlRoute,
   TopicsChaosPlayIndexRoute: TopicsChaosPlayIndexRoute,

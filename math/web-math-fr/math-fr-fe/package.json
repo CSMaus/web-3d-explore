@@ -18,6 +18,7 @@
     "check:net": "node --experimental-strip-types scripts/check-net.ts",
     "check:tokens": "node --experimental-strip-types scripts/check-tokens.ts",
     "check:docs": "node --experimental-strip-types scripts/check-docs.ts",
+    "story:check": "node --experimental-strip-types scripts/story-check.ts",
     "snapshot": "cd ../math-fr-be && uv run python -m app.content.export ../math-fr-fe/src/content/snapshot",
     "theme:ship": "node --experimental-strip-types scripts/theme-ship.ts",
     "storybook": "npm --prefix ../ui-kit run storybook",

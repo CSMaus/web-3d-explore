@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Button, Text } from "@kit/index";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Aim } from "@/components/Aim";
 import { Choices } from "@/components/Choices";
 import { Equations } from "@/components/Equations";
@@ -16,16 +16,18 @@ import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
-import { FAINT, GROUND, INK, MUTED, plate, ticks } from "@/lib/draw";
+import { FAINT, GROUND, INK, MUTED, ONE, TWO, plate, ticks } from "@/lib/draw";
 import { toned } from "@/lib/panes";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
 import { num } from "@/lib/storyline";
-import * as scene from "@/scenes/chaos/lorenz";
-import type { Data, Values } from "@/scenes/chaos/lorenz";
+import { DIGITS_RANGE, HEAT_START, RUN_PACE, RUN_SPAN, scene } from "@/scenes/chaos/lorenz";
+import { connect } from "@/scenes/stage/connect";
 import { STEPS as STORY } from "@/storylines/chaos/lorenz";
-import type { Act, Fade, Set } from "@/storylines/chaos/lorenz";
+import type { Act } from "@/storylines/chaos/lorenz";
 import { boxDimension, integrate, kaplanYorke, localMax, lorenz, lyapunov, meanDivergence, orbitDiagram } from "@/systems/flow";
+import type { Path } from "@/systems/flow";
+import { COUNT, DT as STORY_DT, EQUATIONS, GAP as STORY_GAP, HEATS, forecastOf, forecastShown, heatNear, pathOf, sharedAt, stepsUp, tenfoldShown, wingsUpTo } from "@/systems/lorenzStory";
 import { L } from "@/lib/lang";
 
 export const Route = createFileRoute("/topics/chaos/play/lorenz")({
@@ -50,18 +52,68 @@ const PRESETS = [
 
 const RHO: [number, number] = [0.5, 60];
 
-function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+const YEAR = 1963;
+const WINGS_SIZE = 10;
+const tenth = (v: number) => String(Number(v.toFixed(1)));
+
+const adapter = connect(scene, {
+  model: () => L("Lorenz, {{year}}: {{n}} equations", { year: YEAR, n: EQUATIONS }),
+  wings: (read) => L("Wings: ▶ anticlockwise, ◀ clockwise. Turns: {{list}}", { list: wingsUpTo(read.value("space", "tau")) }),
+  question: () => L("Same start, two runs: the same bands"),
+  calm: (read) => {
+    const heat = read.value("space", "heat");
+    return L("Heating {{rho}}: {{n}} digits shared", { rho: heat, n: sharedAt(heatNear(heat), read.value("space", "tau")) });
+  },
+  twin: () => L("Second start: {{gap}} away", { gap: STORY_GAP.toFixed(8) }),
+  digits: () => L("Gap ×10 every {{t}} time units", { t: tenfoldShown().toFixed(1) }),
+  gone: () => `${STORY_GAP.toFixed(8)} → ${WINGS_SIZE}: ${stepsUp()} × ${tenfoldShown().toFixed(1)} = ${tenth(stepsUp() * tenfoldShown())} ≈ ${forecastShown()}`,
+  price: (read) => {
+    const more = Math.round((read.value("ptSel", "value") - forecastOf(DIGITS_RANGE.min)) / tenfoldShown());
+    return L("{{m}} times smaller: +{{d}} = {{k}} × {{t}}", { m: num(10 ** more), k: more, t: tenfoldShown().toFixed(1), d: tenth(more * tenfoldShown()) });
+  },
+  meaning: () => L("Chaos: {{a}} digits give {{b}} time units", { a: `${DIGITS_RANGE.min}, ${DIGITS_RANGE.max}`, b: `${tenth(forecastOf(DIGITS_RANGE.min))}, ${tenth(forecastOf(DIGITS_RANGE.max))}` }),
+  answer: () => L("Answer: yes, after about {{n}} time units", { n: forecastShown() }),
+});
+
+/** sets both starts going: the time of the run is the value of the act, which grows at the pace of the story */
+function RunButton({ values, change }: { values: Record<string, number>; change: (next: Record<string, number>) => void }) {
+  const [running, setRunning] = useState(false);
+  const latest = useRef({ values, change });
+  useEffect(() => {
+    latest.current = { values, change };
+  });
+  useEffect(() => {
+    if (!running) return;
+    const began = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const time = Math.min(RUN_SPAN, ((now - began) / 1000) * RUN_PACE);
+      latest.current.change({ ...latest.current.values, run: time });
+      if (time < RUN_SPAN) frame = requestAnimationFrame(step);
+      else setRunning(false);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [running]);
+  return (
+    <Button onClick={() => setRunning(true)} disabled={running}>
+      {L("Run both starts")}
+    </Button>
+  );
+}
+
+function storyAct(act: Act, values: Record<string, number>, change: (next: Record<string, number>) => void) {
   switch (act) {
     case "run":
-      return <Button onClick={() => change({ ...values, runs: values.runs + 1 })}>{L("Run both starts")}</Button>;
-    case "smaller":
+      return <RunButton values={values} change={change} />;
+    case "digits":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Smaller by")} min={scene.SMALLER[0]} max={scene.SMALLER[1]} step={1} value={values.smaller} format={(v) => num(10 ** Math.round(v))} onChange={(v) => change({ ...values, smaller: Math.round(v) })} />
+          <Slider label={L("Digits measured")} min={DIGITS_RANGE.min} max={DIGITS_RANGE.max} step={DIGITS_RANGE.step} value={values.digits} format={(v) => String(Math.round(v))} onChange={(v) => change({ ...values, digits: Math.round(v) })} />
         </div>
       );
     case "heat":
-      return <Choices options={PRESETS} value={PRESETS.find((p) => p.rho === values.rho)?.id ?? ""} onPick={(id) => change({ ...values, rho: PRESETS.find((p) => p.id === id)?.rho ?? values.rho })} />;
+      return <Choices options={PRESETS} value={PRESETS[Math.round(values.heat ?? HEAT_START)]?.id ?? ""} onPick={(id) => change({ ...values, heat: Math.max(0, PRESETS.findIndex((p) => p.id === id)) })} />;
   }
 }
 
@@ -74,29 +126,74 @@ function cardOf(): string {
  * the page's own drawing in three dimensions, put in the space of states of the story's picture and driven by the
  * story's held values. it turns once a period of the story's own time, so it stands still when the story is stopped
  */
-function storyLayer(data: Data, fade: Fade, set: Set, t: number, playing: boolean) {
-  const orbit = scene.orbitOf(data, fade, set, t, playing);
+// the space the paths live in, drawn as three axes from one corner of the box every path lives in
+const CORNER = [-18, -24, 0];
+const REACH = [18, 24, 45];
+const axis = (k: number): Path => {
+  const xs = new Float64Array([...CORNER, ...CORNER]);
+  xs[3 + k] = REACH[k];
+  return { xs, dim: 3, count: 2, dt: STORY_DT };
+};
+const AXES: Path[] = [axis(0), axis(1), axis(2)];
+const STORY_ZOOM = 1;
+const STAGE = { w: 100, h: 75 };
+const HEAT_STEP = 0.25;
+
+const mixes = new Map<string, Path>();
+/** a path of one heating turned part way into the path of another, from the page's start; worked out once for each share */
+function turned(a: Path, b: Path, share: number, key: string): Path {
+  const known = mixes.get(key);
+  if (known) return known;
+  const xs = new Float64Array(a.xs.length);
+  for (let i = 0; i < xs.length; i += 1) xs[i] = a.xs[i] + (b.xs[i] - a.xs[i]) * share;
+  const made: Path = { xs, dim: 3, count: a.count, dt: a.dt };
+  mixes.set(key, made);
+  return made;
+}
+
+/** the two paths at a heating: those of the choices, and between two choices one turned into the other */
+function pathsAt(heat: number, gap: number): Path {
+  const at = Math.max(HEATS[0], Math.min(HEATS[HEATS.length - 1], Math.round(heat / HEAT_STEP) * HEAT_STEP));
+  const below = [...HEATS].reverse().find((h) => h <= at) ?? HEATS[0];
+  const above = HEATS.find((h) => h >= at) ?? HEATS[HEATS.length - 1];
+  if (above === below) return pathOf(below, gap);
+  return turned(pathOf(below, gap), pathOf(above, gap), (at - below) / (above - below), `${at} ${gap}`);
+}
+
+/**
+ * the page's own drawing in three dimensions, put in the space of states of the story's picture and driven by the
+ * story's held values. it turns once a period of the story's own time, so it stands still when the story is stopped
+ */
+function storyLayer(_data: unknown, _fade: unknown, _set: unknown, t: number) {
+  const v = adapter.layerValues("space");
+  if (v.tau === undefined) return null;
+  const alpha = v.alpha ?? 0;
+  const heat = v.heat ?? HEATS[HEATS.length - 1];
+  const paths = [...AXES, pathsAt(heat, 0), pathsAt(heat, STORY_GAP)];
+  const share = (tau: number) => Math.max(0, Math.min(1, tau / STORY_DT / COUNT));
+  const from = share(v.from ?? 0);
   return (
-    <div className="absolute inset-0">
-      <Orbit3
-        className="h-full w-full"
-        paths={orbit.paths}
-        colours={orbit.colours.map(toned)}
-        back={cardOf()}
-        turning={false}
-        azimuth={AIM.azimuth + (t / START.period) * 2 * Math.PI}
-        elevation={AIM.elevation}
-        zoom={scene.ZOOM}
-        period={START.period}
-        reveal={orbit.reveal}
-        from={orbit.from}
-        heads
-        lineAlpha={orbit.lineAlpha}
-        headAlpha={orbit.headAlpha}
-        version={orbit.version}
-        fit
-        port={orbit.port}
-      />
+    <div className="absolute inset-0 flex items-center justify-center" style={{ containerType: "size" }}>
+      <div className="relative" style={{ width: "min(100cqw, calc(100cqh * 4 / 3))", aspectRatio: "4 / 3" }}>
+        <Orbit3
+          className="h-full w-full"
+          paths={paths}
+          colours={[MUTED, MUTED, MUTED, ONE, TWO].map(toned)}
+          back={cardOf()}
+          turning={false}
+          azimuth={AIM.azimuth + (t / START.period) * 2 * Math.PI}
+          elevation={AIM.elevation}
+          zoom={STORY_ZOOM}
+          period={START.period}
+          ranges={[null, null, null, [from, share(v.tau)], [from, share(v.tau2 ?? 0)]]}
+          heads
+          lineAlpha={[alpha, alpha, alpha, alpha * (v.a1 ?? 0), alpha * (v.a2 ?? 0)]}
+          headAlpha={[0, 0, 0, alpha * (v.h1 ?? 0), alpha * (v.h2 ?? 0)]}
+          version={Math.round(heat / HEAT_STEP)}
+          fit
+          port={[(v.x0 ?? 0) / STAGE.w, (STAGE.h - (v.y1 ?? STAGE.h)) / STAGE.h, ((v.x1 ?? STAGE.w) - (v.x0 ?? 0)) / STAGE.w, ((v.y1 ?? STAGE.h) - (v.y0 ?? 0)) / STAGE.h]}
+        />
+      </div>
     </div>
   );
 }
@@ -188,9 +285,10 @@ function LorenzPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("The Lorenz system")}
+        where={L("Two quantities could only come to rest or circle a loop. Here there are three.")}
         job={L("Can a rule with no chance in it still be impossible to forecast?")}
         lead={L("Yes. Two starts that no instrument could tell apart end up with nothing in common.")}
-        story={<StoryOf steps={STORY}scene={scene} act={storyAct} layer={storyLayer} />}
+        story={<StoryOf steps={STORY} scene={adapter} act={storyAct} layer={storyLayer} />}
         input={
           <div className="space-y-3">
             <Text kind="note" as="p">

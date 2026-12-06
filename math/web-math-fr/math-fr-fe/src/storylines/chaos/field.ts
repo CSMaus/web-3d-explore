@@ -3,110 +3,105 @@ import type { StoryStep } from "@/lib/storyline";
 
 /**
  * the story of the field page of the chaos topic.
- * fade: parts of the picture, 0 to 1, eased by the page; each step raises the part that moves on it,
- * and a part that later steps build on stays at 1. set: values that switch at once: the length of a
- * step in hours, the start of the curve, and the count of presses that let the point go.
- * top: which line stands above the picture. act: the one thing the reader can do on this step.
+ * fade: none, the engine holds every part of the picture itself.
+ * set: the number of the step in the scene.
+ * top: the line above the picture. act: the one thing the reader can do on this step.
  */
-export type Fade = {
-  axes: number;
-  stroke: number;
-  field: number;
-  follow: number;
-  walk: number;
-  error: number;
-  shorter: number;
-  starts: number;
-  next: number;
-};
-export type Set = { h: number; start: number; go: number };
-export type Top = "rule" | "stroke" | "follow" | "walk" | "error" | "shorter" | "starts" | "next";
-export type Act = "go" | "step" | "start";
+export type Fade = Record<string, number>;
+export type Set = { step: number };
+export type Top = never;
+export type Act = "quarter" | "finer" | "start";
 
-const NONE: Fade = { axes: 0, stroke: 0, field: 0, follow: 0, walk: 0, error: 0, shorter: 0, starts: 0, next: 0 };
-const HALF: Set = { h: 0.5, start: 10, go: 0 };
-const QUARTER: Set = { h: 0.25, start: 10, go: 0 };
-const DRAWN: Fade = { ...NONE, axes: 1, stroke: 1, field: 1 };
+const NO_FADE: Fade = {};
+const at = (step: number): Set => ({ step });
 
 export const STEPS: StoryStep<Fade, Set, Top, Act>[] = [
   {
-    id: "rule",
-    say: L("Say the amount of a medicine in the blood falls at a speed of 0.8 times the amount itself, per hour. With 10 units the speed is 8 units an hour. With 5 units it is 4."),
-    fade: NONE,
-    set: HALF,
-    top: "rule",
-    act: null,
-  },
-  {
-    id: "curve",
-    say: L("The rule gives only the speed at each moment. It does not say how much is left after an hour. A rule of this kind is called a differential equation, and its answer is not a number but a whole curve."),
-    fade: { ...NONE, axes: 1 },
-    set: HALF,
+    id: "dose",
+    say: L("There are 10 units of a medicine in the blood. The body removes it faster when there is more of it: the speed is 0.8 of the amount present, per hour. Right now that is 8 units an hour."),
+    fade: NO_FADE,
+    set: at(0),
     top: null,
     act: null,
   },
   {
-    id: "stroke",
-    say: L("Draw the rule as a short stroke. At 10 units it points steeply down: 8 down for each hour across. At 5 units it is half as steep."),
-    fade: { ...NONE, axes: 1, stroke: 1 },
-    set: HALF,
-    top: "stroke",
+    id: "naive",
+    say: L("A first forecast: 8 units an hour, so after an hour 2 units are left. On the graph this is a straight line from 10 down to 2."),
+    fade: NO_FADE,
+    set: at(1),
+    top: null,
+    act: null,
+  },
+  {
+    id: "wrong",
+    say: L("The forecast is wrong. After a quarter of an hour 8 units are left, and the speed has dropped to 6.4 units an hour. Less medicine, slower removal. The speed cannot be taken once for the whole hour."),
+    fade: NO_FADE,
+    set: at(2),
+    top: null,
+    act: null,
+  },
+  {
+    id: "quarters",
+    say: L("Take the speed afresh every quarter of an hour: 10, then 8, 6.4, 5.12, and 4.10 after the hour. Not 2."),
+    fade: NO_FADE,
+    set: at(3),
+    top: null,
+    act: "quarter",
+  },
+  {
+    id: "finer",
+    say: L("Take it afresh every 5 minutes and the hour ends at 4.37. Still shorter pieces give values closer and closer to 4.49. That is the true answer."),
+    fade: NO_FADE,
+    set: at(4),
+    top: null,
+    act: "finer",
+  },
+  {
+    id: "term",
+    say: L("A rule that gives the speed of a quantity through the quantity itself is called a differential equation. Its answer is not a number. It is the whole curve of how the quantity changes."),
+    fade: NO_FADE,
+    set: at(5),
+    top: null,
+    act: null,
+  },
+  {
+    id: "piece",
+    say: L("The straight line of the first forecast is right only at its very start. Keep that short starting piece: it shows where the amount is heading at this moment. At 10 units the piece points steeply down. At 5 units it is half as steep."),
+    fade: NO_FADE,
+    set: at(6),
+    top: null,
     act: null,
   },
   {
     id: "field",
-    say: L("Do this at every height and every moment. The picture fills with strokes. This is the direction field: the rule itself, drawn."),
-    fade: DRAWN,
-    set: HALF,
+    say: L("Draw such a piece for every amount and every moment. Together they form the direction field: the rule, drawn. The curve of the true answer runs along the pieces everywhere."),
+    fade: NO_FADE,
+    set: at(7),
     top: null,
     act: null,
   },
   {
-    id: "follow",
-    say: L("A solution is a curve that follows the strokes everywhere. Let a point slide along them from 10."),
-    fade: { ...DRAWN, follow: 1 },
-    set: HALF,
-    top: "follow",
-    act: "go",
-  },
-  {
-    id: "walk",
-    say: L("A computer cannot slide. It reads the stroke where it stands, walks straight for half an hour, and reads again. From 10 it walks to 6, and then to 3.6."),
-    fade: { ...DRAWN, follow: 1, walk: 1 },
-    set: HALF,
-    top: "walk",
-    act: null,
-  },
-  {
-    id: "error",
-    say: L("The true curve passes 4.49 after one hour. The walk arrived at 3.6. The gap of 0.89 is the error of the steps."),
-    fade: { ...DRAWN, follow: 1, walk: 1, error: 1 },
-    set: HALF,
-    top: "error",
-    act: null,
-  },
-  {
-    id: "shorter",
-    say: L("Make the step shorter. With steps of a quarter of an hour the walk arrives at 4.10, and the error is 0.40. Half the step gives about half the error."),
-    fade: { ...DRAWN, follow: 1, walk: 1, error: 1, shorter: 1 },
-    set: QUARTER,
-    top: "shorter",
-    act: "step",
-  },
-  {
     id: "starts",
-    say: L("Other starts give other curves, and they never cross: through each point runs exactly one. The whole future is fixed by the start."),
-    fade: { ...DRAWN, follow: 1, walk: 1, error: 1, shorter: 1, starts: 1 },
-    set: QUARTER,
-    top: "starts",
+    say: L("Start from another amount and the curve is different, but it follows the same field. Curves never cross: the start fixes the whole future."),
+    fade: NO_FADE,
+    set: at(8),
+    top: null,
     act: "start",
   },
   {
+    id: "half",
+    say: L("One more thing shows on the curve. Every 52 minutes the amount halves, whatever it was: 10 becomes 5, 5 becomes 2.5. This is why a medicine is taken on a schedule."),
+    fade: NO_FADE,
+    set: at(9),
+    top: null,
+    act: null,
+  },
+  {
     id: "next",
-    say: L("So the future can be worked out from the speed alone, step by step, with an error that the step controls. The next page asks how to make that error small without tiny steps."),
-    fade: { ...DRAWN, follow: 1, walk: 1, error: 1, shorter: 1, starts: 1, next: 1 },
-    set: QUARTER,
-    top: "next",
+    say: L("Here the speed depended on one quantity. A swing needs two at once: where it is and how fast it moves. That is the next page."),
+    fade: NO_FADE,
+    set: at(10),
+    top: null,
     act: null,
   },
 ];

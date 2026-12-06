@@ -12,12 +12,20 @@ import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
-import { INK, ticks } from "@/lib/draw";
+import { GROUND, INK, ticks } from "@/lib/draw";
+import { toned } from "@/lib/panes";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
+import { scene } from "@/scenes/chaos/rossler";
+import { AIM as STORY_AIM, PERIOD as STORY_PERIOD, PORT, ZOOM, orbitOf } from "@/scenes/chaos/rosslerView";
+import { connect } from "@/scenes/stage/connect";
+import { STEPS as STORY } from "@/storylines/chaos/rossler";
+import type { Act } from "@/storylines/chaos/rossler";
+import { CS } from "@/systems/rosslerRun";
 import { boxDimension, crossing, integrate, kaplanYorke, lyapunov, meanDivergence, orbitDiagram, rossler, section } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
@@ -48,6 +56,49 @@ function distinct(values: number[], tol: number) {
 }
 
 const CR: [number, number] = [2, 18];
+
+const adapter = connect(scene);
+
+/** the buttons of a step that chooses c: the value of the step's action is the c on show */
+function storyAct(act: Act, values: Record<string, number>, change: (next: Record<string, number>) => void) {
+  const options = CS.map((c) => ({ id: String(c), label: L("c = {{c}}", { c: c.toFixed(1) }) }));
+  return <Choices options={options} value={String(values[act])} onPick={(id) => change({ ...values, [act]: Number(id) })} />;
+}
+
+/** the colour of the story's picture behind its drawing in three dimensions, so the two read as one picture */
+function cardOf(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--c-card").trim() || GROUND;
+}
+
+/**
+ * the page's own drawing in three dimensions, put in the right part of the story's picture and driven by the
+ * held values of the layer items of the scene. its camera is fixed, so the names of its axes stand where the scene puts them
+ */
+function storyLayer() {
+  const orbit = orbitOf((item) => adapter.layerValues(item));
+  return (
+    <div className="absolute inset-0">
+      <Orbit3
+        className="h-full w-full"
+        paths={orbit.paths}
+        colours={orbit.colours.map(toned)}
+        back={cardOf()}
+        turning={false}
+        azimuth={STORY_AIM.azimuth}
+        elevation={STORY_AIM.elevation}
+        zoom={ZOOM}
+        period={STORY_PERIOD}
+        heads
+        ranges={orbit.ranges}
+        lineAlpha={orbit.lineAlpha}
+        headAlpha={orbit.headAlpha}
+        version={orbit.version}
+        fit
+        port={PORT}
+      />
+    </div>
+  );
+}
 
 function RosslerPage() {
   const system = Route.useLoaderData();
@@ -121,9 +172,15 @@ function RosslerPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("The Rossler system")}
-        job={L("Does a point that moves by three simple rules ever come back to where it was? The point has three coordinates: x, y and z. The rules say how fast each coordinate changes at the point's current position. x changes at the rate -y - z. y changes at the rate x + a y. z changes at the rate b + z (x - c). The letters a, b and c are fixed numbers, set by the sliders. Only one rule multiplies two coordinates together: z times x. Otto Rossler wrote these rules in 1976 as the simplest he could find that still give chaos. Chaos here means two things: the path never repeats, and two starts that are very close end up far apart. The large picture draws the path in three dimensions. After a while the path stays on one shape and keeps circling over it. Such a shape is called an attractor. A path in space is hard to read, so a flat plane is placed across it, and only the places where the path passes through the plane are kept. The small pictures show those places. The question: does the path come back to the same few places on the plane, or to a new place every time?")}
+        where={L("The last page showed that close starts part ways. This page shows the mechanism.")}
+        job={L("How can a path pull its neighbours apart and still never leave a small region?")}
+        lead={L("By stretching and folding. And the whole motion in space turns out to obey a rule for one number.")}
+        story={<StoryOf steps={STORY} scene={adapter} act={storyAct} layer={storyLayer} />}
         input={
           <div className="space-y-3">
+            <Text kind="note" as="p">
+              {L("The point has three coordinates: x, y and z. The rules say how fast each coordinate changes at the point's current position. x changes at the rate -y - z. y changes at the rate x + a y. z changes at the rate b + z (x - c). The letters a, b and c are fixed numbers, set by the sliders. The large picture draws the path in three dimensions. After a while the path stays on one shape and keeps circling over it. Such a shape is called an attractor. A path in space is hard to read, so a flat plane is placed across it, and only the places where the path passes through the plane are kept. The small pictures show those places.")}
+            </Text>
             <Choices options={PRESETS} value={preset} onPick={(id) => { setLook((was) => ({ ...was, a: 0.2, b: 0.2, c: Number(id) })); reset(); }} />
             <Slider label={L("a: how fast the circling in x and y spirals outward")} min={0.05} max={0.55} step={0.005} value={look.a} format={(v) => v.toFixed(3)} onChange={(v) => { set("a")(v); reset(); }} />
             <Slider label={L("b: a steady push that makes z grow")} min={0.05} max={2} step={0.01} value={look.b} format={(v) => v.toFixed(2)} onChange={(v) => { set("b")(v); reset(); }} />

@@ -1092,7 +1092,7 @@ a[data-tile]:is(:hover, :focus-visible)::after, [data-slot="topic-graph"] a[data
 [data-slot="fractal"] { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; color: var(--c-glow); opacity: 0.15; }
 
 @property --fractal-wave { syntax: "<length>"; inherits: false; initial-value: 0px; }
-[data-slot="fractal"] { --wave-mask: repeating-radial-gradient(circle at 100% 0, rgba(0,0,0,0) var(--fractal-wave), #000 calc(var(--fractal-wave) + 800px), rgba(0,0,0,0) calc(var(--fractal-wave) + 1600px)); mask-image: var(--wave-mask); -webkit-mask-image: var(--wave-mask); animation: fractal-wave 30s steps(120) infinite; }
+[data-slot="fractal"] { mask-image: repeating-radial-gradient(circle at 100% 0, rgba(0,0,0,0) var(--fractal-wave), #000 calc(var(--fractal-wave) + 800px), rgba(0,0,0,0) calc(var(--fractal-wave) + 1600px)); -webkit-mask-image: repeating-radial-gradient(circle at 100% 0, rgba(0,0,0,0) var(--fractal-wave), #000 calc(var(--fractal-wave) + 800px), rgba(0,0,0,0) calc(var(--fractal-wave) + 1600px)); animation: fractal-wave 30s steps(120) infinite; }
 @keyframes fractal-wave { from { --fractal-wave: 0px; } to { --fractal-wave: 1600px; } }
 @media (prefers-reduced-motion: reduce) { [data-slot="fractal"] { animation: none; mask-image: none; -webkit-mask-image: none; } }
 html[data-scrolling] [data-slot="fractal"] { animation-play-state: paused; }

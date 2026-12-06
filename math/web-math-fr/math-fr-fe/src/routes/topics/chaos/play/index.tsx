@@ -14,19 +14,24 @@ export const Route = createFileRoute("/topics/chaos/play/")({
 /** the same names and summaries the backend serves, so the page stands alone. */
 const LOCAL: { id: string; name: string; summary: string }[] = [
   {
+    id: "speed",
+    name: L("A car and its speedometer"),
+    summary: L("A car on a straight road: its speed at every moment and the distance it covers. Two graphs, one under the other, show how the distance grows and how the speed changes"),
+  },
+  {
     id: "field",
     name: L("One equation for change, drawn as strokes"),
     summary: L("An equation that gives, for every value and every moment, how fast a quantity changes. Drawn as short strokes, it shows the shape of every possible answer before anything is calculated"),
   },
   {
-    id: "solvers",
-    name: L("Solving an equation step by step"),
-    summary: L("When no formula gives the answer, it is built in small steps: read the rate of change, move a little, repeat. The size of the step decides how close the result stays to the true answer"),
-  },
-  {
     id: "phase",
     name: L("Two quantities at once: the phase plane"),
     summary: L("Two quantities that change together, such as the position and the speed of a swing. Their pair of values is drawn as one point, and its history as one curve"),
+  },
+  {
+    id: "solvers",
+    name: L("Solving an equation step by step"),
+    summary: L("When no formula gives the answer, it is built in small steps: read the rate of change, move a little, repeat. The size of the step decides how close the result stays to the true answer"),
   },
   {
     id: "lorenz",
@@ -52,7 +57,11 @@ const LOCAL: { id: string; name: string; summary: string }[] = [
 
 function ChaosIndex() {
   const theory = Route.useLoaderData();
-  const items = (theory?.systems.length ? theory.systems : LOCAL).filter((s) => SYSTEMS.some((p) => p.id === s.id));
+  const served = theory?.systems ?? [];
+  const items = SYSTEMS.flatMap((p) => {
+    const item = served.find((s) => s.id === p.id) ?? LOCAL.find((s) => s.id === p.id);
+    return item ? [item] : [];
+  });
 
   return (
     <div>

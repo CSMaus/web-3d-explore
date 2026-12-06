@@ -212,10 +212,36 @@ const TOP: Record<string, Record<string, RegExp>> = {
     smaller: /^1,000 times smaller: \+7\.5 = 3 × 2\.5$/,
     meaning: /^8, 11 digits: 22\.5, 30$/,
   },
+  "chaos/rossler": {
+    rules: /^Rossler, 1976: 3 rules$/,
+    cut: /^Crossings of the plane: \d+$/,
+    one: /^c = 2\.5\. Loops to close: 1\. Dots: 1$/,
+    double: /^c = 3\.5: 2 loops, 2 dots\. c = 4\.1: 4$/,
+    chaos: /^c = 5\.7\. Never closes\. Dots: \d+$/,
+  },
+  "chaos/logistic": {
+    rule: /^2\.8 × 0\.2 × 0\.8 = 0\.448$/,
+    repeat: /^0\.448, 0\.692, 0\.596, 0\.674 → 0\.643$/,
+    two: /^r = 3\.2: 2 values, 0\.513 and 0\.799$/,
+    four: /^r = 3\.5: 4 values$/,
+    chaos: /^r = 3\.7: never repeats$/,
+    twin: /^0\.000001 → 0\.05 in 32 steps ≈ 30$/,
+  },
 };
 
 /** the stories whose scene is written so far; story.final.test.ts requires all of them */
-const READY = Object.keys(STORIES).filter((key) => sceneOf(key));
+const written = Object.keys(STORIES).filter((key) => sceneOf(key));
+/** a scene made with the stage engine exports `scene`; it is checked by `npm run story:check` and by the engine tests, not by the contract below */
+const isStage = (key: string) => "scene" in (sceneOf(key) as object);
+const READY = written.filter((key) => !isStage(key));
+const STAGED = written.filter(isStage);
+
+describe("The scenes of the stage engine", () => {
+  it.each(STAGED)("%s exports a scene with a step for every step of its story", (key: string) => {
+    const { scene } = sceneOf(key) as unknown as { scene: { steps: { id: string }[] } };
+    expect(scene.steps.map((s) => s.id)).toEqual(stepsOf(key).map((s) => s.id));
+  });
+});
 
 describe("The scenes written so far", () => {
   it("are scenes of stories on the list", () => {

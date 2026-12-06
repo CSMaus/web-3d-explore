@@ -35,6 +35,8 @@ export type OrbitProps = {
   fit?: boolean;
   /** the part of the box the drawing goes in, as shares of it: left, top, width, height; the rest shows the back colour */
   port?: [number, number, number, number];
+  /** for each path, where its shown part starts and ends, as shares of it; in place of from and reveal for that path */
+  ranges?: ([number, number] | null)[];
 };
 
 /**
@@ -76,17 +78,43 @@ export function Orbit3(props: OrbitProps) {
     let reach = 1;
     let ball = 1;
     let shape = "";
+    // the geometry of each path, kept from one build to the next while the path is still drawn, so a set of
+    // paths that changes in one place uploads only what is new; a path drawn twice has a geometry for each use
+    type Made = { geo: THREE.BufferGeometry; xs: ArrayLike<number>; lo: number[]; hi: number[]; far: { at: string; d: number } };
+    let made = new Map<Path, Made[]>();
+    let sphere: { r: number; geo: THREE.SphereGeometry } | null = null;
+
+    const shapeOf = (p: Path): Made => {
+      const pos = new Float32Array(p.count * 3);
+      const lo = [Infinity, Infinity, Infinity];
+      const hi = [-Infinity, -Infinity, -Infinity];
+      for (let k = 0; k < p.count; k++) {
+        const x = p.xs[k * p.dim];
+        const y = p.xs[k * p.dim + 1];
+        const z = p.dim > 2 ? p.xs[k * p.dim + 2] : 0;
+        pos[k * 3] = x;
+        pos[k * 3 + 1] = y;
+        pos[k * 3 + 2] = z;
+        lo[0] = Math.min(lo[0], x);
+        lo[1] = Math.min(lo[1], y);
+        lo[2] = Math.min(lo[2], z);
+        hi[0] = Math.max(hi[0], x);
+        hi[1] = Math.max(hi[1], y);
+        hi[2] = Math.max(hi[2], z);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      return { geo, xs: p.xs, lo, hi, far: { at: "", d: 0 } };
+    };
 
     const build = () => {
       for (const l of lines) {
         holder.remove(l);
-        l.geometry.dispose();
         (l.material as THREE.Material).dispose();
       }
       lines = [];
       for (const m of heads) {
         holder.remove(m);
-        m.geometry.dispose();
         (m.material as THREE.Material).dispose();
       }
       heads = [];
@@ -94,20 +122,21 @@ export function Orbit3(props: OrbitProps) {
       const { paths, colours } = latest.current;
       const lo = new THREE.Vector3(Infinity, Infinity, Infinity);
       const hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-      paths.forEach((p, i) => {
-        const pos = new Float32Array(p.count * 3);
-        for (let k = 0; k < p.count; k++) {
-          const x = p.xs[k * p.dim];
-          const y = p.xs[k * p.dim + 1];
-          const z = p.dim > 2 ? p.xs[k * p.dim + 2] : 0;
-          pos[k * 3] = x;
-          pos[k * 3 + 1] = y;
-          pos[k * 3 + 2] = z;
-          lo.min(new THREE.Vector3(x, y, z));
-          hi.max(new THREE.Vector3(x, y, z));
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const next = new Map<Path, Made[]>();
+      const shapes = paths.map((p) => {
+        const uses = next.get(p) ?? [];
+        next.set(p, uses);
+        const kept = made.get(p)?.[uses.length];
+        const m = kept && kept.xs === p.xs && kept.geo.getAttribute("position").count === p.count ? kept : shapeOf(p);
+        uses.push(m);
+        lo.min(new THREE.Vector3(m.lo[0], m.lo[1], m.lo[2]));
+        hi.max(new THREE.Vector3(m.hi[0], m.hi[1], m.hi[2]));
+        return m;
+      });
+      const used = new Set(shapes);
+      made.forEach((list) => list.forEach((m) => used.has(m) || m.geo.dispose()));
+      made = next;
+      paths.forEach((_, i) => {
         // lines that fade are see-through, so a faint one never hides the line behind it; they are drawn in the order given
         const fading = !!latest.current.lineAlpha;
         const mat = new THREE.LineBasicMaterial({
@@ -116,7 +145,7 @@ export function Orbit3(props: OrbitProps) {
           opacity: paths.length > 1 ? 0.85 : 0.95,
           depthWrite: !fading,
         });
-        const line = new THREE.Line(geo, mat);
+        const line = new THREE.Line(shapes[i].geo, mat);
         line.frustumCulled = false;
         if (fading) line.renderOrder = i;
         holder.add(line);
@@ -127,17 +156,29 @@ export function Orbit3(props: OrbitProps) {
       reach = Math.max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z, 1e-6);
       holder.position.copy(centre).multiplyScalar(-1);
       ball = 1e-6;
-      if (latest.current.fit) for (const p of paths) {
-        for (let k = 0; k < p.count; k++) {
-          const z = p.dim > 2 ? p.xs[k * p.dim + 2] : 0;
-          ball = Math.max(ball, Math.hypot(p.xs[k * p.dim] - centre.x, p.xs[k * p.dim + 1] - centre.y, z - centre.z));
+      const at = `${centre.x} ${centre.y} ${centre.z}`;
+      if (latest.current.fit) paths.forEach((p, i) => {
+        const far = shapes[i].far;
+        if (far.at !== at) {
+          far.at = at;
+          far.d = 0;
+          for (let k = 0; k < p.count; k++) {
+            const z = p.dim > 2 ? p.xs[k * p.dim + 2] : 0;
+            far.d = Math.max(far.d, Math.hypot(p.xs[k * p.dim] - centre.x, p.xs[k * p.dim + 1] - centre.y, z - centre.z));
+          }
         }
-      }
+        ball = Math.max(ball, far.d);
+      });
 
+      const r = reach * 0.012;
+      if (!sphere || sphere.r !== r) {
+        sphere?.geo.dispose();
+        sphere = { r, geo: new THREE.SphereGeometry(r, 12, 12) };
+      }
+      const ballGeo = sphere.geo;
       paths.forEach((_, i) => {
-        const geo = new THREE.SphereGeometry(reach * 0.012, 12, 12);
         const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colours[i % colours.length]), transparent: !!latest.current.headAlpha });
-        const head = new THREE.Mesh(geo, mat);
+        const head = new THREE.Mesh(ballGeo, mat);
         head.visible = false;
         if (latest.current.lineAlpha) head.renderOrder = paths.length + i;
         holder.add(head);
@@ -198,8 +239,9 @@ export function Orbit3(props: OrbitProps) {
       for (let i = 0; i < lines.length; i++) {
         const path = latest.current.paths[i];
         const count = path?.count ?? 0;
-        const upTo = Math.max(2, Math.floor(count * show));
-        const start = Math.min(Math.floor(count * (p.from ?? 0)), upTo - 2);
+        const own = p.ranges?.[i];
+        const upTo = Math.max(2, Math.floor(count * (own ? Math.max(0.001, Math.min(1, own[1])) : show)));
+        const start = Math.min(Math.floor(count * (own ? own[0] : (p.from ?? 0))), upTo - 2);
         lines[i].geometry.setDrawRange(start, upTo - start);
         if (p.lineAlpha) {
           const a = p.lineAlpha[i] ?? 1;
@@ -272,14 +314,10 @@ export function Orbit3(props: OrbitProps) {
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
       el.removeEventListener("wheel", wheel);
-      for (const m of heads) {
-        m.geometry.dispose();
-        (m.material as THREE.Material).dispose();
-      }
-      for (const l of lines) {
-        l.geometry.dispose();
-        (l.material as THREE.Material).dispose();
-      }
+      for (const m of heads) (m.material as THREE.Material).dispose();
+      for (const l of lines) (l.material as THREE.Material).dispose();
+      made.forEach((list) => list.forEach((m) => m.geo.dispose()));
+      sphere?.geo.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === node) node.removeChild(renderer.domElement);
     };

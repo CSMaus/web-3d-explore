@@ -127,7 +127,7 @@ export function Story({
                 {end}
               </>
             ) : (
-              <Button onClick={() => onStep(step + 1)}>{L("Next step")}</Button>
+              <Button data-story="next" onClick={() => onStep(step + 1)}>{L("Next step")}</Button>
             )}
             <Text kind="note" as="span" data-slot="story-count">
               {counted}

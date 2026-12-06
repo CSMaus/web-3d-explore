@@ -27,9 +27,10 @@ describe("Topic 2, with the backend down", () => {
   });
 
   const drawn = [
+    ["/topics/chaos/play/speed", "A car and its speedometer"],
     ["/topics/chaos/play/field", "One equation for change, drawn as strokes"],
-    ["/topics/chaos/play/solvers", "Solving an equation step by step"],
     ["/topics/chaos/play/phase", "Two quantities at once: the phase plane"],
+    ["/topics/chaos/play/solvers", "Solving an equation step by step"],
     ["/topics/chaos/play/logistic", "The logistic map"],
     ["/topics/chaos/play/bifurcation", "The bifurcation diagram"],
   ] as const;
@@ -48,7 +49,25 @@ describe("Topic 2, with the backend down", () => {
     await waitFor(() => expect(screen.getByText("Choose a page to try")).toBeTruthy());
     const hrefs = Array.from(document.querySelectorAll("main a")).map((a) => a.getAttribute("href"));
     for (const s of SYSTEMS) expect(hrefs).toContain(s.to);
-    expect(SYSTEMS.length).toBe(7);
+    expect(SYSTEMS.length).toBe(8);
+  });
+
+  it("The pages of the topic are listed in their new order, the speed page first, phase before solvers", async () => {
+    expect(SYSTEMS.map((s) => s.id)).toEqual(["speed", "field", "phase", "solvers", "lorenz", "rossler", "logistic", "bifurcation"]);
+    await siteAt("/topics/chaos/play");
+    await waitFor(() => expect(screen.getByText("Choose a page to try")).toBeTruthy());
+    const hrefs = Array.from(document.querySelectorAll("main a[href^='/topics/chaos/play/']")).map((a) => a.getAttribute("href"));
+    const tiles = SYSTEMS.map((s) => hrefs.indexOf(s.to));
+    expect(tiles.every((i) => i >= 0)).toBe(true);
+    expect([...tiles].sort((a, b) => a - b)).toEqual(tiles);
+  });
+
+  it("The speed page has the two graphs, the moment slider and the line above the question", async () => {
+    await siteAt("/topics/chaos/play/speed");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "A car and its speedometer" })).toBeTruthy());
+    expect(document.querySelectorAll('main [data-slot="task-out"] canvas').length).toBe(2);
+    expect(document.querySelector('[data-slot="task-where"]')?.textContent).toBe("Start of the topic.");
+    expect(screen.getByText(/At 2\.0 s the speedometer shows 10\.0 m\/s and the car has covered 30\.0 m\./)).toBeTruthy();
   });
 
   it("The play index names each system even with nothing served", async () => {

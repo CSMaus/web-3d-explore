@@ -84,8 +84,11 @@ describe.each(WIRED)("The story on the page %s", (key: string) => {
     expect(slot(story, "story-say")?.textContent).toBe(steps[0].say);
 
     // what the page had before is still there, once
-    expect(screen.getAllByRole("button", { name: /^(Run( again)?|Pause)$/ }).length).toBe(1);
-    expect(screen.getAllByRole("button", { name: "Reset" }).length).toBe(1);
+    // a page whose experiment has no run bar, such as a graph with sliders, has no run or reset button to keep
+    if ((sources[`./routes/topics/${topic}/play/${page}.tsx`] ?? "").includes("RunBar")) {
+      expect(screen.getAllByRole("button", { name: /^(Run( again)?|Pause)$/ }).length).toBe(1);
+      expect(screen.getAllByRole("button", { name: "Reset" }).length).toBe(1);
+    }
     expect(document.querySelector('[data-slot="verdict"]')?.textContent?.length ?? 0).toBeGreaterThan(20);
     view.unmount();
   });

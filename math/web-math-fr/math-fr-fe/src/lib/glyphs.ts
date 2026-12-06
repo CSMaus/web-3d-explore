@@ -143,6 +143,15 @@ function stepping(): string {
   return d;
 }
 
+/** the distance of a braking car against time: a curve that bends flat, a straight piece touching it, with the axes */
+function speed(): string {
+  const pts: Pt[] = Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40;
+    return [10 + t * 80, 88 - (2 * t - t * t) * 72];
+  });
+  return seg([10, 88], [92, 88]) + seg([10, 88], [10, 10]) + poly(pts) + seg([22, 66], [58, 36]);
+}
+
 /** a spiral in the phase plane winding into its fixed point, with the axes */
 function phase(): string {
   const pts: Pt[] = Array.from({ length: 300 }, (_, i) => {
@@ -618,6 +627,7 @@ const DRAW: Record<string, () => Glyph> = {
   "/topics/fractals/play/julia": () => julia(-0.123, 0.745),
   "/topics/fractals/play/mandelbrot": mandelbrot,
   "/topics/fractals/play/mandelbulb": bulb,
+  "/topics/chaos/play/speed": speed,
   "/topics/chaos/play/field": field,
   "/topics/chaos/play/solvers": stepping,
   "/topics/chaos/play/phase": phase,

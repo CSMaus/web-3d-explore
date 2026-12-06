@@ -108,15 +108,12 @@ function spread(pts: [number, number][], angle: number): Box {
  * that corner on the page's top-right corner. points in page coordinates, in the
  * order the curve visits them.
  */
-function laid(width: number, height: number, step: number): [number, number][] {
-  let depth = 1;
-  let pts = flowsnake(depth);
-  let box = spread(pts, 0);
-  while (depth < DEEPEST && Math.max((box.x1 - box.x0) * step, (box.y1 - box.y0) * step) < Math.hypot(width, height)) {
-    depth += 1;
-    pts = flowsnake(depth);
-    box = spread(pts, 0);
-  }
+/** the flowsnake of each depth already made, with its outline unturned and the turn that puts its start in a corner; it depends on the depth alone */
+const snakes = new Map<number, { pts: [number, number][]; box: Box; best: number }>();
+function snakeOf(depth: number): { pts: [number, number][]; box: Box; best: number } {
+  const known = snakes.get(depth);
+  if (known) return known;
+  const pts = flowsnake(depth);
   let best = 0;
   let worst = Infinity;
   for (let k = 0; k < ROTATIONS; k += 1) {
@@ -129,6 +126,19 @@ function laid(width: number, height: number, step: number): [number, number][] {
       best = angle;
     }
   }
+  const made = { pts, box: spread(pts, 0), best };
+  snakes.set(depth, made);
+  return made;
+}
+
+function laid(width: number, height: number, step: number): [number, number][] {
+  let depth = 1;
+  let snake = snakeOf(depth);
+  while (depth < DEEPEST && Math.max((snake.box.x1 - snake.box.x0) * step, (snake.box.y1 - snake.box.y0) * step) < Math.hypot(width, height)) {
+    depth += 1;
+    snake = snakeOf(depth);
+  }
+  const { pts, best } = snake;
   const b = spread(pts, best);
   const scale = Math.max(step, width / (b.x1 - b.x0), height / (b.y1 - b.y0));
   const c = Math.cos(best);

@@ -19,10 +19,10 @@ import { TOPIC } from "@/lib/chaos";
 
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
-import * as scene from "@/scenes/chaos/phase";
-import type { Values } from "@/scenes/chaos/phase";
+import { FRICTION_RANGE, KEEP, PLACES, scene, slotAt, slotOf } from "@/scenes/chaos/phase";
+import { connect } from "@/scenes/stage/connect";
 import { STEPS } from "@/storylines/chaos/phase";
-import type { Act, Fade, Set, Top } from "@/storylines/chaos/phase";
+import type { Act, Fade, Top } from "@/storylines/chaos/phase";
 import { divergence, equilibria, integrate, oscillator, predatorPrey, vanDerPol, type Field } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
@@ -31,26 +31,38 @@ export const Route = createFileRoute("/topics/chaos/play/phase")({
   component: PhasePage,
 });
 
-const FRICTION_MAX = 1;
-const FRICTION_STEP = 0.05;
+type Values = Record<string, number>;
 
-/** a start placed on the plane of the story, the oldest given up once more than the scene keeps are there */
-const placed = (values: Values, p: [number, number]): Values => ({ ...values, starts: [...values.starts, p].slice(-scene.KEEP), count: values.count + 1 });
+const SLOTS = ["r0", "r1", "r2", "r3"] as const;
+const adapter = connect(scene, {
+  friction: (read) => L("Friction: {{f}}", { f: read.value("law", "damp").toFixed(2) }),
+  click: (read) => L("Starts: {{n}}", { n: 1 + SLOTS.filter((slot) => read.alpha(slot) > 0).length }),
+});
+
+/** a start placed on the plane of the story, in the place after the one placed last; the oldest of the starts kept is given up */
+const placed = (values: Values, slot: number): Values => ({ ...values, click: values.click + 1, [`s${values.click % KEEP}`]: slot });
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
     case "friction":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Friction")} min={0} max={FRICTION_MAX} step={FRICTION_STEP} value={values.friction} format={(v) => v.toFixed(2)} onChange={(v) => change({ ...values, friction: Number((Math.round(v / FRICTION_STEP) * FRICTION_STEP).toFixed(2)) })} />
+          <Slider label={L("Friction")} min={FRICTION_RANGE.min} max={FRICTION_RANGE.max} step={FRICTION_RANGE.step} value={values.friction} format={(v) => v.toFixed(2)} onChange={(v) => change({ ...values, friction: Number((Math.round(v / FRICTION_RANGE.step) * FRICTION_RANGE.step).toFixed(2)) })} />
         </div>
       );
     case "click":
-      return <Button onClick={() => change(placed(values, scene.PLACES[values.count % scene.PLACES.length]))}>{L("Place a start")}</Button>;
+      return <Button onClick={() => change(placed(values, slotOf(PLACES[values.click % PLACES.length])))}>{L("Place a start")}</Button>;
+    case "hares":
+      return (
+        <div className="flex flex-wrap gap-2">
+          <Button variant={values.hares === 0 ? "default" : "outline"} aria-pressed={values.hares === 0} onClick={() => change({ ...values, hares: 0 })}>{L("A self-driven swing")}</Button>
+          <Button variant={values.hares === 1 ? "default" : "outline"} aria-pressed={values.hares === 1} onClick={() => change({ ...values, hares: 1 })}>{L("Predators and prey")}</Button>
+        </div>
+      );
   }
 }
 
-type Where = At<Fade, Set, Top, Act, Values>;
+type Where = At<Fade, Record<string, number | string>, Top, Act, Values>;
 
 // whether the pointer is held down on the story's picture, so a press places one start and a drag adds no more
 const held = { down: false };
@@ -60,8 +72,8 @@ const storyPointer = {
   onDrag: (sx: number, sy: number, at: Where) => {
     if (at.step.act !== "click" || held.down) return;
     held.down = true;
-    const p = scene.stateOf(sx, sy);
-    if (p) at.change(placed(at.values, p));
+    const slot = slotAt(sx, sy);
+    if (slot !== null) at.change(placed(at.values, slot));
   },
   onRelease: () => {
     held.down = false;
@@ -166,9 +178,10 @@ function PhasePage() {
     <div>
       <TaskPage
         title={system?.name ?? L("Two quantities at once: the phase plane")}
+        where={L("So far one quantity changed at a speed set by itself. Now two quantities change together.")}
         job={L("A swing is pushed once and left alone. Where does it end up?")}
         lead={L("The answer is read from one picture, where a single point stands for the whole state of the swing.")}
-        story={<StoryOf steps={STEPS} scene={scene} act={storyAct} pointer={storyPointer} />}
+        story={<StoryOf steps={STEPS} scene={adapter} act={storyAct} pointer={storyPointer} />}
         input={
           <div className="space-y-3">
             <Text kind="note" as="p">

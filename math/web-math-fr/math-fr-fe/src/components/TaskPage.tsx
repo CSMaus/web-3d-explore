@@ -22,6 +22,8 @@ type Props = {
   title: string;
   job: string;
   lead?: string;
+  /** the line above the question saying where the page stands in its topic */
+  where?: string;
   input: ReactNode;
   run: ReactNode;
   picture: ReactNode;
@@ -86,11 +88,16 @@ export function ToNext(): JSX.Element | null {
   return router ? <NextLink /> : null;
 }
 
-export function TaskPage({ title, job, lead, input, run, picture, result, more, below, story }: Props) {
+export function TaskPage({ title, job, lead, where, input, run, picture, result, more, below, story }: Props) {
   return (
     <>
       <Heading className="mt-4">{title}</Heading>
-      <Text kind="body" as="p" data-slot="task-job" className="mt-2 max-w-2xl">{job}</Text>
+      {where ? (
+        <Text kind="note" as="p" data-slot="task-where" className="mt-2 max-w-2xl">
+          {where}
+        </Text>
+      ) : null}
+      <Text kind="body" as="p" data-slot="task-job" className={`${where ? "mt-1" : "mt-2"} max-w-2xl`}>{job}</Text>
       {lead ? (
         <Text kind="note" as="p" data-slot="task-lead" className="mt-1 max-w-2xl">
           {lead}

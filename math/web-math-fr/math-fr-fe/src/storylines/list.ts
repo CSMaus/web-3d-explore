@@ -21,10 +21,14 @@ export const PAGES: string[] = [
   "probability/memory",
   "probability/walks",
   "probability/ruin",
+  "chaos/speed",
   "chaos/field",
-  "chaos/solvers",
   "chaos/phase",
+  "chaos/solvers",
   "chaos/lorenz",
+  "chaos/rossler",
+  "chaos/logistic",
+  "chaos/bifurcation",
 ];
 
 export const STORIES: Record<string, number> = Object.fromEntries(PAGES.map((key) => [key, files[`./${key}.ts`]?.STEPS.length ?? 0]));
@@ -43,8 +47,12 @@ export const JOBS: Record<string, string> = {
   "probability/memory": "Free taxis pass at random, one in 10 minutes on average. Someone has already waited 10 minutes. How much longer?",
   "probability/walks": "A fair coin is tossed again and again: heads adds 1 to the score, tails takes 1 away. How does the score move?",
   "probability/ruin": "A player has 10 coins and bets 1 coin a toss until the coins reach 20 or run out. He wins 49 tosses in 100. What are his chances?",
-  "chaos/field": "The body removes a medicine faster when there is more of it. Knowing only that speed, can the whole future of the dose be drawn?",
-  "chaos/solvers": "A computer follows a rule in steps, and every step is slightly wrong. How fast does the error shrink when the steps get shorter?",
+  "chaos/speed": "A car brakes before a traffic light. The speedometer shows its speed at every moment. Can the distance it covers be found from that alone?",
+  "chaos/field": "There are 10 units of a medicine in the blood, and the body removes 8 units an hour. How much is left after an hour?",
+  "chaos/solvers": "A computer follows a rule in short straight pieces, and every piece is slightly wrong. How fast does the error shrink when the pieces get shorter?",
   "chaos/phase": "A swing is pushed once and left alone. Where does it end up?",
   "chaos/lorenz": "Can a rule with no chance in it still be impossible to forecast?",
+  "chaos/rossler": "How can a path pull its neighbours apart and still never leave a small region?",
+  "chaos/logistic": "A number is fed into one rule again and again. Where does it end up?",
+  "chaos/bifurcation": "What happens to the rule when its setting r is turned up slowly?",
 };

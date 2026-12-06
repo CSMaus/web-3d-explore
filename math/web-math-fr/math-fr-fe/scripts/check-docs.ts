@@ -12,7 +12,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
-const SKIP_DIRS = new Set(["node_modules", ".git", ".venv", "storybook-static", ".claude", ".pytest_cache", "dist", "media", "videos"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".venv", "storybook-static", ".claude", ".pytest_cache", "dist", "media", "videos", ".vitest"]);
 // verbatim records are left as they are: video-texts.md keeps the old clip texts word for word,
 // and the clip timelines quote the on-screen captions, which are lower case, exactly;
 // the Korean voice-over has no capital letters to check, and its sentences may open on a maths

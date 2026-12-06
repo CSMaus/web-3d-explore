@@ -11,17 +11,16 @@ import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
 import { StoryOf } from "@/components/StoryOf";
-import type { At } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
 import { INK, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
-import * as scene from "@/scenes/chaos/field";
-import type { Values } from "@/scenes/chaos/field";
+import { QUARTERS, START_RANGE, scene, startAt } from "@/scenes/chaos/field";
+import { connect } from "@/scenes/stage/connect";
 import { STEPS } from "@/storylines/chaos/field";
-import type { Act, Fade, Set, Top } from "@/storylines/chaos/field";
+import type { Act } from "@/storylines/chaos/field";
 import { integrate, type Field, type Method } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
@@ -30,39 +29,26 @@ export const Route = createFileRoute("/topics/chaos/play/field")({
   component: FieldPage,
 });
 
-const LAST_LENGTH = scene.LENGTHS.length - 1;
-const START_STEP = 0.1;
+const adapter = connect(scene);
 
-function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+function storyAct(act: Act, values: Record<string, number>, change: (next: Record<string, number>) => void) {
   switch (act) {
-    case "go":
-      return <Button onClick={() => change({ ...values, go: values.go + 1 })}>{L("Let the point go")}</Button>;
-    case "step":
+    case "quarter":
+      return <Button onClick={() => change({ ...values, quarter: values.quarter >= QUARTERS ? 1 : values.quarter + 1 })}>{L("Next quarter")}</Button>;
+    case "finer":
       return (
-        <div className="max-w-2xl">
-          <Slider label={L("Step, in hours")} min={0} max={LAST_LENGTH} step={1} value={Math.max(0, scene.LENGTHS.indexOf(values.h))} format={(v) => L("{{h}} h", { h: scene.LENGTHS[Math.round(v)] })} onChange={(v) => change({ ...values, h: scene.LENGTHS[Math.round(v)] })} />
-        </div>
+        <Button onClick={() => change({ ...values, finer: 1 })} disabled={values.finer > 0}>
+          {L("Shorter pieces")}
+        </Button>
       );
     case "start":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Start amount")} min={scene.START_MIN} max={scene.START_MAX} step={START_STEP} value={values.start} format={(v) => v.toFixed(1)} onChange={(v) => change({ ...values, start: scene.clampStart(v) })} />
+          <Slider label={L("Start amount")} min={START_RANGE.min} max={START_RANGE.max} step={START_RANGE.step} value={values.start} format={(v) => v.toFixed(1)} onChange={(v) => change({ ...values, start: v })} />
         </div>
       );
   }
 }
-
-type Where = At<Fade, Set, Top, Act, Values>;
-
-/** on the starts step a press or a drag on the picture puts the start under the pointer; the slider does the same from the keyboard */
-const storyPointer = {
-  onDrag: (_sx: number, sy: number, at: Where) => {
-    if (at.step.act !== "start") return;
-    const start = scene.startAt(sy);
-    if (start !== at.values.start) at.change({ ...at.values, start });
-  },
-  onRelease: () => {},
-};
 
 /** three equations whose closed form is known, so the stepping can be scored. */
 const KIND = {
@@ -148,9 +134,22 @@ function FieldPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("One equation for change, drawn as strokes")}
-        job={L("The body removes a medicine faster when there is more of it. Knowing only that speed, can the whole future of the dose be drawn?")}
-        lead={L("Yes. The rule becomes a field of short strokes, and the future is the curve that follows them.")}
-        story={<StoryOf steps={STEPS} scene={scene} act={storyAct} pointer={storyPointer} />}
+        where={L("The last page found a path from a speed read off a dial. Here the speed depends on the quantity itself.")}
+        job={L("There are 10 units of a medicine in the blood, and the body removes 8 units an hour. How much is left after an hour?")}
+        lead={L("Not 2. The speed falls together with the amount, and the answer is a whole curve.")}
+        story={
+          <StoryOf
+            steps={STEPS}
+            scene={adapter}
+            act={storyAct}
+            pointer={{
+              onDrag: (_x, y, at) => {
+                if (at.step.act === "start") at.change({ ...at.values, start: startAt(y) });
+              },
+              onRelease: () => {},
+            }}
+          />
+        }
         input={
           <div className="space-y-3">
             <Text kind="note" as="p">

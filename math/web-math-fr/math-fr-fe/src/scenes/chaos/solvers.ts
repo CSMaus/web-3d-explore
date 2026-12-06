@@ -1,921 +1,804 @@
-import type { Pen } from "@/components/Plot";
 import { GROUND, INK, MUTED, ONE, SKY, TWO } from "@/lib/draw";
 import { L } from "@/lib/lang";
-import { approach, num } from "@/lib/storyline";
-import { fit, half, over, placeOf, plate, plateBox, roomOf, spaceOf, spotsAround, under } from "@/scenes/chaos/field";
-import type { Box, Mark, Side, Spot } from "@/scenes/chaos/field";
-import { clamp01, lerp, ramp, sBox, sDot, sFrame, sLine, sRing, sText, stageOf, withAlpha } from "@/scenes/kit";
-import type { Stage } from "@/scenes/kit";
-import type { Act, Fade, Set, Top } from "@/storylines/chaos/solvers";
-import { oscillator, step as advance } from "@/systems/flow";
-import type { Method } from "@/systems/flow";
+import { num } from "@/lib/storyline";
+import { lerp, sBox, sDot, sFrame, sLine, sRing } from "@/scenes/kit";
+import { defineScene } from "@/scenes/stage/engine";
+import { lerpPoint, partOf } from "@/scenes/stage/geometry";
+import type { Point } from "@/scenes/stage/geometry";
+import { barOf, dotOf, labelOf, numberOf, pathOf, segmentOf } from "@/scenes/stage/items";
+import { half } from "@/scenes/stage/place";
+import type { Box, Mark } from "@/scenes/stage/place";
+import type { Ctx, Cue, CustomItem, Item, Pose, Read, Step } from "@/scenes/stage/types";
+import { oscillator } from "@/systems/flow";
+import { AIMS, COARSE, FIRST, METHODS, TURN, factorOf, orderOf, rowOf, totalReads } from "@/systems/solvers";
 
-type Point = [number, number];
-/** a camera on the plane of position and speed: the state (x, y) stands at the stage point (ox, oy), s stage units to one unit; n is how far the picture has moved into its corner */
-type View = { x: number; y: number; s: number; ox: number; oy: number; n: number };
-type Row = { steps: number; error: number; dt: number; energy: number; trail: Point[] };
-type Glide = { aim: number; from: number; at: number };
-/** a label waiting to be placed: its text, the spots it may take in order, and its opacity */
-type Tag = { text: string; spots: Spot[]; alpha: number };
-/** the marks drawn this frame, which every label keeps clear of, and the labels drawn over them at the end */
-type Ink = { hard: Mark[]; soft: Mark[]; tags: Tag[] };
+// the errors of the three methods are told apart by the colours of the three paths
+export { slopeOf } from "@/systems/solvers";
 
-export type Values = { halve: number; aim: number };
-/** the accuracies the reader can ask for on the cost step: the largest error allowed after one turn */
-export const AIMS = [0.1, 0.01, 0.001, 0.0001];
-export const DEFAULTS: Values = { halve: 0, aim: 0.001 };
-export type Data = { values: Values };
-
-export const TURN = 2 * Math.PI;
-export const METHODS: Method[] = ["euler", "midpoint", "rk4"];
-// the steps a turn of the three paths on the circle, as the page's experiment starts
-const COARSE = 16;
-/** the halving the story shows first, in steps a turn, and how many more the button may add */
-export const FIRST = 256;
-export const HALVINGS = 3;
-// the step lengths on the order chart: FIRST and each halving after it
-const LEVELS = HALVINGS + 2;
-// the halving that the bars of the halve step end on, as a place on the order chart
-const SHOWN = 1;
-// errors at or below this are at the rounding limit of the computer, so a slope leaves them out
-const ROUNDING = 1e-13;
-
-const PANEL: Box = { x0: 33, y0: 2, x1: 98, y1: 73 };
-// the corner the circle moves into, clear of the name of the error axis right of it
-const NEST: Box = { x0: 2, y0: 46, x1: 22, y1: 73 };
-const NEST_PAD = 1;
-// the share of the way into its corner the picture has gone when the axes beside the corner start to come in
-const SETTLED = 0.95;
-const WIDE_PAD = 2;
-const OPEN: View = { x: 0, y: 0, s: 20, ox: 58, oy: 37, n: 0 };
-const ZOOM_TALL = 46;
-const ZOOM_X = 52;
-const ZOOM_Y = 37;
-const AXIS_OVER = 1.15;
-// the labels of the close step are gone before a zoom out has shrunk their marks together, and the moving point is gone before a zoom in ends, so no label moves while seen
-const LABEL_Z = 0.8;
-// the axes of the opening picture show only once a zoom out has come this close to it, where they reach no farther left than the box, clear of the spring
-const AXES_Z = 0.05;
-
+// the weight on its spring, at the left of the stage: its wall, its rest place, how far the state moves it, its size
 const WALL_X = 3;
 const WALL_H = 6;
-const SPRING_Y = 37;
-const REST_X = 20;
-const SWING = 6;
+const SPRING_Y = 48;
+const REST_X = 17;
+const SWING_K = 4;
 const WEIGHT_W = 6;
 const WEIGHT_H = 5;
 const COILS = 5;
 const COIL_H = 1.6;
 const LEAD = 1.2;
-const FLOOR_X = 30;
-// the spring in the corner: its size there and the height of its middle, under the circle
-const SPRING_NEST = 0.7;
-const NEST_SPRING_Y = 38;
+const FLOOR_X = 33;
+const SWING_NO_X = 18;
+const SWING_NO_Y = 38;
 
-const SIZE = 2.2;
+// the plane of position and speed, in the middle and at the right
+const PANEL: Box = { x0: 36, y0: 2, x1: 98, y1: 73 };
+const WIDE_PAD = 5;
+const OPEN_ZOOM = 14;
+const OPEN_OX = 56;
+const OPEN_OY = 38;
+const AXIS_REACH = 1.4;
+const ZOOM_TALL = 32;
+const ZOOM_OX = 62;
+const ZOOM_OY = 38;
+const TILT_ANGLE = 1.2;
+const Z_LEN = 20;
+// the arrow head of the third axis, and where the answer line stands
+const Z_HEAD_LEN = 2.5;
+const Z_HEAD_WIDE = 1.5;
+const ANSWER_X = 40;
+const ANSWER_Y = 72;
+const CIRCLE_N = 120;
+const LOOP_W = 1.5;
+const PATH_W = 2;
+// the midpoint path is drawn thicker, so it shows as a border where the Runge-Kutta path lies on it
+const WIDE_PATH_W = 5;
+// the margin of the frame of the plane, in units of the state, and the tilt it shows
+const FRAME_PAD = 0.4;
+const PIECE_W = 2.5;
 const THIN = 1;
-const CIRCLE_WEIGHT = 1.5;
-const PATH_WEIGHT = 2;
-const STEP_WEIGHT = 2.5;
-const DOT = 3;
-const POINT = 5;
-const RING = 2;
-const RING_PX = 2;
-// how much smaller the start ring gets in the corner
-const NEST_RING = 0.5;
-const ARROW = 7;
-// how far inside the arc its direction arrows stand, in stage units and at least in pixels
-const BESIDE = 4;
-const BESIDE_PX = 12;
+const RING_R = 1.2;
+const DOT_PX = 5;
+const PROBE_PX = 4;
 const HEAD = 1.6;
 const HEAD_ANGLE = 0.5;
-const DASH = [6, 5];
-const CIRCLE_N = 200;
-const ARC_N = 24;
-// the share of the rest of Euler's path that stays while one step is looked at closely
-const REST_DIM = 0.15;
-// the places along the dashed line of Euler's error where its label may stand, the middle first
-const ALONG = [0.5, 0.6, 0.4, 0.7, 0.3, 0.8, 0.2];
-const ACROSS: Side[] = ["below", "above"];
-const ASLANT: Side[] = ["right below", "left below", "right above", "left above"];
-const RIGHT_FIRST: Side[] = ["right", "right above", "right below", "above", "below", "left", "left above", "left below"];
-const LEFT_FIRST: Side[] = ["left", "left above", "left below", "above", "below", "right", "right above", "right below"];
-const ON_TOP: Side[] = ["above", "right above", "left above", "right", "left"];
+const DASH = [4, 3];
+// how long a direction piece is, in pieces: the short one first drawn, and the one that stands at the end of a piece
+const SHORT = 0.3;
+const ARROW_PIECES = 0.35;
+const EULER_DIM = 0.35;
+// an opacity under the engine's hidden limit that is not 0, so a cue that brings an item back to 0 is a change
+const UNSEEN = 0.005;
+const PRE_NUDGE = 0.01;
 
-// the box of the bars and of the order chart; its height makes a halving of an error on the axis of powers of ten a visible drop on a phone
-const AREA: Box = { x0: 36, y0: 14, x1: 97, y1: 68 };
-const CHART_X1 = 76;
-const FULL = 0.85;
-const BAR_SHARE = 0.42;
-const LINE_GAP = 0.4;
-// the error axis of the bars and of the order chart, in powers of ten: wide enough for every error the halvings reach
-const LOG_E: [number, number] = [-13, -1];
-const LOG_H: [number, number] = [-2.9, -1.55];
-const MARKS_E = [-3, -6, -9, -12];
-const MARKS_H = [0.002, 0.005, 0.01, 0.02];
-const SIDE_GAP = 2;
-const LEAST_PX = 1;
+// the seconds of the motions of a step from its entry
+const PERIOD = 4;
+const BEGIN = 0.5;
+const CAM_OVER = 1.2;
+const SHOW_OVER = 0.5;
+// the items of a step wait for those of the step before to fade out, which takes a third of a second
+const ENTER_AT = 0.6;
+const GROW_OVER = 0.8;
+// the camera leaves a view only when what stood in it has faded, and what follows comes when the camera has arrived
+const LEAVE_WAIT = 0.5;
+// a path is drawn while the camera is still on its way back, so the whole step is over in about six seconds
+const BACK_AFTER = LEAVE_WAIT + 0.4;
+const OUT_GAP_AT = LEAVE_WAIT + CAM_OVER + 0.1;
+const OUT_LEAVE_AT = OUT_GAP_AT + 1.6;
+const OUT_SPIRAL_AT = OUT_LEAVE_AT + BACK_AFTER;
+const SPIRAL_OVER = 1.2;
+const ZOOM_READY = LEAVE_WAIT + CAM_OVER + 0.1;
+const MID_GHOST_AT = ZOOM_READY;
+const MID_READ_AT = MID_GHOST_AT + 0.6;
+const MID_WALK_AT = MID_READ_AT + 0.6;
+const MID_LEAVE_AT = MID_WALK_AT + 0.8;
+const FOUR_PROBE_AT = [ZOOM_READY, ZOOM_READY + 0.4, ZOOM_READY + 0.8, ZOOM_READY + 1.2];
+const FOUR_WALK_AT = ZOOM_READY + 1.6;
+const FOUR_LEAVE_AT = FOUR_WALK_AT + 0.8;
+const TILT_AT = 0.8;
+const TILT_OVER = 1.2;
+const ANSWER_AT = TILT_AT + TILT_OVER;
 
-// the clock of each step's order, in seconds from its entry
-const GROW_TO = 0.6;
-const ORBIT_FROM = 0.6;
-const PERIOD = 3;
-const EULER: [number, number] = [0.2, 1.4];
-const EULER_LABEL: [number, number] = [1.3, 1.6];
-const WHY_ARC: [number, number] = [0.3, 0.8];
-const WHY_ARROWS: [[number, number], [number, number]] = [[0.6, 0.9], [0.85, 1.15]];
-const WHY_GAP: [number, number] = [1.05, 1.4];
-const MID_GHOST: [number, number] = [0.05, 0.35];
-const MID_READ: [number, number] = [0.35, 0.5];
-const MID_STEP: [number, number] = [0.5, 0.8];
-const MID_OUT = 0.85;
-const MID_PATH: [number, number] = [0.95, 1.5];
-const FOUR_PROBES = [0.25, 0.45, 0.65, 0.85];
-const PROBE_T = 0.15;
-const FOUR_STEP: [number, number] = [1.0, 1.2];
-const FOUR_OUT = 1.2;
-const FOUR_PATH: [number, number] = [1.25, 1.6];
-const LEAVE = 0.3;
-const BAR_GROW: [number, number] = [0.1, 0.45];
-const BAR_SHRINK: [number, number] = [0.6, 1.05];
-const BAR_LABEL: [number, number] = [1.0, 1.3];
-const ORDER_DOTS: [number, number] = [0, 0.5];
-// the names under the bars are gone before the numbers of the step axis come in at the same place
-const ORDER_NAMES: [number, number] = [0, 0.25];
-const ORDER_AXES: [number, number] = [0.3, 0.6];
-const ORDER_LINES: [number, number] = [0.5, 1.2];
-const ORDER_LABELS: [number, number] = [1.1, 1.4];
-// the axes of the order chart are gone before the names of the cost bars come in under the same line
-const COST_GATHER: [number, number] = [0, 0.4];
-const SLOPES_GONE = 0.4;
-const COST_BARS: [number, number] = [0.4, 1.0];
-const COST_LABELS: [number, number] = [0.9, 1.2];
-// the gathered lines fade while the bars grow, and the name of the bars' scale comes in above only once they are gone
-const COST_FADE: [number, number] = [0.4, 0.7];
-const COST_TITLE: [number, number] = [0.7, 1.0];
-// on the last step the bars fade where they stand, and only then the picture leaves its corner and widens over their place
-const NEXT_WAIT = 0.3;
-const GLIDE = 0.6;
-const CAM_RATE = 8;
-const MAX_DT = 0.1;
+// the table and the bars
+const NAME_X = 2;
+const COL_A = 40;
+const COL_B = 54;
+const COL_C = 67;
+const COL_D = 79;
+const COL_E = 91;
+// the headers of the second row: over the two error columns, and over the factors
+const HEAD_ERR_X = 47;
+const HEAD_FACTOR_X = 71;
+const HEAD_ORDER_X = 99;
+// the order step keeps the factors where they are and puts the calculation and the order to their right
+const COL_K = 73;
+const COL_O = 95;
+const HEAD_Y = 62;
+const UNIT_Y = 71;
+const ROW_Y = [50, 40, 30];
+// the pieces a turn of the table's three columns: the first, the first halved, the first halved again
+const THIRD = FIRST * 4;
+const ERR_DIGITS = 0;
+const FACTOR_DIGITS = 1;
+const BASE_Y = 14;
+const FULL = 38;
+const BAR_W = 16;
+const BAR_E_X = 40;
+const BAR_R_X = 76;
+const NUM_LIFT = 3.5;
+const NAME_DROP = 5;
+const TITLE_Y = 69;
+const AIM_Y = 63;
+const BASE_X0 = 10;
+const BASE_X1 = 90;
+
+// the colour samples
+// the note that explains the numbered points of the Runge-Kutta close view, in the empty left of the stage
+const PROBES_X = 2;
+const PROBES_Y = 40;
+const KEY_X0 = 2;
+const KEY_X1 = 7;
+const KEY_LABEL_X = 8.5;
+const KEY_Y = [22, 13, 4];
+
+type Row = 0 | 1 | 2;
+const ROWS: Row[] = [0, 1, 2];
+const COLOUR = [() => TWO, () => SKY, () => ONE];
+const NAMES = [() => L("Euler"), () => L("Midpoint"), () => L("Runge-Kutta")];
+const CALC = ["2", "2×2", "2×2×2×2"];
 
 const rule = oscillator(0, 1);
-const SUPER = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-const sup = (n: number) => String(n).split("").map((d) => (d === "-" ? "⁻" : SUPER[Number(d)])).join("");
-
-/**
- * the error after a whole number of turns, so the end time lands exactly on the
- * exact answer. an end time a fraction of a step past the period contributes an
- * error of its own that swamps the method's, which is a real trap.
- */
-export function errorAfter(how: Method, steps: number, turns: number) {
-  const f = oscillator(0, 1);
-  const dt = (TURN * turns) / steps;
-  let x = [1, 0];
-  const trail: [number, number][] = [[1, 0]];
-  for (let i = 0; i < steps; i++) {
-    x = advance(f, x, i * dt, dt, how);
-    trail.push([x[0], x[1]]);
-  }
-  return { error: Math.hypot(x[0] - 1, x[1]), dt, energy: 0.5 * (x[0] ** 2 + x[1] ** 2), trail };
-}
-
-/** the slope of log error against log step length, by least squares, over the errors above the rounding limit */
-export function slopeOf(rows: { dt: number; error: number }[]): number {
-  const usable = rows.filter((r) => r.error > ROUNDING);
-  if (usable.length < 2) return NaN;
-  const xs = usable.map((r) => Math.log(r.dt));
-  const ys = usable.map((r) => Math.log(r.error));
-  const k = xs.length;
-  const mx = xs.reduce((a, b) => a + b, 0) / k;
-  const my = ys.reduce((a, b) => a + b, 0) / k;
-  let top = 0;
-  let bot = 0;
-  for (let i = 0; i < k; i++) {
-    top += (xs[i] - mx) * (ys[i] - my);
-    bot += (xs[i] - mx) ** 2;
-  }
-  return bot ? top / bot : NaN;
-}
-
-const rows = new Map<string, Row>();
-/** one turn of a method with this many steps, worked out once */
-function rowOf(how: Method, steps: number): Row {
-  const key = `${how} ${steps}`;
-  const known = rows.get(key);
-  if (known) return known;
-  const row = { steps, ...errorAfter(how, steps, 1) };
-  rows.set(key, row);
-  return row;
-}
-
-/** how many times a method reads the rule in one step, counted on the page's own stepper */
-export function readsOf(how: Method): number {
-  let n = 0;
-  advance((x, t) => { n += 1; return rule(x, t); }, [1, 0], 0, 1, how);
-  return n;
-}
-
-const fewestKnown = new Map<string, number>();
-/** the fewest steps a turn with which a method ends within an error of its start: doubling, then halving the gap */
-export function fewest(how: Method, aim: number): number {
-  const key = `${how} ${aim}`;
-  const known = fewestKnown.get(key);
-  if (known !== undefined) return known;
-  const ok = (n: number) => errorAfter(how, n, 1).error <= aim;
-  let hi = 1;
-  while (!ok(hi)) hi *= 2;
-  let lo = Math.max(1, hi / 2);
-  while (hi - lo > 1) {
-    const mid = Math.floor((lo + hi) / 2);
-    if (ok(mid)) hi = mid;
-    else lo = mid;
-  }
-  fewestKnown.set(key, hi);
-  return hi;
-}
-
-/** how many times the error of each method falls when the step is halved after this many halvings */
-export function factorOf(how: Method, k: number): number {
-  return rowOf(how, FIRST * 2 ** k).error / rowOf(how, FIRST * 2 ** (k + 1)).error;
-}
-
-const chart = (how: Method) => Array.from({ length: LEVELS }, (_, i) => rowOf(how, FIRST * 2 ** i));
-/** the slope of each method's line on the order chart */
-export function slopeAt(how: Method): number {
-  return slopeOf(chart(how));
-}
-
-export function build(values: Values): Data {
-  return { values };
-}
-
-export function applyAct(set: Set, values: Values, act: Act | null): Set {
-  if (act === "halve") return { ...set, halve: values.halve };
-  if (act === "aim") return { ...set, aim: values.aim };
-  return set;
-}
-
-export function onStep(): Values {
-  return DEFAULTS;
-}
-
-export function topLine(top: Top, _data: Data, set: Set): string {
-  switch (top) {
-    case "euler":
-      return L("Steps a turn: {{n}}", { n: COARSE });
-    case "four":
-      return L("Places read in one step: {{n}}", { n: readsOf("rk4") });
-    case "halve": {
-      const n = FIRST * 2 ** set.halve;
-      const [e, m, r] = METHODS.map((how) => factorOf(how, set.halve).toFixed(1));
-      return L("{{a}} → {{b}} steps: ÷{{e}} ÷{{m}} ÷{{r}}", { a: n, b: 2 * n, e, m, r });
-    }
-    case "order":
-      return METHODS.map((how) => Math.round(slopeAt(how))).map((p) => `2${sup(p)} = ${2 ** p}`).join(". ");
-    case "cost":
-      return L("Error at most {{e}}", { e: String(set.aim) });
-  }
-}
-
-// the step on show at the last frame, the clock time it came on show, and the step before it
-const entry = { step: -1, at: 0, from: -1 };
-
-/** the seconds since the step came on show, so its order plays on every entry, Back included; a still picture shows it whole */
-function ageOf(step: number, t: number, playing?: boolean): number {
-  if (step !== entry.step || t < entry.at) {
-    entry.from = entry.step;
-    entry.step = step;
-    entry.at = t;
-  }
-  return playing === false ? Infinity : t - entry.at;
-}
-
-/** a part of one step's picture fading out on the entry right after it, and absent on any other entry */
-const leaving = (shownOn: number, age: number) => (entry.from === shownOn ? 1 - ramp(age, 0, LEAVE) : 0);
-
-// the count of presses of the halving button, and the clock time of the last change
-const pressed = { n: 0, at: -Infinity };
-
-function pressAge(n: number, t: number, playing?: boolean): number {
-  if (playing === false) {
-    pressed.n = n;
-    return Infinity;
-  }
-  if (n !== pressed.n || t < pressed.at) {
-    pressed.n = n;
-    pressed.at = t;
-  }
-  return t - pressed.at;
-}
-
-// the accuracy as last aimed at, where it glided from, and when
-const held: Glide = { aim: DEFAULTS.aim, from: DEFAULTS.aim, at: -Infinity };
-
-/** the share of the way from the old accuracy to the new one, and both */
-function aimOf(aim: number, t: number, playing?: boolean): { from: number; to: number; s: number } {
-  if (playing === false || t < held.at) {
-    Object.assign(held, { aim, from: aim, at: -Infinity });
-    return { from: aim, to: aim, s: 1 };
-  }
-  if (aim !== held.aim) {
-    held.from = held.aim;
-    held.aim = aim;
-    held.at = t;
-  }
-  return { from: held.from, to: held.aim, s: ramp(t - held.at, 0, GLIDE) };
-}
-
-/** a view that holds a set of states inside a box, centred */
-function viewOver(box: Box, pts: Point[], pad: number, n: number): View {
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const s = Math.min((box.x1 - box.x0 - 2 * pad) / (x1 - x0), (box.y1 - box.y0 - 2 * pad) / (y1 - y0));
-  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, s, ox: (box.x0 + box.x1) / 2, oy: (box.y0 + box.y1) / 2, n };
-}
-
-const CIRCLE: Point[] = Array.from({ length: CIRCLE_N + 1 }, (_, i) => [Math.cos((i / CIRCLE_N) * TURN), Math.sin((i / CIRCLE_N) * TURN)]);
-const SPIRAL = (): Point[] => rowOf("euler", COARSE).trail;
-const WIDE = (): View => viewOver(PANEL, [...SPIRAL(), ...CIRCLE], WIDE_PAD, 0);
-const NESTED = (): View => viewOver(NEST, [...SPIRAL(), ...CIRCLE], NEST_PAD, 1);
-const H = TURN / COARSE;
-const P0: Point = [1, 0];
-const ZOOM: View = { x: (Math.cos(H) + 1) / 2, y: -H / 2, s: ZOOM_TALL / H, ox: ZOOM_X, oy: ZOOM_Y, n: 0 };
-
-function mixView(a: View, b: View, k: number): View {
-  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: Math.exp(lerp(Math.log(a.s), Math.log(b.s), k)), ox: lerp(a.ox, b.ox, k), oy: lerp(a.oy, b.oy, k), n: lerp(a.n, b.n, k) };
-}
-
-/** where the camera aims on each step at this moment of its order */
-function viewOf(step: number, age: number): View {
-  if (step === 0) return OPEN;
-  if (step === 1) return mixView(OPEN, WIDE(), ramp(age, EULER[0], EULER[1]));
-  if (step === 2) return ZOOM;
-  if (step === 3) return age < MID_OUT ? ZOOM : WIDE();
-  if (step === 4) return age < FOUR_OUT ? ZOOM : WIDE();
-  if (step <= 7) return NESTED();
-  return age < NEXT_WAIT ? NESTED() : WIDE();
-}
-
-// the camera as last drawn, and the clock time of that frame
-const cam = { view: OPEN, t: 0 };
-
-/** the camera eased towards its aim, frame by frame; a still picture or a fresh start puts it there at once */
-function cameraOf(target: View, t: number, playing?: boolean): View {
-  if (playing === false || t < cam.t) {
-    cam.view = target;
-    cam.t = t;
-    return target;
-  }
-  const dt = Math.min(MAX_DT, t - cam.t);
-  const v = cam.view;
-  const go = (a: number, b: number) => approach(a, b, dt, CAM_RATE);
-  cam.view = { x: go(v.x, target.x), y: go(v.y, target.y), s: Math.exp(go(Math.log(v.s), Math.log(target.s))), ox: go(v.ox, target.ox), oy: go(v.oy, target.oy), n: go(v.n, target.n) };
-  cam.t = t;
-  return cam.view;
-}
-
-const onStage = (v: View, p: Point): Point => [v.ox + (p[0] - v.x) * v.s, v.oy + (p[1] - v.y) * v.s];
-const addPoint = (a: Point, b: Point, k: number): Point => [a[0] + k * b[0], a[1] + k * b[1]];
-const lerpPoint = (a: Point, b: Point, k: number): Point => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 const slope = (p: Point): Point => {
   const [a, b] = rule(p, 0);
   return [a, b];
 };
-const unit = (p: Point): Point => {
-  const r = Math.hypot(p[0], p[1]) || 1;
-  return [p[0] / r, p[1] / r];
+const along = (p: Point, dir: Point, k: number): Point => [p[0] + dir[0] * k, p[1] + dir[1] * k];
+const H = TURN / COARSE;
+const P0: Point = [1, 0];
+const circleAt = (angle: number): Point => [Math.cos(angle), -Math.sin(angle)];
+const CIRCLE: Point[] = Array.from({ length: CIRCLE_N + 1 }, (_, i) => circleAt((TURN * i) / CIRCLE_N));
+const SPIRAL = rowOf("euler", COARSE).trail;
+const MIDWAY = rowOf("midpoint", COARSE).trail;
+const FOURWAY = rowOf("rk4", COARSE).trail;
+const onTrail = (pts: Point[], k: number): Point => {
+  const i = Math.min(pts.length - 2, Math.max(0, Math.floor(k)));
+  return lerpPoint(pts[i], pts[i + 1], Math.min(1, Math.max(0, k - i)));
 };
-/** a dot of a radius in pixels, and a line of a weight in pixels, as marks a label keeps clear of */
-const dotMark = (st: Stage, p: Point, px: number): Mark => ({ pts: [p], r: px / st.unit });
-const lineMark = (st: Stage, pts: Point[], weight: number): Mark => ({ pts, r: half(st, weight) });
+const SPIRAL_END = SPIRAL[SPIRAL.length - 1];
+const SWING_END = Math.hypot(SPIRAL_END[0], SPIRAL_END[1]);
 
-/** a path drawn up to a fraction of its points, the last segment growing out of the one before */
-function upTo(pts: Point[], share: number): Point[] {
-  const end = clamp01(share) * (pts.length - 1);
-  const i = Math.floor(end);
-  const out = pts.slice(0, i + 1);
-  if (i < pts.length - 1 && end > i) out.push([lerp(pts[i][0], pts[i + 1][0], end - i), lerp(pts[i][1], pts[i + 1][1], end - i)]);
+// the camera: the state (cx, cy) stands at the stage point (ox, oy), zoom stage units to one unit of state, and the plane tilted back by tilt
+type View = { cx: number; cy: number; zoom: number; ox: number; oy: number; tilt: number };
+const VIEW_PROPS = ["cx", "cy", "zoom", "ox", "oy", "tilt"] as const;
+type ViewProp = (typeof VIEW_PROPS)[number];
+const toStage = (v: View, p: Point): Point => [v.ox + (p[0] - v.cx) * v.zoom, v.oy + (p[1] - v.cy) * v.zoom * Math.cos(v.tilt)];
+
+/** a view that holds the points inside a box, centred */
+function fitView(box: Box, pts: Point[], pad: number): View {
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const zoom = Math.min((box.x1 - box.x0 - 2 * pad) / (x1 - x0), (box.y1 - box.y0 - 2 * pad) / (y1 - y0));
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, zoom, ox: (box.x0 + box.x1) / 2, oy: (box.y0 + box.y1) / 2, tilt: 0 };
+}
+
+const OPEN: View = { cx: 0, cy: 0, zoom: OPEN_ZOOM, ox: OPEN_OX, oy: OPEN_OY, tilt: 0 };
+const WIDE: View = fitView(PANEL, [...SPIRAL, ...CIRCLE], WIDE_PAD);
+const ZOOM: View = { cx: (1 + Math.cos(H)) / 2, cy: -H / 2, zoom: ZOOM_TALL / H, ox: ZOOM_OX, oy: ZOOM_OY, tilt: 0 };
+const TILTED: View = { ...WIDE, tilt: TILT_ANGLE };
+// the wide view as a step waits to zoom in: a hair off the real one, so the cue back to the real one is a change
+const WIDE_PRE: View = { cx: WIDE.cx + PRE_NUDGE, cy: WIDE.cy + PRE_NUDGE, zoom: WIDE.zoom + PRE_NUDGE, ox: WIDE.ox + PRE_NUDGE, oy: WIDE.oy + PRE_NUDGE, tilt: WIDE.tilt };
+const Z_TIP: Point = [WIDE.ox, WIDE.oy + Z_LEN];
+const Z_HEAD: Point[] = [[Z_TIP[0] - Z_HEAD_WIDE, Z_TIP[1] - Z_HEAD_LEN], Z_TIP, [Z_TIP[0] + Z_HEAD_WIDE, Z_TIP[1] - Z_HEAD_LEN]];
+/** how many times smaller the error of a method gets when the piece is halved, as the answer line says */
+const factorShown = (row: number) => Math.round(factorOf(METHODS[row], 0));
+
+const insidePanel = (p: Point) => p[0] >= PANEL.x0 && p[0] <= PANEL.x1 && p[1] >= PANEL.y0 && p[1] <= PANEL.y1;
+
+/** what a label keeps clear of on a line of the plane: its runs inside the panel, since a zoomed line runs far outside the stage */
+function markRuns(pts: Point[], r: number): Mark[] {
+  const out: Mark[] = [];
+  let run: Point[] = [];
+  for (const p of pts) {
+    if (insidePanel(p)) run.push(p);
+    else {
+      if (run.length) out.push({ pts: run, r });
+      run = [];
+    }
+  }
+  if (run.length) out.push({ pts: run, r });
   return out;
 }
 
-/** the share of a path, from its start, that stays inside a box drawn a margin in from its sides */
-function insideOf(pts: Point[], box: Box, margin: number): number {
-  const [x0, x1, y0, y1] = [box.x0 + margin, box.x1 - margin, box.y0 + margin, box.y1 - margin];
-  const out = (p: Point) => p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1;
-  if (pts.length < 2 || out(pts[0])) return 0;
-  const i = pts.findIndex(out);
-  if (i < 0) return 1;
-  const [a, b] = [pts[i - 1], pts[i]];
-  const cut = (from: number, to: number, edge: number) => (to === from ? 1 : (edge - from) / (to - from));
-  const k = Math.min(...[[a[0], b[0], x0], [a[0], b[0], x1], [a[1], b[1], y0], [a[1], b[1], y1]].map(([p, q, e]) => cut(p, q, e)).filter((u) => u >= 0 && u <= 1), 1);
-  return (i - 1 + k) / (pts.length - 1);
+/** draw inside the panel, so a zoomed line is cut at its edge and never crosses the weight or the texts */
+function clipped(ctx: Ctx, draw: () => void) {
+  const { pen, st } = ctx;
+  pen.ctx.save();
+  pen.ctx.beginPath();
+  pen.ctx.rect(st.px(PANEL.x0), st.py(PANEL.y1), st.px(PANEL.x1) - st.px(PANEL.x0), st.py(PANEL.y0) - st.py(PANEL.y1));
+  pen.ctx.clip();
+  draw();
+  pen.ctx.restore();
 }
 
-/** the shaft and the two strokes of the head of a straight arrow on the stage from a point along a direction */
-function arrowOf(from: Point, dir: Point, len: number): Point[][] {
-  const d = unit(dir);
-  const tip: Point = [from[0] + d[0] * len, from[1] + d[1] * len];
-  const angle = Math.atan2(d[1], d[0]);
+const lineOf = (ctx: Ctx, pts: Point[], colour: string, weight: number) => {
+  if (pts.length > 1) sLine(ctx.pen, ctx.st, pts, colour, weight);
+};
+const dashed = (ctx: Ctx, draw: () => void) => {
+  ctx.pen.ctx.setLineDash(DASH);
+  draw();
+  ctx.pen.ctx.setLineDash([]);
+};
+
+/** the shaft and the two strokes of the head of an arrow, on the stage, from a state point along a direction for some pieces */
+function arrowOf(v: View, from: Point, dir: Point, pieces: number): Point[][] {
+  const a = toStage(v, from);
+  const b = toStage(v, along(from, dir, pieces * H));
+  const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const heads = [-1, 1].map((side): Point[] => {
-    const a = angle + Math.PI + side * HEAD_ANGLE;
-    return [tip, [tip[0] + Math.cos(a) * HEAD, tip[1] + Math.sin(a) * HEAD]];
+    const t = angle + Math.PI + side * HEAD_ANGLE;
+    return [b, [b[0] + Math.cos(t) * HEAD, b[1] + Math.sin(t) * HEAD]];
   });
-  return [[from, tip], ...heads];
+  return pieces > 0 ? [[a, b], ...heads] : [];
 }
 
-function drawArrow(pen: Pen, st: Stage, from: Point, dir: Point, len: number, colour: string) {
-  if (len <= 0) return;
-  for (const part of arrowOf(from, dir, len)) sLine(pen, st, part, colour, PATH_WEIGHT);
-}
+const EXTENT = [...SPIRAL, ...CIRCLE];
+const [FX0, FX1] = [Math.min(...EXTENT.map((q) => q[0])) - FRAME_PAD, Math.max(...EXTENT.map((q) => q[0])) + FRAME_PAD];
+const [FY0, FY1] = [Math.min(...EXTENT.map((q) => q[1])) - FRAME_PAD, Math.max(...EXTENT.map((q) => q[1])) + FRAME_PAD];
+/** the outline of the plane of the state, which shows its tilt */
+const FRAME: Point[] = [[FX0, FY0], [FX1, FY0], [FX1, FY1], [FX0, FY1], [FX0, FY0]];
 
-/** an arrow at its full length as marks */
-const arrowMarks = (st: Stage, from: Point, dir: Point): Mark[] => arrowOf(from, dir, ARROW).map((part) => lineMark(st, part, PATH_WEIGHT));
+type PlaneProp = ViewProp | "x" | "y";
+type Placed = Record<PlaneProp, number>;
 
-/**
- * the wall, the spring and the weight; the weight stands at a position from -1 to 1. as the picture
- * moves into its corner (n from 0 to 1) the whole spring shrinks towards the wall and moves under the circle
- */
-const springAt = (n: number) => {
-  const k = lerp(1, SPRING_NEST, n);
-  const mid = lerp(SPRING_Y, NEST_SPRING_Y, n);
-  return (x: number, y: number): Point => [WALL_X + (x - WALL_X) * k, mid + (y - SPRING_Y) * k];
+const loop: CustomItem<PlaneProp> = {
+  kind: "custom",
+  props: [...VIEW_PROPS, "x", "y"],
+  draw: (ctx, p: Placed) => {
+    const start = toStage(p, P0);
+    clipped(ctx, () => {
+      if (p.tilt > 0) lineOf(ctx, FRAME.map((q) => toStage(p, q)), MUTED, THIN);
+      lineOf(ctx, CIRCLE.map((q) => toStage(p, q)), MUTED, LOOP_W);
+      sRing(ctx.pen, ctx.st, start[0], start[1], RING_R, INK, THIN);
+    });
+  },
+  marks: (ctx, p: Placed) => [...markRuns(CIRCLE.map((q) => toStage(p, q)), half(ctx.st, LOOP_W)), ...markRuns([toStage(p, P0)], RING_R + half(ctx.st, THIN))],
 };
 
-/** the box the wall, the spring and the weight stand in at their widest swing */
-function springBox(n: number): Box {
-  const at = springAt(n);
-  const [x0, y0] = at(WALL_X, SPRING_Y - WALL_H);
-  const [x1, y1] = at(Math.max(FLOOR_X, REST_X + SWING + WEIGHT_W / 2), SPRING_Y + WALL_H);
-  return { x0, y0, x1, y1 };
-}
-
-function drawSpring(pen: Pen, st: Stage, pos: number, grow: number, alpha: number, n: number, ink: Ink) {
-  const at = springAt(n);
-  if (alpha > 0.01) ink.hard.push({ box: springBox(n) });
-  withAlpha(pen, alpha, () => {
-    const left = REST_X + pos * SWING * grow - WEIGHT_W / 2;
-    sLine(pen, st, [at(WALL_X, SPRING_Y - WALL_H), at(WALL_X, SPRING_Y + WALL_H)], MUTED, CIRCLE_WEIGHT);
-    sLine(pen, st, [at(WALL_X, SPRING_Y - WEIGHT_H / 2), at(FLOOR_X, SPRING_Y - WEIGHT_H / 2)], MUTED, THIN);
-    const coil: Point[] = [at(WALL_X, SPRING_Y)];
-    const from = WALL_X + LEAD;
-    const to = left - LEAD;
-    for (let i = 1; i < COILS * 2; i += 1) coil.push(at(lerp(from, to, i / (COILS * 2)), SPRING_Y + (i % 2 === 1 ? COIL_H : -COIL_H)));
-    coil.push(at(to, SPRING_Y), at(left, SPRING_Y));
-    sLine(pen, st, coil, INK, THIN);
-    const [bx0, by0] = at(left, SPRING_Y - WEIGHT_H / 2);
-    const [bx1, by1] = at(left + WEIGHT_W, SPRING_Y + WEIGHT_H / 2);
-    sBox(pen, st, bx0, by0, bx1, by1, GROUND);
-    sFrame(pen, st, bx0, by0, bx1, by1, INK, CIRCLE_WEIGHT);
-  });
-}
-
-/** the state of the weight at an angle of its swing: position across, speed up */
-const stateAt = (angle: number): Point => [Math.cos(angle), -Math.sin(angle)];
-const angleOf = (age: number) => (Number.isFinite(age) ? (TURN * Math.max(0, age - ORBIT_FROM)) / PERIOD : 0);
-
-/** the radius on the stage of the ring that marks the start, never under the point it rings */
-const ringOf = (st: Stage, v: View) => fit(st, RING * (1 - v.n * NEST_RING), POINT + RING_PX);
-
-/** the two axes of the state plane and their names, which stand outside the circle and clear of the start ring */
-function drawAxes(pen: Pen, st: Stage, v: View, alpha: number, ink: Ink) {
-  if (alpha < 0.01) return;
-  const sp = spaceOf(st);
-  const name = L("Position");
-  const room = roomOf(pen, st, name, SIZE);
-  const [ox, oy] = onStage(v, [0, 0]);
-  const right = ox + Math.max(AXIS_OVER * v.s, v.s + ringOf(st, v) + sp.gap + room.w);
-  const top = oy + AXIS_OVER * v.s;
-  const across: Spot = { x: right, y: under(oy, room.h, sp), align: "right" };
-  const up: Spot = { x: ox, y: over(top, room.h, sp), align: "center" };
-  ink.soft.push({ box: plateBox(pen, st, name, across) }, { box: plateBox(pen, st, L("Speed"), up) });
-  withAlpha(pen, alpha, () => {
-    sLine(pen, st, [[ox - AXIS_OVER * v.s, oy], [right, oy]], MUTED, THIN);
-    sLine(pen, st, [[ox, oy - AXIS_OVER * v.s], [ox, top]], MUTED, THIN);
-    sText(pen, st, name, across.x, across.y, MUTED, "right", SIZE);
-    sText(pen, st, L("Speed"), up.x, up.y, MUTED, "center", SIZE);
-  });
-}
-
-type Shown = { euler: number; mid: number; four: number };
-
-/**
- * the circle, the three paths and the start, inside the box the camera stands over. the path that
- * grows on this step grows no farther than the box holds it, so it keeps pace with the camera and is never cut;
- * back on the opening step Euler's path draws back the same way as the camera closes in
- */
-function drawPlane(pen: Pen, st: Stage, v: View, z: number, grow: Shown, growing: keyof Shown | null, fade: Fade, circle: number, ink: Ink) {
-  const box: Box = {
-    x0: lerp(PANEL.x0, NEST.x0, v.n),
-    y0: lerp(PANEL.y0, NEST.y0, v.n),
-    x1: lerp(PANEL.x1, NEST.x1, v.n),
-    y1: lerp(PANEL.y1, NEST.y1, v.n),
+/** a path drawn from its start by a share of its length */
+function traceOf(pts: Point[], colour: () => string, weight = PATH_W): CustomItem<PlaneProp | "draw"> {
+  const drawn = (p: Record<PlaneProp | "draw", number>): Point[] => (p.draw > 0 ? partOf(pts, p.draw).map((q) => toStage(p, q)) : []);
+  return {
+    kind: "custom",
+    props: [...VIEW_PROPS, "draw", "x", "y"],
+    draw: (ctx, p) => clipped(ctx, () => lineOf(ctx, drawn(p), colour(), weight)),
+    marks: (ctx, p) => markRuns(drawn(p), half(ctx.st, weight)),
   };
-  const place = (p: Point) => onStage(v, p);
-  const ring = CIRCLE.map(([a, b]) => place([a, -b]));
-  const spiral = SPIRAL().map(place);
-  const midPath = rowOf("midpoint", COARSE).trail.map(place);
-  const fourPath = rowOf("rk4", COARSE).trail.map(place);
-  const paths: Record<keyof Shown, Point[]> = { euler: spiral, mid: midPath, four: fourPath };
-  const share = (which: keyof Shown) => (which === growing ? Math.min(grow[which], insideOf(paths[which], box, half(st, PATH_WEIGHT))) : grow[which]);
-  ink.soft.push(lineMark(st, ring, CIRCLE_WEIGHT));
-  if (fade.euler > 0.01) ink.soft.push(lineMark(st, spiral, PATH_WEIGHT));
-  if (fade.euler > 0.01 && z > 0.01) ink.hard.push(lineMark(st, spiral.slice(0, 2), STEP_WEIGHT));
-  if (fade.mid * (1 - z) > 0.01) ink.soft.push(lineMark(st, midPath, PATH_WEIGHT));
-  if (fade.four * (1 - z) > 0.01) ink.soft.push(lineMark(st, fourPath, PATH_WEIGHT));
-  // a zoomed picture runs on to the edges of the canvas and is kept clear of the spring alone, so no edge but the canvas's cuts it, during a camera move or after; the whole picture fits its box without a zoom
-  const ctx = pen.ctx;
-  const rect = (b: Box) => ctx.rect(st.px(b.x0), st.py(b.y1), st.px(b.x1) - st.px(b.x0), st.py(b.y0) - st.py(b.y1));
-  const gap = spaceOf(st).gap;
-  const spring = springBox(v.n);
-  const area: Box = { x0: -st.px(0) / st.unit, y0: (st.py(0) - pen.height) / st.unit, x1: (pen.width - st.px(0)) / st.unit, y1: st.py(0) / st.unit };
-  const hole: Box = { x0: Math.max(area.x0, spring.x0 - gap), y0: Math.max(area.y0, spring.y0 - gap), x1: Math.min(area.x1, spring.x1 + gap), y1: Math.min(area.y1, spring.y1 + gap) };
-  ctx.save();
-  ctx.beginPath();
-  rect(area);
-  if (hole.x1 > hole.x0 && hole.y1 > hole.y0) rect(hole);
-  ctx.clip("evenodd");
-  sLine(pen, st, upTo(ring, circle), MUTED, CIRCLE_WEIGHT);
-  withAlpha(pen, fade.euler, () => {
-    const shown = upTo(spiral, share("euler"));
-    withAlpha(pen, 1 - (1 - REST_DIM) * z, () => sLine(pen, st, shown, TWO, PATH_WEIGHT));
-    sLine(pen, st, shown.slice(0, 2), TWO, z > 0 ? STEP_WEIGHT : PATH_WEIGHT);
-  });
-  withAlpha(pen, fade.mid * (1 - z), () => sLine(pen, st, upTo(midPath, share("mid")), SKY, PATH_WEIGHT));
-  withAlpha(pen, fade.four * (1 - z), () => sLine(pen, st, upTo(fourPath, share("four")), ONE, PATH_WEIGHT));
-  ctx.restore();
 }
 
-/** the end of Euler's path, joined to the start by a dashed line, and its error beside that line */
-function drawEulerGap(pen: Pen, st: Stage, v: View, alpha: number, ink: Ink) {
-  if (alpha < 0.01) return;
-  const row = rowOf("euler", COARSE);
-  const a = onStage(v, P0);
-  const b = onStage(v, row.trail[row.trail.length - 1]);
-  const sp = spaceOf(st);
-  const text = L("Error {{e}}", { e: row.error.toFixed(2) });
-  // a spot beside a point of a slanted line keeps the clear space from the whole line only when it stands twice as far
-  const d = half(st, THIN) + 2 * sp.gap;
-  const near = (sides: Side[]) => ALONG.flatMap((k) => spotsAround(pen, st, text, lerpPoint(a, b, k), d, sides, SIZE));
-  ink.hard.push(lineMark(st, [a, b], THIN), dotMark(st, b, DOT));
-  ink.tags.push({ text, spots: [...near(ACROSS), ...near(ASLANT)], alpha });
-  withAlpha(pen, alpha, () => {
-    pen.ctx.setLineDash(DASH);
-    sLine(pen, st, [a, b], INK, THIN);
-    pen.ctx.setLineDash([]);
-    sDot(pen, st, b[0], b[1], DOT, TWO);
-  });
-}
-
-/** small arrows beside the arc of the first step, inside the circle: the direction turns while the step is walked */
-function drawTurning(pen: Pen, st: Stage, v: View, age: number, alpha: number, ink: Ink) {
-  if (alpha < 0.01) return;
-  const off = fit(st, BESIDE, BESIDE_PX);
-  WHY_ARROWS.forEach(([a, b], i) => {
-    const p = stateAt((H * (i + 1)) / 2);
-    const at = onStage(v, p);
-    const from: Point = [at[0] - p[0] * off, at[1] - p[1] * off];
-    ink.hard.push(...arrowMarks(st, from, slope(p)));
-    const show = ramp(age, a, b) * alpha;
-    if (show < 0.01) return;
-    withAlpha(pen, show, () => drawArrow(pen, st, from, slope(p), ARROW * ramp(age, a, b), INK));
-  });
-}
-
-/**
- * the first step looked at closely: the arc of the circle it should follow, Euler's straight step,
- * and the gap between their ends, named beside the end of the step
- */
-function drawCloseStep(pen: Pen, st: Stage, v: View, step: number, age: number, z: number, fade: Fade, ink: Ink) {
-  const sp = spaceOf(st);
-  const arcShown = step === 2 ? ramp(age, WHY_ARC[0], WHY_ARC[1]) : step > 2 ? 1 : fade.why;
-  const arc = Array.from({ length: ARC_N + 1 }, (_, i) => onStage(v, stateAt((H * i) / ARC_N)));
-  const end = onStage(v, stateAt(H));
-  const euler = onStage(v, addPoint(P0, slope(P0), H));
-  if (z * fade.why > 0.01) ink.hard.push(lineMark(st, arc, STEP_WEIGHT));
-  withAlpha(pen, z * fade.why, () => sLine(pen, st, upTo(arc, arcShown), INK, STEP_WEIGHT));
-  const turning = step === 2 ? 1 : step < 2 ? fade.why : leaving(2, age);
-  drawTurning(pen, st, v, step === 2 ? age : Infinity, z * turning, ink);
-  const keep = (step >= 2 ? 1 : fade.why) * z;
-  if (keep < 0.01) return;
-  const gap = (step === 2 ? ramp(age, WHY_GAP[0], WHY_GAP[1]) : 1) * keep;
-  const text = L("Error of one step");
-  ink.hard.push(lineMark(st, [euler, end], THIN), dotMark(st, euler, DOT), dotMark(st, end, DOT));
-  ink.tags.push({ text, spots: spotsAround(pen, st, text, euler, DOT / st.unit + sp.gap, RIGHT_FIRST, SIZE), alpha: gap * ramp(z, LABEL_Z, 1) });
-  withAlpha(pen, gap, () => {
-    pen.ctx.setLineDash(DASH);
-    sLine(pen, st, [euler, end], INK, THIN);
-    pen.ctx.setLineDash([]);
-    sDot(pen, st, euler[0], euler[1], DOT, TWO);
-    sDot(pen, st, end[0], end[1], DOT, INK);
-  });
-}
-
-/** the midpoint method on the close step: half a step to look ahead, the direction read there, then the whole step */
-function drawCloseMid(pen: Pen, st: Stage, v: View, step: number, age: number, z: number, fade: Fade, ink: Ink) {
-  const order = step === 3 ? age : Infinity;
-  const keep = step === 3 ? 1 : step < 3 ? fade.mid : 1;
-  const look = (step === 4 ? leaving(3, age) : 1) * keep * z;
-  const sp = spaceOf(st);
-  const halfway = addPoint(P0, slope(P0), H / 2);
-  const ahead = slope(halfway);
-  const a = onStage(v, P0);
-  const m = onStage(v, halfway);
-  const end = onStage(v, addPoint(P0, ahead, H));
-  const text = L("Half a step");
-  if (look > 0.01) {
-    ink.hard.push(lineMark(st, [a, m], STEP_WEIGHT), ...arrowMarks(st, m, ahead));
-    ink.tags.push({ text, spots: spotsAround(pen, st, text, m, DOT / st.unit + sp.gap, RIGHT_FIRST, SIZE), alpha: look * ramp(order, MID_READ[0], MID_READ[1]) * ramp(z, LABEL_Z, 1) });
-  }
-  if (keep * z > 0.01) ink.hard.push(lineMark(st, [a, end], STEP_WEIGHT), dotMark(st, end, DOT));
-  const ghost = ramp(order, MID_GHOST[0], MID_GHOST[1]);
-  withAlpha(pen, look * Math.min(1, ghost * 4), () => {
-    pen.ctx.setLineDash(DASH);
-    sLine(pen, st, [a, lerpPoint(a, m, ghost)], SKY, STEP_WEIGHT);
-    pen.ctx.setLineDash([]);
-  });
-  const read = ramp(order, MID_READ[0], MID_READ[1]);
-  withAlpha(pen, look * read, () => drawArrow(pen, st, m, ahead, ARROW * read, SKY));
-  const walk = ramp(order, MID_STEP[0], MID_STEP[1]);
-  withAlpha(pen, keep * z * Math.min(1, walk * 4), () => {
-    sLine(pen, st, [a, lerpPoint(a, end, walk)], SKY, STEP_WEIGHT);
-    if (walk >= 1) sDot(pen, st, end[0], end[1], DOT, SKY);
-  });
-}
-
-/** the Runge-Kutta method on the close step: four places read in turn, then the step along their average */
-function drawCloseFour(pen: Pen, st: Stage, v: View, step: number, age: number, z: number, fade: Fade, ink: Ink) {
-  const order = step === 4 ? age : Infinity;
-  const keep = (step === 4 ? 1 : step < 4 ? fade.four : 1) * z;
-  if (keep < 0.01) return;
-  const sp = spaceOf(st);
-  const k1 = slope(P0);
-  const p2 = addPoint(P0, k1, H / 2);
-  const k2 = slope(p2);
-  const p3 = addPoint(P0, k2, H / 2);
-  const k3 = slope(p3);
-  const p4 = addPoint(P0, k3, H);
-  const k4 = slope(p4);
-  const probes: [Point, Point][] = [[P0, k1], [p2, k2], [p3, k3], [p4, k4]];
-  const mean: Point = [(k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6, (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6];
-  const a = onStage(v, P0);
-  const end = onStage(v, addPoint(P0, mean, H));
-  ink.hard.push(lineMark(st, [a, end], STEP_WEIGHT));
-  for (const [p, k] of probes) ink.hard.push(dotMark(st, onStage(v, p), DOT), ...arrowMarks(st, onStage(v, p), k));
-  probes.forEach(([p, k], i) => {
-    const show = ramp(order, FOUR_PROBES[i], FOUR_PROBES[i] + PROBE_T);
-    const at = onStage(v, p);
-    const label = String(i + 1);
-    // the places left of the line of the step are named on their left first, the others on their right
-    ink.tags.push({ text: label, spots: spotsAround(pen, st, label, at, DOT / st.unit + sp.gap, i >= 2 ? LEFT_FIRST : RIGHT_FIRST, SIZE), alpha: keep * show * ramp(z, LABEL_Z, 1) });
-    if (show < 0.01) return;
-    withAlpha(pen, keep * show, () => {
-      drawArrow(pen, st, at, k, ARROW * show, ONE);
-      sDot(pen, st, at[0], at[1], DOT, ONE);
+// the first piece of Euler's path: a short piece of direction that grows to the whole piece, and the direction at its end
+const E1 = along(P0, slope(P0), H);
+const euler1: CustomItem<PlaneProp | "len" | "next"> = {
+  kind: "custom",
+  props: [...VIEW_PROPS, "len", "next", "x", "y"],
+  draw: (ctx, p) => {
+    const [first, second] = pieceLines(p);
+    clipped(ctx, () => {
+      lineOf(ctx, first, TWO, PIECE_W);
+      lineOf(ctx, second, TWO, PATH_W);
     });
-  });
-  const walk = ramp(order, FOUR_STEP[0], FOUR_STEP[1]);
-  withAlpha(pen, keep * Math.min(1, walk * 4), () => sLine(pen, st, [a, lerpPoint(a, end, walk)], ONE, STEP_WEIGHT));
-}
-
-/** a label broken into lines no wider than a width, at spaces and after hyphens */
-function linesOf(pen: Pen, st: Stage, s: string, wide: number): string[] {
-  const words = s.match(/[^\s-]+-?/g) ?? [s];
-  const out: string[] = [];
-  for (const w of words) {
-    const last = out[out.length - 1];
-    const joined = last === undefined ? w : last.endsWith("-") ? last + w : `${last} ${w}`;
-    if (last !== undefined && roomOf(pen, st, joined, SIZE).w <= wide) out[out.length - 1] = joined;
-    else out.push(w);
-  }
-  return out;
-}
-
-/** names under a slot, line under line, a gap under the base line */
-function drawNames(pen: Pen, st: Stage, names: string[], x: number, wide: number, alpha: number) {
-  const sp = spaceOf(st);
-  const lines = names.flatMap((s) => linesOf(pen, st, s, wide));
-  const tall = roomOf(pen, st, "0", SIZE).h;
-  withAlpha(pen, alpha, () => {
-    lines.forEach((s, i) => sText(pen, st, s, x, under(AREA.y0, tall, sp) - i * (tall + LINE_GAP), INK, "center", SIZE));
-  });
-}
-
-const SHORT: Record<Method, string> = { euler: L("Euler"), midpoint: L("Midpoint"), rk4: L("Runge-Kutta") };
-const COLOUR: Record<Method, () => string> = { euler: () => TWO, midpoint: () => SKY, rk4: () => ONE };
-const slotOf = (i: number, n: number, x0 = AREA.x0, x1 = AREA.x1) => {
-  const w = (x1 - x0) / n;
-  return { x: x0 + w * (i + 0.5), w };
+  },
+  marks: (ctx, p) => pieceLines(p).flatMap((pts) => markRuns(pts, half(ctx.st, PIECE_W))),
 };
-const fullOf = () => (AREA.y1 - AREA.y0) * FULL;
-
-const chartX = (h: number) => lerp(AREA.x0, CHART_X1, (Math.log10(h) - LOG_H[0]) / (LOG_H[1] - LOG_H[0]));
-const chartY = (e: number) => lerp(AREA.y0, AREA.y1, (Math.log10(Math.max(e, ROUNDING)) - LOG_E[0]) / (LOG_E[1] - LOG_E[0]));
-const chartPoint = (r: Row): Point => [chartX(r.dt), chartY(r.error)];
-
-/** the axis of errors counted in powers of ten, shared by the bars and the order chart: its line, its marks and its name */
-function drawErrorAxis(pen: Pen, st: Stage, alpha: number, ink: Ink) {
-  if (alpha < 0.01) return;
-  const sp = spaceOf(st);
-  const tall = roomOf(pen, st, "0", SIZE).h;
-  const name: Spot = { x: AREA.x0 - sp.gap, y: over(AREA.y1, tall, sp), align: "right" };
-  ink.hard.push(lineMark(st, [[AREA.x0, AREA.y0], [AREA.x0, AREA.y1]], THIN), { box: plateBox(pen, st, L("Error"), name) });
-  withAlpha(pen, alpha, () => {
-    sLine(pen, st, [[AREA.x0, AREA.y0], [AREA.x0, AREA.y1]], MUTED, THIN);
-    for (const p of MARKS_E) sText(pen, st, `10${sup(p)}`, AREA.x0 - sp.gap, chartY(10 ** p), MUTED, "right", SIZE);
-    sText(pen, st, L("Error"), name.x, name.y, MUTED, "right", SIZE);
-  });
+function pieceLines(p: Record<PlaneProp | "len" | "next", number>): [Point[], Point[]] {
+  const first = [toStage(p, P0), toStage(p, along(P0, slope(P0), p.len * H))];
+  const second = p.next > 0 ? [toStage(p, E1), toStage(p, along(E1, slope(E1), p.next * SHORT * H))] : [];
+  return [first, second];
 }
 
-/**
- * the three errors as bars on the one axis of powers of ten. on entry the bars rise to the error at
- * the first number of steps, then shrink to the error at twice as many; an outline keeps the old
- * height and the factor stands above it. a press starts the next halving at once from where the
- * bars stand
- */
-function drawBars(pen: Pen, st: Stage, k: number, clock: number, alpha: number, gather: number, named: number, ink: Ink) {
-  const c = k === 0 ? clock : clock + BAR_SHRINK[0];
-  const shown = alpha * (1 - gather);
-  const sp = spaceOf(st);
-  METHODS.forEach((how, i) => {
-    const { x, w } = slotOf(i, METHODS.length);
-    const old = chartY(rowOf(how, FIRST * 2 ** k).error);
-    const now = chartY(rowOf(how, FIRST * 2 ** (k + 1)).error);
-    const top = lerp(lerp(AREA.y0, old, ramp(c, BAR_GROW[0], BAR_GROW[1])), now, ramp(c, BAR_SHRINK[0], BAR_SHRINK[1]));
-    const bw = w * BAR_SHARE * (1 - gather);
-    const label = `÷${factorOf(how, k).toFixed(1)}`;
-    if (shown > 0.01) {
-      ink.hard.push({ box: { x0: x - bw / 2, y0: AREA.y0, x1: x + bw / 2, y1: old } });
-      ink.tags.push({ text: label, spots: spotsAround(pen, st, label, [x, old], half(st, THIN) + sp.gap, ON_TOP, SIZE), alpha: shown * ramp(c, BAR_LABEL[0], BAR_LABEL[1]) });
-    }
-    withAlpha(pen, shown, () => {
-      sBox(pen, st, x - bw / 2, AREA.y0, x + bw / 2, Math.max(top, AREA.y0 + LEAST_PX / st.unit), COLOUR[how]());
-      if (c >= BAR_SHRINK[0]) sFrame(pen, st, x - bw / 2, AREA.y0, x + bw / 2, old, MUTED, THIN);
+// the midpoint method looked at closely: half a piece ahead, the direction read there, then the whole piece
+const MID_AT = along(P0, slope(P0), H / 2);
+const MID_AHEAD = slope(MID_AT);
+const MID_END = along(P0, MID_AHEAD, H);
+type MidProp = PlaneProp | "ghost" | "read" | "walk";
+const midLines = (p: Record<MidProp, number>) => ({
+  ghost: p.ghost > 0 ? [toStage(p, P0), toStage(p, lerpPoint(P0, MID_AT, p.ghost))] : [],
+  arrow: arrowOf(p, MID_AT, MID_AHEAD, ARROW_PIECES * p.read),
+  walk: p.walk > 0 ? [toStage(p, P0), toStage(p, lerpPoint(P0, MID_END, p.walk))] : [],
+});
+const midClose: CustomItem<MidProp> = {
+  kind: "custom",
+  props: [...VIEW_PROPS, "ghost", "read", "walk", "x", "y"],
+  draw: (ctx, p) => {
+    const lines = midLines(p);
+    clipped(ctx, () => {
+      dashed(ctx, () => lineOf(ctx, lines.ghost, SKY, PIECE_W));
+      for (const part of lines.arrow) lineOf(ctx, part, SKY, PATH_W);
+      lineOf(ctx, lines.walk, SKY, PIECE_W);
     });
-    drawNames(pen, st, [SHORT[how]], x, w - sp.gap, shown * named);
-  });
-  withAlpha(pen, shown, () => sLine(pen, st, [[AREA.x0, AREA.y0], [AREA.x1, AREA.y0]], MUTED, THIN));
-}
+  },
+  marks: (ctx, p) => {
+    const lines = midLines(p);
+    return [lines.ghost, lines.walk, ...lines.arrow].flatMap((pts) => markRuns(pts, half(ctx.st, PIECE_W)));
+  },
+};
 
-/** the axis of step lengths of the order chart, counted in powers of ten, with its marks and name */
-function drawChartAxes(pen: Pen, st: Stage, alpha: number, ink: Ink) {
-  if (alpha < 0.01) return;
-  const sp = spaceOf(st);
-  const tall = roomOf(pen, st, "0", SIZE).h;
-  ink.hard.push(lineMark(st, [[AREA.x0, AREA.y0], [CHART_X1, AREA.y0]], THIN));
-  withAlpha(pen, alpha, () => {
-    sLine(pen, st, [[AREA.x0, AREA.y0], [CHART_X1, AREA.y0]], MUTED, THIN);
-    // a mark whose number would come closer than a clear space to the one before is left out
-    let edge = -Infinity;
-    for (const h of MARKS_H) {
-      const w = roomOf(pen, st, String(h), SIZE).w;
-      if (chartX(h) - w / 2 < edge + SIDE_GAP * sp.gap) continue;
-      sText(pen, st, String(h), chartX(h), under(AREA.y0, tall, sp), MUTED, "center", SIZE);
-      edge = chartX(h) + w / 2;
-    }
-    sText(pen, st, L("Step length"), CHART_X1, under(AREA.y0, tall, sp) - tall - sp.gap, MUTED, "right", SIZE);
-  });
-}
-
-/**
- * the order chart: each bar shrinks into a dot at its top, which glides across to its place at the
- * halving just shown, then its line grows out to the other step lengths, and its slope is written at its right end
- */
-function drawChart(pen: Pen, st: Stage, clock: number, alpha: number, gather: number, ink: Ink) {
-  const sp = spaceOf(st);
-  METHODS.forEach((how, i) => {
-    const pts = chart(how).map(chartPoint);
-    const { x } = slotOf(i, METHODS.length);
-    const top: Point = [x, pts[SHOWN][1]];
-    const glide = ramp(clock, ORDER_DOTS[0], ORDER_DOTS[1]);
-    const dot = lerpPoint(top, pts[SHOWN], glide);
-    const grow = ramp(clock, ORDER_LINES[0], ORDER_LINES[1]) * (LEVELS - 1);
-    const lo = Math.max(0, SHOWN - grow);
-    const hi = Math.min(LEVELS - 1, SHOWN + grow);
-    const line: Point[] = [];
-    for (let j = Math.ceil(lo); j <= Math.floor(hi); j += 1) line.push(pts[j]);
-    const edge = (u: number): Point => {
-      const j = Math.min(LEVELS - 2, Math.floor(u));
-      return lerpPoint(pts[j], pts[j + 1], u - j);
-    };
-    if (lo % 1 !== 0) line.unshift(edge(lo));
-    if (hi % 1 !== 0) line.push(edge(hi));
-    const shift = (p: Point): Point => [lerp(p[0], slotOf(how === "euler" ? 0 : 1, 2).x, gather), p[1]];
-    const fadeOut = how === "midpoint" ? 1 - gather : 1;
-    if (alpha * fadeOut > 0.01) ink.hard.push(lineMark(st, pts.map(shift), PATH_WEIGHT), ...pts.map((p) => dotMark(st, shift(p), DOT)));
-    withAlpha(pen, alpha * fadeOut, () => {
-      sLine(pen, st, line.map(shift), COLOUR[how](), PATH_WEIGHT);
-      // until its line grows, the one dot is the one gliding from the top of its bar
-      if (grow <= 0) sDot(pen, st, dot[0], dot[1], DOT, COLOUR[how]());
-      else for (let j = Math.ceil(lo); j <= Math.floor(hi); j += 1) sDot(pen, st, shift(pts[j])[0], pts[j][1], DOT, COLOUR[how]());
+// the Runge-Kutta method looked at closely: the direction read at four places, then the piece along their average
+const K1 = slope(P0);
+const Q2 = along(P0, K1, H / 2);
+const K2 = slope(Q2);
+const Q3 = along(P0, K2, H / 2);
+const K3 = slope(Q3);
+const Q4 = along(P0, K3, H);
+const K4 = slope(Q4);
+const PROBES: [Point, Point][] = [[P0, K1], [Q2, K2], [Q3, K3], [Q4, K4]];
+const MEAN: Point = [(K1[0] + 2 * K2[0] + 2 * K3[0] + K4[0]) / 6, (K1[1] + 2 * K2[1] + 2 * K3[1] + K4[1]) / 6];
+const FOUR_END = along(P0, MEAN, H);
+type FourProp = PlaneProp | "p1" | "p2" | "p3" | "p4" | "walk";
+const FOUR_SHARES = ["p1", "p2", "p3", "p4"] as const;
+const fourLines = (p: Record<FourProp, number>) => ({
+  arrows: PROBES.flatMap(([at, k], i) => arrowOf(p, at, k, ARROW_PIECES * p[FOUR_SHARES[i]])),
+  walk: p.walk > 0 ? [toStage(p, P0), toStage(p, lerpPoint(P0, FOUR_END, p.walk))] : [],
+});
+const fourClose: CustomItem<FourProp> = {
+  kind: "custom",
+  props: [...VIEW_PROPS, "p1", "p2", "p3", "p4", "walk", "x", "y"],
+  draw: (ctx, p) => {
+    const lines = fourLines(p);
+    clipped(ctx, () => {
+      for (const part of lines.arrows) lineOf(ctx, part, ONE, PATH_W);
+      lineOf(ctx, lines.walk, ONE, PIECE_W);
     });
-    const label = L("Slope {{s}}", { s: slopeAt(how).toFixed(1) });
-    // the slopes are gone early in the gathering, before the lines come close enough to push a label to another side
-    const named = alpha * (1 - ramp(gather, 0, SLOPES_GONE));
-    if (named > 0.01) {
-      ink.tags.push({ text: label, spots: spotsAround(pen, st, label, shift(pts[0]), DOT / st.unit + sp.gap, RIGHT_FIRST, SIZE), alpha: named * ramp(clock, ORDER_LABELS[0], ORDER_LABELS[1]) });
-    }
-  });
+  },
+  marks: (ctx, p) => {
+    const lines = fourLines(p);
+    return [lines.walk, ...lines.arrows].flatMap((pts) => markRuns(pts, half(ctx.st, PIECE_W)));
+  },
+};
+
+// the weight and the point of the state, which move together: one turn is a share of 1 of the way round
+type SwingProp = PlaneProp | "turn";
+const weightLeft = (x: number) => REST_X + SWING_K * x - WEIGHT_W / 2;
+
+function drawSpring(ctx: Ctx, x: number) {
+  const { pen, st } = ctx;
+  const left = weightLeft(x);
+  sLine(pen, st, [[WALL_X, SPRING_Y - WALL_H], [WALL_X, SPRING_Y + WALL_H]], MUTED, LOOP_W);
+  sLine(pen, st, [[WALL_X, SPRING_Y - WEIGHT_H / 2], [FLOOR_X, SPRING_Y - WEIGHT_H / 2]], MUTED, THIN);
+  const coil: Point[] = [[WALL_X, SPRING_Y]];
+  const [from, to] = [WALL_X + LEAD, left - LEAD];
+  for (let i = 1; i < COILS * 2; i += 1) coil.push([lerp(from, to, i / (COILS * 2)), SPRING_Y + (i % 2 === 1 ? COIL_H : -COIL_H)]);
+  coil.push([to, SPRING_Y], [left, SPRING_Y]);
+  sLine(pen, st, coil, INK, THIN);
+  sBox(pen, st, left, SPRING_Y - WEIGHT_H / 2, left + WEIGHT_W, SPRING_Y + WEIGHT_H / 2, GROUND);
+  sFrame(pen, st, left, SPRING_Y - WEIGHT_H / 2, left + WEIGHT_W, SPRING_Y + WEIGHT_H / 2, INK, LOOP_W);
 }
 
-/** the readings each method needs for the accuracy asked for: the steps it needs times the readings of one step, as bars on one scale */
-function drawCost(pen: Pen, st: Stage, clock: number, aim: { from: number; to: number; s: number }, alpha: number, ink: Ink) {
-  const sp = spaceOf(st);
-  const full = fullOf();
-  const pair: Method[] = ["euler", "rk4"];
-  const total = (how: Method, a: number) => fewest(how, a) * readsOf(how);
-  const most = (a: number) => Math.max(...pair.map((how) => total(how, a)));
-  const grow = ramp(clock, COST_BARS[0], COST_BARS[1]);
-  pair.forEach((how, i) => {
-    const { x, w } = slotOf(i, pair.length);
-    const h = lerp((full * total(how, aim.from)) / most(aim.from), (full * total(how, aim.to)) / most(aim.to), aim.s) * grow;
-    const bw = w * BAR_SHARE;
-    const count = Math.round(lerp(total(how, aim.from), total(how, aim.to), aim.s));
-    const label = num(count);
-    if (alpha > 0.01) {
-      ink.hard.push({ box: { x0: x - bw / 2, y0: AREA.y0, x1: x + bw / 2, y1: AREA.y0 + h } });
-      ink.tags.push({ text: label, spots: spotsAround(pen, st, label, [x, AREA.y0 + h], sp.gap, ON_TOP, SIZE), alpha: alpha * ramp(clock, COST_LABELS[0], COST_LABELS[1]) });
-    }
-    withAlpha(pen, alpha, () => sBox(pen, st, x - bw / 2, AREA.y0, x + bw / 2, AREA.y0 + Math.max(h, LEAST_PX / st.unit), COLOUR[how]()));
-    drawNames(pen, st, [SHORT[how], L("{{n}} a step", { n: readsOf(how) })], x, w - sp.gap, alpha * ramp(clock, COST_BARS[0], COST_LABELS[1]));
-  });
-  withAlpha(pen, alpha * grow, () => sLine(pen, st, [[AREA.x0, AREA.y0], [AREA.x1, AREA.y0]], MUTED, THIN));
-  withAlpha(pen, alpha * ramp(clock, COST_TITLE[0], COST_TITLE[1]), () => {
-    sText(pen, st, L("Readings in one turn"), AREA.x0, over(AREA.y1, roomOf(pen, st, "0", SIZE).h, sp), MUTED, "left", SIZE);
-  });
-}
-
-/** every label of the frame, after every mark: each takes its first spot clear of the marks and of the labels placed before it */
-function drawTags(pen: Pen, st: Stage, ink: Ink) {
-  for (const tag of ink.tags) {
-    const { spot, box } = placeOf(pen, st, tag.text, tag.spots, ink.hard, ink.soft, SIZE);
-    ink.hard.push({ box });
-    withAlpha(pen, tag.alpha, () => plate(pen, st, tag.text, spot.x, spot.y, spot.align));
-  }
-}
-
-export function draw(pen: Pen, _data: Data, fade: Fade, set: Set, t: number, playing?: boolean): void {
-  const st = stageOf(pen);
-  const step = set.step;
-  const age = ageOf(step, t, playing);
-  const v = cameraOf(viewOf(step, age), t, playing);
-  const z = clamp01((Math.log(v.s) - Math.log(OPEN.s)) / (Math.log(ZOOM.s) - Math.log(OPEN.s)));
-  const ink: Ink = { hard: [], soft: [], tags: [] };
-
-  const orbit = step === 0 || step === 8;
-  const angle = orbit ? angleOf(age) : 0;
-  const state = stateAt(angle);
-  const opening = step === 0 ? ramp(age, 0, GROW_TO) : 1;
-  drawSpring(pen, st, state[0], opening, fade.phase, v.n, ink);
-
-  const grow: Shown = {
-    euler: step === 1 ? ramp(age, EULER[0], EULER[1]) : 1,
-    mid: step === 3 ? ramp(age, MID_PATH[0], MID_PATH[1]) : 1,
-    four: step === 4 ? ramp(age, FOUR_PATH[0], FOUR_PATH[1]) : 1,
+function swingOf(at: (turn: number) => Point): CustomItem<SwingProp> {
+  return {
+    kind: "custom",
+    props: [...VIEW_PROPS, "turn", "x", "y"],
+    draw: (ctx, p) => {
+      const q = at(p.turn);
+      const dot = toStage(p, q);
+      drawSpring(ctx, q[0]);
+      clipped(ctx, () => sDot(ctx.pen, ctx.st, dot[0], dot[1], DOT_PX, INK));
+    },
+    marks: (ctx, p) => [
+      { box: { x0: WALL_X, y0: SPRING_Y - WALL_H, x1: FLOOR_X, y1: SPRING_Y + WALL_H } },
+      { pts: [toStage(p, at(p.turn))], r: DOT_PX / ctx.st.unit },
+    ],
   };
-  withAlpha(pen, fade.phase, () => {
-    // the axes and their names belong to the opening picture and fold away as Euler's path widens the view, gone before its error is named, so that label never moves
-    const folded = step === 1 ? 1 - ramp(age, EULER[0], EULER_LABEL[0]) : 1;
-    drawAxes(pen, st, v, step <= 1 ? folded * (1 - ramp(z, 0, AXES_Z)) * (1 - v.n) * clamp01((v.s - WIDE().s) / (OPEN.s - WIDE().s)) : 0, ink);
-    drawPlane(pen, st, v, z, grow, step <= 1 ? "euler" : step === 3 ? "mid" : step === 4 ? "four" : null, fade, opening, ink);
-    if (z > 0.01) {
-      drawCloseStep(pen, st, v, step, age, z, fade, ink);
-      drawCloseMid(pen, st, v, step, age, z, fade, ink);
-      drawCloseFour(pen, st, v, step, age, z, fade, ink);
-    }
-    const start = onStage(v, P0);
-    const ring = ringOf(st, v);
-    ink.hard.push({ pts: [start], r: ring + half(st, THIN) });
-    sRing(pen, st, start[0], start[1], ring, INK, THIN);
-    const pointShown = orbit ? 1 : 1 - ramp(z, 0, LABEL_Z);
-    const at = onStage(v, state);
-    if (pointShown > 0.01) ink.hard.push(dotMark(st, at, POINT));
-    withAlpha(pen, pointShown, () => sDot(pen, st, at[0], at[1], POINT, INK));
-  });
-  const gapShown = step === 1 ? ramp(age, EULER_LABEL[0], EULER_LABEL[1]) : step === 2 ? leaving(1, age) : 0;
-  drawEulerGap(pen, st, v, gapShown * fade.euler, ink);
-
-  // the axes beside the corner come in only once the picture has moved into it, so its paths never cross their marks and names
-  const nested = ramp(v.n, SETTLED, 1);
-  if (step === 5) {
-    drawErrorAxis(pen, st, fade.bars * nested, ink);
-    drawBars(pen, st, set.halve, Math.min(age, pressAge(set.halve, t, playing)), fade.bars, 0, 1, ink);
-  }
-  if (step === 6) {
-    const clock = age;
-    drawErrorAxis(pen, st, fade.bars * nested, ink);
-    drawBars(pen, st, 0, Infinity, fade.bars, ramp(clock, ORDER_DOTS[0], ORDER_DOTS[1]), 1 - ramp(clock, ORDER_NAMES[0], ORDER_NAMES[1]), ink);
-    drawChartAxes(pen, st, fade.order * nested * ramp(clock, ORDER_AXES[0], ORDER_AXES[1]), ink);
-    drawChart(pen, st, clock, fade.order, 0, ink);
-  }
-  if (step === 7) {
-    const gather = ramp(age, COST_GATHER[0], COST_GATHER[1]);
-    drawErrorAxis(pen, st, fade.order * nested * (1 - gather), ink);
-    drawChartAxes(pen, st, fade.order * nested * (1 - gather), ink);
-    drawChart(pen, st, Infinity, fade.order * nested * (1 - ramp(age, COST_FADE[0], COST_FADE[1])), gather, ink);
-    drawCost(pen, st, age, aimOf(set.aim, t, playing), fade.cost, ink);
-  }
-  if (step === 8) drawCost(pen, st, Infinity, aimOf(set.aim, t, playing), fade.cost * (1 - ramp(age, 0, NEXT_WAIT)), ink);
-  drawTags(pen, st, ink);
 }
+const orbitAt = (turn: number): Point => circleAt(TURN * turn);
+const spiralAt = (turn: number): Point => onTrail(SPIRAL, turn * COARSE);
+
+const rowsOf = <P extends string, I extends Item>(prefix: P, make: (row: Row) => I) =>
+  Object.fromEntries(ROWS.map((r) => [`${prefix}${r}`, make(r)])) as Record<`${P}${Row}`, I>;
+const rowPose = <P extends string, V>(prefix: P, make: (row: Row) => V) => Object.fromEntries(ROWS.map((r) => [`${prefix}${r}`, make(r)])) as Partial<Record<`${P}${Row}`, V>>;
+
+const errorText = (v: number) => v.toExponential(ERR_DIGITS);
+const factorText = (v: number) => `÷${v.toFixed(0)}`;
+const countText = (v: number) => num(v);
+const orderText = (v: number) => String(Math.round(v));
+
+const probeSides = [["right", "right above", "right below", "above", "below"], ["right", "right above", "right below", "above", "below"], ["left", "left above", "left below", "above", "below"], ["left", "left above", "left below", "above", "below"]] as const;
+
+const items = {
+  // the plane
+  loop,
+  spiral: traceOf(SPIRAL, () => TWO),
+  midTrace: traceOf(MIDWAY, () => SKY, WIDE_PATH_W),
+  fourTrace: traceOf(FOURWAY, () => ONE),
+  euler1,
+  midClose,
+  fourClose,
+  orbit: swingOf(orbitAt),
+  swung: swingOf(spiralAt),
+  axX: segmentOf(() => MUTED, THIN),
+  axY: segmentOf(() => MUTED, THIN),
+  lblPos: labelOf(() => MUTED, "center", { of: "axX", sides: ["left", "left above", "left below"] }),
+  lblSpeed: labelOf(() => MUTED, "center", { of: "axY", sides: ["above"] }),
+  lblState: labelOf(() => INK, "center", { of: "orbit" }),
+  lblDir: labelOf(() => INK, "center", { of: "euler1", sides: ["right below", "right", "below"] }),
+  // the close views
+  gap: segmentOf(() => INK, PIECE_W),
+  lblGap: labelOf(() => INK, "center", { of: "gap", sides: ["left", "above", "below"] }),
+  gapSet: { kind: "group", members: ["gap", "lblGap"] } as Item,
+  halfDot: dotOf(() => SKY),
+  lblHalf: labelOf(() => INK, "center", { of: "halfDot", sides: ["right", "right above", "right below"] }),
+  midSet: { kind: "group", members: ["halfDot", "lblHalf"] } as Item,
+  pr1: dotOf(() => ONE),
+  pr2: dotOf(() => ONE),
+  pr3: dotOf(() => ONE),
+  pr4: dotOf(() => ONE),
+  lp1: labelOf(() => INK, "center", { of: "pr1", sides: [...probeSides[0]] }),
+  lp2: labelOf(() => INK, "center", { of: "pr2", sides: [...probeSides[1]] }),
+  lp3: labelOf(() => INK, "center", { of: "pr3", sides: [...probeSides[2]] }),
+  lp4: labelOf(() => INK, "center", { of: "pr4", sides: [...probeSides[3]] }),
+  lblProbes: labelOf(() => INK, "left"),
+  fourSet: { kind: "group", members: ["pr1", "pr2", "pr3", "pr4", "lp1", "lp2", "lp3", "lp4", "lblProbes"] } as Item,
+  // the colour samples
+  keyE: segmentOf(() => TWO, PATH_W),
+  keyM: segmentOf(() => SKY, PATH_W),
+  keyR: segmentOf(() => ONE, PATH_W),
+  lblKeyE: labelOf(() => INK, "left"),
+  lblKeyM: labelOf(() => INK, "left"),
+  lblKeyR: labelOf(() => INK, "left"),
+  // the swing of the weight
+  swingNo: numberOf(() => INK, "center", (v: number) => v.toFixed(FACTOR_DIGITS)),
+  lblSwing: labelOf(() => MUTED, "center", { of: "swingNo", sides: ["right", "below"] }),
+  // the table
+  hdrUnit: labelOf(() => MUTED, "left"),
+  hdrA: labelOf(() => MUTED, "center"),
+  hdrB: labelOf(() => MUTED, "center"),
+  hdrD: labelOf(() => MUTED, "center"),
+  hdrO: labelOf(() => MUTED, "right"),
+  hdrK: labelOf(() => MUTED, "left"),
+  hdrErr: labelOf(() => MUTED, "center"),
+  hdrC: labelOf(() => MUTED, "center"),
+  ...rowsOf("nm", (r) => labelOf(COLOUR[r], "left")),
+  ...rowsOf("a", () => numberOf(() => INK, "center", errorText)),
+  ...rowsOf("b", () => numberOf(() => INK, "center", errorText)),
+  ...rowsOf("c", () => numberOf(() => INK, "center", errorText)),
+  ...rowsOf("f", () => numberOf(() => INK, "center", factorText)),
+  ...rowsOf("g", () => numberOf(() => INK, "center", factorText)),
+  ...rowsOf("k", () => labelOf(() => INK, "left")),
+  ...rowsOf("o", () => numberOf(() => INK, "center", orderText)),
+  // the bars of the cost
+  base: segmentOf(() => MUTED, THIN),
+  barE: barOf(() => TWO),
+  barR: barOf(() => ONE),
+  most: numberOf(() => INK, "center", countText),
+  nE: numberOf(() => INK, "center", countText),
+  nR: numberOf(() => INK, "center", countText),
+  nmE: labelOf(() => INK, "center"),
+  nmR: labelOf(() => INK, "center"),
+  title: labelOf(() => MUTED, "left"),
+  aimNo: numberOf(() => INK, "left", (v: number) => L("Error at most {{e}}", { e: String(v) })),
+  // the third axis
+  zAxis: segmentOf(() => MUTED, PATH_W),
+  zHead: pathOf(() => MUTED, Z_HEAD, PATH_W),
+  answer: labelOf(() => INK, "left"),
+  lblZ: labelOf(() => MUTED, "center", { of: "zAxis", sides: ["above", "right"] }),
+};
+type Is = typeof items;
+type CamItem = "loop" | "spiral" | "midTrace" | "fourTrace" | "euler1" | "midClose" | "fourClose" | "orbit" | "swung";
+
+/** the cues that bring these items of the plane from a view to another over the time the camera takes; a value the two views share is left alone */
+const cameraTo = (names: CamItem[], v: View, at: number, from: View): Cue<Is>[] =>
+  names.flatMap((item) => VIEW_PROPS.filter((prop) => v[prop] !== from[prop]).map((prop) => ({ at, item, prop, to: v[prop], over: CAM_OVER }) as Cue<Is>));
+const appear = (item: keyof Is & string, at: number): Cue<Is> => ({ at, item, prop: "alpha", to: 1, over: SHOW_OVER }) as Cue<Is>;
+const vanish = (item: keyof Is & string, at: number): Cue<Is> => ({ at, item, prop: "alpha", to: 0, over: SHOW_OVER }) as Cue<Is>;
+const grow = (item: keyof Is & string, prop: string, to: number, at: number, over = GROW_OVER): Cue<Is> => ({ at, item, prop, to, over }) as Cue<Is>;
+
+// where each thing stands on the stage in the close views and the open view
+const shortTip = toStage(OPEN, along(P0, slope(P0), SHORT * H));
+// the label of the direction piece stands at the tip of its short form, in every step, so its place never has to move
+const TIP = { x: shortTip[0], y: shortTip[1] };
+const gapFrom = toStage(ZOOM, E1);
+const gapTo = toStage(ZOOM, circleAt(H));
+const midHalf = toStage(ZOOM, MID_AT);
+const probeAt = PROBES.map(([at]) => toStage(ZOOM, at));
+
+const axesPose = {
+  axX: { x0: OPEN_OX + AXIS_REACH * OPEN_ZOOM, y0: OPEN_OY, x1: OPEN_OX - AXIS_REACH * OPEN_ZOOM, y1: OPEN_OY },
+  axY: { x0: OPEN_OX, y0: OPEN_OY - AXIS_REACH * OPEN_ZOOM, x1: OPEN_OX, y1: OPEN_OY + AXIS_REACH * OPEN_ZOOM },
+  lblPos: { text: L("Position") },
+  lblSpeed: { text: L("Speed") },
+};
+/** the colour sample of a row of the key: a short line and the name of the method beside it */
+const keyOf = (row: Row, alpha?: number) => ({
+  seg: { x0: KEY_X0, y0: KEY_Y[row], x1: KEY_X1, y1: KEY_Y[row], ...(alpha === undefined ? {} : { alpha }) },
+  lbl: { x: KEY_LABEL_X, y: KEY_Y[row], text: NAMES[row](), ...(alpha === undefined ? {} : { alpha }) },
+});
+const keyE = (alpha?: number) => ({ keyE: keyOf(0, alpha).seg, lblKeyE: keyOf(0, alpha).lbl });
+const keyM = (alpha?: number) => ({ keyM: keyOf(1, alpha).seg, lblKeyM: keyOf(1, alpha).lbl });
+const keyR = (alpha?: number) => ({ keyR: keyOf(2, alpha).seg, lblKeyR: keyOf(2, alpha).lbl });
+
+// the table, step by step: names and the columns each step shows
+const rowName = rowPose("nm", (r) => ({ x: NAME_X, y: ROW_Y[r], text: NAMES[r]() }));
+const factorHead = { hdrC: { x: HEAD_FACTOR_X, y: UNIT_Y, text: L("Smaller by") } };
+const headRow = {
+  hdrUnit: { x: NAME_X, y: HEAD_Y, text: L("Pieces a turn") },
+  hdrA: { x: COL_A, y: HEAD_Y, text: String(FIRST) },
+  hdrB: { x: COL_B, y: HEAD_Y, text: String(FIRST * 2) },
+  hdrErr: { x: HEAD_ERR_X, y: UNIT_Y, text: L("Error") },
+  ...factorHead,
+};
+const factors = (x: number) => rowPose("f", (r) => ({ x, y: ROW_Y[r], value: factorOf(METHODS[r], 0) }));
+const errorsAB = {
+  ...rowPose("a", (r) => ({ x: COL_A, y: ROW_Y[r], value: rowOf(METHODS[r], FIRST).error })),
+  ...rowPose("b", (r) => ({ x: COL_B, y: ROW_Y[r], value: rowOf(METHODS[r], FIRST * 2).error })),
+  ...factors(COL_C),
+};
+const moreColumns = (alpha: number) => ({
+  hdrD: { x: COL_D, y: HEAD_Y, text: String(THIRD), alpha },
+  ...rowPose("c", (r) => ({ x: COL_D, y: ROW_Y[r], value: rowOf(METHODS[r], THIRD).error, alpha })),
+  ...rowPose("g", (r) => ({ x: COL_E, y: ROW_Y[r], value: factorOf(METHODS[r], 1), alpha })),
+});
+const orderColumns = {
+  hdrO: { x: HEAD_ORDER_X, y: UNIT_Y, text: L("Order") },
+  hdrK: { x: COL_K, y: HEAD_Y, text: L("Calculation") },
+  ...factorHead,
+  ...factors(COL_C),
+  ...rowPose("k", (r) => ({ x: COL_K, y: ROW_Y[r], text: CALC[r] })),
+  ...rowPose("o", (r) => ({ x: COL_O, y: ROW_Y[r], value: Math.round(orderOf(METHODS[r])) })),
+};
+
+// the bars of the cost: their heights follow the accuracy asked for, and the counts are read back from the heights
+const costPose = (index: number) => {
+  const aim = AIMS[Math.round(index)];
+  const [euler, rk] = [totalReads("euler", aim), totalReads("rk4", aim)];
+  return {
+    most: { value: euler },
+    barR: { x: BAR_R_X, base: BASE_Y, width: BAR_W, height: (FULL * rk) / euler },
+    aimNo: { x: KEY_X0, y: AIM_Y, value: aim },
+  };
+};
+const AIM_START = 2;
+
+type Swinger = "orbit" | "swung";
+const SWINGS: Record<Swinger, (turn: number) => Point> = { orbit: orbitAt, swung: spiralAt };
+/** where the point of the state is drawn on the stage, from the held values of the swing item */
+const dotOn = (read: Read<Is>, name: Swinger): Point => {
+  const v: View = { cx: read.value(name, "cx"), cy: read.value(name, "cy"), zoom: read.value(name, "zoom"), ox: read.value(name, "ox"), oy: read.value(name, "oy"), tilt: read.value(name, "tilt") };
+  return toStage(v, SWINGS[name](read.value(name, "turn")));
+};
+
+/**
+ * a step whose items come in after the items of the step before have gone, so nothing new stands on an item that is
+ * leaving: each named item is hidden in the pose and shown by a cue. with no names, every item of the pose that has no
+ * opacity of its own is meant
+ */
+function entering(step: Step<Is>, names?: (keyof Is & string)[]): Step<Is> {
+  const pose = { ...step.pose } as Record<string, Record<string, number | string | undefined> | undefined>;
+  const cues: Cue<Is>[] = [...(step.cues ?? [])];
+  const own = (name: string) => pose[name]?.alpha;
+  for (const name of names ?? Object.keys(pose).filter((n) => own(n) === undefined)) {
+    pose[name] = { ...pose[name], alpha: 0 };
+    cues.push({ at: ENTER_AT, item: name, prop: "alpha", to: 1, over: SHOW_OVER } as Cue<Is>);
+  }
+  return { ...step, pose: pose as Pose<Is>, cues };
+}
+
+export const scene = defineScene({
+  items,
+  steps: [
+    entering(
+      {
+        id: "spring",
+        pose: {
+          loop: { ...OPEN, x: 0, y: 0 },
+          ...axesPose,
+          orbit: { ...OPEN, turn: 0 },
+          lblState: { text: L("State") },
+        },
+        cues: [grow("orbit", "turn", 2, BEGIN, PERIOD * 2)],
+      },
+      ["orbit", "lblState"],
+    ),
+    entering(
+      {
+        id: "euler",
+        pose: {
+          loop: { ...OPEN, x: 0, y: 0 },
+          ...axesPose,
+          euler1: { ...OPEN, len: SHORT, next: 0, ...TIP },
+          lblDir: { text: L("Direction") },
+        },
+        acts: ["piece"],
+      },
+      ["euler1", "lblDir"],
+    ),
+    {
+      id: "outward",
+      pose: {
+        loop: { ...OPEN, x: 0, y: 0 },
+        euler1: { ...OPEN, len: 1, next: 0, ...TIP },
+        spiral: { ...OPEN, draw: 0, x: 0, y: 0 },
+        gap: { x0: gapFrom[0], y0: gapFrom[1], x1: gapTo[0], y1: gapTo[1] },
+        lblGap: { text: L("Error") },
+        gapSet: { alpha: UNSEEN },
+        ...keyE(0),
+      },
+      cues: [
+        ...cameraTo(["loop", "euler1", "spiral"], ZOOM, LEAVE_WAIT, OPEN),
+        appear("gapSet", OUT_GAP_AT),
+        vanish("gapSet", OUT_LEAVE_AT),
+        ...cameraTo(["loop", "euler1", "spiral"], WIDE, OUT_LEAVE_AT + LEAVE_WAIT, ZOOM),
+        grow("spiral", "draw", 1, OUT_SPIRAL_AT, SPIRAL_OVER),
+        appear("keyE", OUT_GAP_AT),
+        appear("lblKeyE", OUT_GAP_AT),
+      ],
+    },
+    entering(
+      {
+        id: "energy",
+        pose: {
+          loop: { ...WIDE, x: 0, y: 0 },
+          spiral: { ...WIDE, draw: 1, x: 0, y: 0 },
+          swung: { ...WIDE, turn: 0 },
+          swingNo: { x: SWING_NO_X, y: SWING_NO_Y, value: 1 },
+          lblSwing: { text: L("Swing") },
+          ...keyE(),
+        },
+        cues: [grow("swung", "turn", 1, BEGIN, PERIOD), grow("swingNo", "value", SWING_END, BEGIN + PERIOD, SHOW_OVER)],
+      },
+      ["swung", "swingNo", "lblSwing"],
+    ),
+    {
+      id: "midpoint",
+      pose: {
+        loop: { ...WIDE_PRE, x: 0, y: 0 },
+        spiral: { ...WIDE_PRE, draw: 1, x: 0, y: 0 },
+        euler1: { ...WIDE_PRE, len: 1, next: 0, ...TIP, alpha: EULER_DIM },
+        midClose: { ...WIDE_PRE, ghost: 0, read: 0, walk: 0, x: 0, y: 0, alpha: UNSEEN },
+        midTrace: { ...WIDE_PRE, draw: 0, x: 0, y: 0 },
+        halfDot: { x: midHalf[0], y: midHalf[1], size: PROBE_PX },
+        lblHalf: { text: L("Half a piece") },
+        midSet: { alpha: UNSEEN },
+        ...keyE(),
+        ...keyM(0),
+      },
+      cues: [
+        ...cameraTo(["loop", "spiral", "euler1", "midClose", "midTrace"], ZOOM, LEAVE_WAIT, WIDE),
+        appear("midClose", MID_GHOST_AT),
+        appear("midSet", MID_GHOST_AT),
+        grow("midClose", "ghost", 1, MID_GHOST_AT),
+        grow("midClose", "read", 1, MID_READ_AT),
+        grow("midClose", "walk", 1, MID_WALK_AT),
+        vanish("midClose", MID_LEAVE_AT),
+        vanish("midSet", MID_LEAVE_AT),
+        ...cameraTo(["loop", "spiral", "euler1", "midClose", "midTrace"], WIDE, MID_LEAVE_AT + LEAVE_WAIT, ZOOM),
+        grow("midTrace", "draw", 1, MID_LEAVE_AT + BACK_AFTER, SPIRAL_OVER),
+        appear("keyM", MID_GHOST_AT),
+        appear("lblKeyM", MID_GHOST_AT),
+      ],
+    },
+    {
+      id: "four",
+      pose: {
+        loop: { ...WIDE_PRE, x: 0, y: 0 },
+        spiral: { ...WIDE_PRE, draw: 1, x: 0, y: 0 },
+        midTrace: { ...WIDE_PRE, draw: 1, x: 0, y: 0 },
+        euler1: { ...WIDE_PRE, len: 1, next: 0, ...TIP, alpha: EULER_DIM },
+        fourClose: { ...WIDE_PRE, p1: 0, p2: 0, p3: 0, p4: 0, walk: 0, x: 0, y: 0, alpha: UNSEEN },
+        fourTrace: { ...WIDE_PRE, draw: 0, x: 0, y: 0 },
+        pr1: { x: probeAt[0][0], y: probeAt[0][1], size: PROBE_PX, alpha: 0 },
+        pr2: { x: probeAt[1][0], y: probeAt[1][1], size: PROBE_PX, alpha: 0 },
+        pr3: { x: probeAt[2][0], y: probeAt[2][1], size: PROBE_PX, alpha: 0 },
+        pr4: { x: probeAt[3][0], y: probeAt[3][1], size: PROBE_PX, alpha: 0 },
+        lp1: { text: "1", alpha: 0 },
+        lp2: { text: "2", alpha: 0 },
+        lp3: { text: "3", alpha: 0 },
+        lp4: { text: "4", alpha: 0 },
+        lblProbes: { x: PROBES_X, y: PROBES_Y, text: L("Four places read") },
+        fourSet: { alpha: UNSEEN },
+        ...keyE(),
+        ...keyM(),
+        ...keyR(0),
+      },
+      cues: [
+        ...cameraTo(["loop", "spiral", "euler1", "midTrace", "fourClose", "fourTrace"], ZOOM, LEAVE_WAIT, WIDE),
+        appear("fourClose", FOUR_PROBE_AT[0]),
+        appear("fourSet", FOUR_PROBE_AT[0]),
+        appear("pr1", FOUR_PROBE_AT[0]),
+        appear("lp1", FOUR_PROBE_AT[0]),
+        appear("pr2", FOUR_PROBE_AT[1]),
+        appear("lp2", FOUR_PROBE_AT[1]),
+        appear("pr3", FOUR_PROBE_AT[2]),
+        appear("lp3", FOUR_PROBE_AT[2]),
+        appear("pr4", FOUR_PROBE_AT[3]),
+        appear("lp4", FOUR_PROBE_AT[3]),
+        grow("fourClose", "p1", 1, FOUR_PROBE_AT[0]),
+        grow("fourClose", "p2", 1, FOUR_PROBE_AT[1]),
+        grow("fourClose", "p3", 1, FOUR_PROBE_AT[2]),
+        grow("fourClose", "p4", 1, FOUR_PROBE_AT[3]),
+        grow("fourClose", "walk", 1, FOUR_WALK_AT),
+        vanish("fourClose", FOUR_LEAVE_AT),
+        vanish("fourSet", FOUR_LEAVE_AT),
+        ...cameraTo(["loop", "spiral", "euler1", "midTrace", "fourClose", "fourTrace"], WIDE, FOUR_LEAVE_AT + LEAVE_WAIT, ZOOM),
+        grow("fourTrace", "draw", 1, FOUR_LEAVE_AT + BACK_AFTER, SPIRAL_OVER),
+        appear("keyR", FOUR_PROBE_AT[0]),
+        appear("lblKeyR", FOUR_PROBE_AT[0]),
+      ],
+    },
+    entering({
+      id: "halve",
+      pose: {
+        ...headRow,
+        ...rowName,
+        ...errorsAB,
+        ...moreColumns(0),
+      },
+      acts: ["halve"],
+    }),
+    entering(
+      {
+        id: "order",
+        pose: {
+          ...rowName,
+          ...orderColumns,
+        },
+      },
+      ["hdrO", "hdrK", "k0", "k1", "k2", "o0", "o1", "o2"],
+    ),
+    entering({
+      id: "cost",
+      pose: {
+        base: { x0: BASE_X0, y0: BASE_Y, x1: BASE_X1, y1: BASE_Y },
+        barE: { x: BAR_E_X, base: BASE_Y, width: BAR_W, height: FULL },
+        nmE: { x: BAR_E_X, y: BASE_Y - NAME_DROP, text: L("Euler") },
+        nmR: { x: BAR_R_X, y: BASE_Y - NAME_DROP, text: L("Runge-Kutta") },
+        title: { x: KEY_X0, y: TITLE_Y, text: L("Directions in one turn") },
+        nE: { x: BAR_E_X, y: BASE_Y + FULL + NUM_LIFT },
+        nR: { x: BAR_R_X, y: BASE_Y + NUM_LIFT },
+        ...costPose(AIM_START),
+        most: { alpha: 0, value: totalReads("euler", AIMS[AIM_START]) },
+      },
+      acts: ["aim"],
+    }),
+    entering({
+      id: "next",
+      pose: {
+        loop: { ...TILTED, x: 0, y: 0 },
+        spiral: { ...TILTED, draw: 1, x: 0, y: 0 },
+        midTrace: { ...TILTED, draw: 1, x: 0, y: 0 },
+        fourTrace: { ...TILTED, draw: 1, x: 0, y: 0 },
+        zAxis: { x0: WIDE.ox, y0: WIDE.oy, x1: WIDE.ox, y1: WIDE.oy + Z_LEN, draw: 0 },
+        zHead: { draw: 0 },
+        lblZ: { text: L("Third quantity"), alpha: 0 },
+        answer: { x: ANSWER_X, y: ANSWER_Y, text: L("Halved: error ÷{{a}}, ÷{{b}}, ÷{{c}}", { a: factorShown(0), b: factorShown(1), c: factorShown(2) }), alpha: 0 },
+        ...keyE(),
+        ...keyM(),
+        ...keyR(),
+      },
+      cues: [
+        ...cameraTo(["loop", "spiral", "midTrace", "fourTrace"], WIDE, 0, TILTED),
+        ...cameraTo(["loop", "spiral", "midTrace", "fourTrace"], TILTED, TILT_AT, WIDE),
+        grow("zAxis", "draw", 1, TILT_AT + TILT_OVER, GROW_OVER),
+        grow("zHead", "draw", 1, TILT_AT + TILT_OVER + GROW_OVER, SHOW_OVER),
+        appear("answer", ANSWER_AT),
+        appear("lblZ", TILT_AT + TILT_OVER + GROW_OVER),
+      ],
+    }),
+  ],
+  acts: {
+    piece: {
+      start: 0,
+      pose: (v: number) => ({ euler1: { len: lerp(SHORT, 1, v), next: v } }),
+    },
+    halve: { start: 0, pose: (v: number) => moreColumns(v) },
+    aim: { start: AIM_START, pose: (index: number) => costPose(index) },
+  },
+  links: [
+    { item: "orbit", prop: "x", of: (read) => dotOn(read, "orbit")[0] },
+    { item: "orbit", prop: "y", of: (read) => dotOn(read, "orbit")[1] },
+    { item: "swung", prop: "x", of: (read) => dotOn(read, "swung")[0] },
+    { item: "swung", prop: "y", of: (read) => dotOn(read, "swung")[1] },
+    { item: "nE", prop: "value", of: (read) => (read.value("most", "value") * read.value("barE", "height")) / FULL },
+    { item: "nR", prop: "value", of: (read) => (read.value("most", "value") * read.value("barR", "height")) / FULL },
+    { item: "nE", prop: "y", of: (read) => BASE_Y + read.value("barE", "height") + NUM_LIFT },
+    { item: "nR", prop: "y", of: (read) => BASE_Y + read.value("barR", "height") + NUM_LIFT },
+  ],
+});

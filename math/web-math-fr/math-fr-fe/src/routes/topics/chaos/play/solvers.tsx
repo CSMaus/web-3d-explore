@@ -16,11 +16,12 @@ import { TOPIC } from "@/lib/chaos";
 import { INK, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
-import * as scene from "@/scenes/chaos/solvers";
-import type { Values } from "@/scenes/chaos/solvers";
+import { scene } from "@/scenes/chaos/solvers";
+import { connect } from "@/scenes/stage/connect";
 import { STEPS } from "@/storylines/chaos/solvers";
 import type { Act } from "@/storylines/chaos/solvers";
 import type { Method } from "@/systems/flow";
+import { AIMS, METHODS, TURN, errorAfter, slopeOf } from "@/systems/solvers";
 import { L } from "@/lib/lang";
 
 export const Route = createFileRoute("/topics/chaos/play/solvers")({
@@ -30,21 +31,28 @@ export const Route = createFileRoute("/topics/chaos/play/solvers")({
 
 const ORDER: Record<Method, number> = { euler: 1, midpoint: 2, rk4: 4 };
 const NAME: Record<Method, string> = { euler: L("Euler's method"), midpoint: L("Midpoint method"), rk4: L("Runge-Kutta method") };
-const LAST_AIM = scene.AIMS.length - 1;
-const { errorAfter, METHODS, slopeOf, TURN } = scene;
+const LAST_AIM = AIMS.length - 1;
 
-function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+const adapter = connect(scene);
+
+function storyAct(act: Act, values: Record<string, number>, change: (next: Record<string, number>) => void) {
   switch (act) {
+    case "piece":
+      return (
+        <Button onClick={() => change({ ...values, piece: 1 })} disabled={values.piece > 0}>
+          {L("One piece")}
+        </Button>
+      );
     case "halve":
       return (
-        <Button onClick={() => change({ ...values, halve: values.halve + 1 })} disabled={values.halve >= scene.HALVINGS}>
-          {L("Halve the step")}
+        <Button onClick={() => change({ ...values, halve: 1 })} disabled={values.halve > 0}>
+          {L("Halve the piece")}
         </Button>
       );
     case "aim":
       return (
         <div className="max-w-2xl">
-          <Slider label={L("Accuracy needed")} min={0} max={LAST_AIM} step={1} value={Math.max(0, scene.AIMS.indexOf(values.aim))} format={(v) => String(scene.AIMS[Math.round(v)])} onChange={(v) => change({ ...values, aim: scene.AIMS[Math.round(v)] })} />
+          <Slider label={L("Accuracy needed")} min={0} max={LAST_AIM} step={1} value={values.aim} format={(v) => String(AIMS[Math.round(v)])} onChange={(v) => change({ ...values, aim: Math.round(v) })} />
         </div>
       );
   }
@@ -98,9 +106,10 @@ function SolversPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("Solving an equation step by step")}
-        job={L("A computer follows a rule in steps, and every step is slightly wrong. How fast does the error shrink when the steps get shorter?")}
-        lead={L("It depends on how far the step looks ahead: 2, 4 or 16 times smaller for each halving.")}
-        story={<StoryOf steps={STEPS} scene={scene} act={storyAct} />}
+        where={L("The first two pages followed a rule in short pieces by hand. The last page drew the state as a point on a plane. Here the pieces are put to the test.")}
+        job={L("A computer follows a rule in short straight pieces, and every piece is slightly wrong. How fast does the error shrink when the pieces get shorter?")}
+        lead={L("It depends on how the method looks ahead: 2, 4 or 16 times smaller each time the piece is halved.")}
+        story={<StoryOf steps={STEPS} scene={adapter} act={storyAct} />}
         input={
           <div className="space-y-3">
             <Text kind="note" as="p">

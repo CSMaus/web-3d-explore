@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readingOrder } from "@/lib/lang";
 
 // the translations of the page text, and the translated content snapshots, by path
 const dictionaries = import.meta.glob<{ default: Record<string, string> }>("./locales/*/text/*.json", { eager: true });
@@ -9,7 +10,7 @@ const LANGS = ["ru", "ko", "fr"];
 
 /** every key of a language, merged over its dictionaries */
 function merged(lang: string): Record<string, string> {
-  return Object.assign({}, ...Object.entries(dictionaries).filter(([path]) => path.split("/")[2] === lang).map(([, mod]) => mod.default));
+  return Object.assign({}, ...readingOrder(Object.entries(dictionaries).filter(([path]) => path.split("/")[2] === lang)).map(([, mod]) => mod.default));
 }
 
 /** the {{names}} a sentence fills in, each once, sorted */

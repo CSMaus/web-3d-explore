@@ -10,12 +10,17 @@ import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
 import { INK, MUTED, plate, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
+import { scene } from "@/scenes/chaos/bifurcation";
+import { connect } from "@/scenes/stage/connect";
+import { STEPS as STORY } from "@/storylines/chaos/bifurcation";
+import type { Act } from "@/storylines/chaos/bifurcation";
 import { crossing, localMax, lorenz, orbitDiagram, rossler } from "@/systems/flow";
 import { SEED, bifurcation, cascade, cobweb, exponent, logistic, logisticSlope, period, sine, sineSlope, type Family } from "@/systems/maps";
 import { L } from "@/lib/lang";
@@ -50,6 +55,40 @@ function flowDiagram(name: FlowName) {
   return name === "lorenz"
     ? orbitDiagram((rho) => lorenz(10, rho, 8 / 3), f.range[0], f.range[1], f.columns, [1, 1, 1], 0.01, 3000, 6000, localMax(2))
     : orbitDiagram((c) => rossler(0.2, 0.2, c), f.range[0], f.range[1], f.columns, [1, 1, 1], 0.01, 4000, 8000, crossing(1, 0, 0));
+}
+
+const adapter = connect(scene);
+
+type Values = Record<string, number>;
+
+/** the one thing the reader can do on a step of the story: press a button, or pick the system */
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  const press = (label: string) => (
+    <Button onClick={() => change({ ...values, [act]: values[act] > 0 ? 0 : 1 })}>
+      {label}
+    </Button>
+  );
+  switch (act) {
+    case "sweep":
+      return press(L("Draw up to r = 3"));
+    case "split":
+    case "again":
+    case "chaos":
+      return press(L("Go on"));
+    case "zoom":
+      return press(L("Zoom in"));
+    case "other":
+      return (
+        <Choices
+          options={[
+            { id: "0", label: L("Logistic map") },
+            { id: "1", label: L("Rossler system, turning c") },
+          ]}
+          value={String(values.other)}
+          onPick={(id) => change({ ...values, other: Number(id) })}
+        />
+      );
+  }
 }
 
 function BifurcationPage() {
@@ -150,9 +189,15 @@ function BifurcationPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("The bifurcation diagram")}
-        job={L("What happens to a repeated rule when one of its numbers is turned up slowly? The rule takes a number x between 0 and 1 and gives the next one: x becomes r x (1 - x). Here r is a fixed number, from about 2 to 4. Applied again and again, the rule makes x do one of three things. It settles on one value. Or it jumps in turn between 2, 4, 8 or more values: this is called a cycle. Or it never repeats at all: this is called chaos. The picture is a bifurcation diagram (bifurcation means splitting in two). Along the bottom is r. Above each r are the values x keeps visiting once its first 1200 steps are thrown away. Pressing run draws the columns from left to right, one value of r at a time. What to look for: at r = 3 the single line splits into two, then into four, then eight, faster and faster. Near r = 3.57 the lines turn into a band of scattered dots. Each split is called a doubling.")}
+        where={L("The last page tried four settings one by one. This page draws all of them at once.")}
+        job={L("What happens to the rule when its setting r is turned up slowly?")}
+        lead={L("One picture shows the whole road: one value splits into 2, 4, 8, then chaos. A quite different system takes the same road.")}
+        story={<StoryOf steps={STORY} scene={adapter} act={storyAct} />}
         input={
           <div className="space-y-3">
+            <Text kind="note" as="p">
+              {L("What happens to a repeated rule when one of its numbers is turned up slowly? The rule takes a number x between 0 and 1 and gives the next one: x becomes r x (1 - x). Here r is a fixed number, from about 2 to 4. Applied again and again, the rule makes x do one of three things. It settles on one value. Or it jumps in turn between 2, 4, 8 or more values: this is called a cycle. Or it never repeats at all: this is called chaos. The picture is a bifurcation diagram (bifurcation means splitting in two). Along the bottom is r. Above each r are the values x keeps visiting once its first 1200 steps are thrown away. Pressing run draws the columns from left to right, one value of r at a time. What to look for: at r = 3 the single line splits into two, then into four, then eight, faster and faster. Near r = 3.57 the lines turn into a band of scattered dots. Each split is called a doubling.")}
+            </Text>
             <Choices options={NAMES} value={name} onPick={(id) => { setName(id); if (!isFlow(id)) { setFrom(FAMILY[id].full[0]); setTo(FAMILY[id].full[1]); } setPicked(null); setKnobPick(null); reset(); }} />
             <Text kind="note" as="p">
               {L("The four buttons choose the rule behind the diagram. The first two turn one number into the next: x becomes r x (1 - x), or x becomes r sin(pi x), a hump of a similar shape. For them the number turned up is r. The other two are the Lorenz and Rossler systems. Each describes a point moving in space. Its position is three numbers x, y and z, and three equations say how fast each of them changes. The point keeps coming round in loops. For these two, one number in the equations is turned up and the others stay fixed. Above each of its values, the diagram puts one dot for each loop.")}

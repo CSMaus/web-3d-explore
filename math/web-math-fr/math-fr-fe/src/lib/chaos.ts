@@ -19,9 +19,10 @@ export const CHAOS = {
 export const TOPIC = "chaos";
 
 export const SYSTEMS = [
+  { id: "speed", to: "/topics/chaos/play/speed", label: L("Speed") },
   { id: "field", to: "/topics/chaos/play/field", label: L("One equation") },
-  { id: "solvers", to: "/topics/chaos/play/solvers", label: L("Solving by steps") },
   { id: "phase", to: "/topics/chaos/play/phase", label: L("Two unknowns") },
+  { id: "solvers", to: "/topics/chaos/play/solvers", label: L("Solving by steps") },
   { id: "lorenz", to: "/topics/chaos/play/lorenz", label: L("Lorenz") },
   { id: "rossler", to: "/topics/chaos/play/rossler", label: L("Rossler") },
   { id: "logistic", to: "/topics/chaos/play/logistic", label: L("Logistic map") },

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Swatch, Text } from "@kit/index";
+import { Button, Swatch, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Choices } from "@/components/Choices";
 import { Equations } from "@/components/Equations";
@@ -10,12 +10,17 @@ import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
 import { FAINT, INK, TWO, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
+import { MOST_PRESSES, R_ACTS, RS, scene } from "@/scenes/chaos/logistic";
+import { connect } from "@/scenes/stage/connect";
+import { STEPS as STORY } from "@/storylines/chaos/logistic";
+import type { Act } from "@/storylines/chaos/logistic";
 import { SEED, cobweb, compose, exponent, logistic, logisticSlope, orbit, period } from "@/systems/maps";
 import { L } from "@/lib/lang";
 
@@ -36,6 +41,30 @@ const PRESETS = [
   { id: "3.83", label: L("r = 3.83: a cycle inside the chaos") },
   { id: "4", label: L("r = 4: chaos across the whole range") },
 ];
+
+const adapter = connect(scene);
+
+function storyAct(act: Act, values: Record<string, number>, change: (next: Record<string, number>) => void, _data: unknown, set: Record<string, number | string>) {
+  switch (act) {
+    case "year":
+      return (
+        <Button onClick={() => change({ ...values, year: values.year >= MOST_PRESSES ? 0 : values.year + 1 })}>
+          {L("Next year")}
+        </Button>
+      );
+    case "r": {
+      const options = RS.map((r) => ({ id: String(r), label: L("r = {{r}}", { r: r.toFixed(1) }) }));
+      const own = R_ACTS[Number(set.step)];
+      return <Choices options={options} value={String(values[own])} onPick={(id) => change({ ...values, [own]: Number(id) })} />;
+    }
+    case "twin":
+      return (
+        <Button onClick={() => change({ ...values, twin: values.twin > 0 ? 0 : 1 })}>
+          {L("Start a second share")}
+        </Button>
+      );
+  }
+}
 
 function LogisticPage() {
   const system = Route.useLoaderData();
@@ -78,9 +107,15 @@ function LogisticPage() {
     <div>
       <TaskPage
         title={system?.name ?? L("The logistic map")}
-        job={L("Where does a number end up if the same simple rule is applied to it again and again? The rule: take a number x between 0 and 1, multiply it by r and by 1 - x, and the result is the next number. As a formula: x becomes r x (1 - x). For example, with r = 2.8 and x = 0.2 the next number is 2.8 × 0.2 × 0.8 = 0.448. This rule is called the logistic map. It is the simplest model of a population of animals. x is the population as a share of the most the place can feed. r is how fast the population grows when there is plenty of room. 1 - x is the room that is left, so a crowded population grows less. Depending on r, the number settles on one value, or keeps jumping between a few values in a fixed order, or never settles at all. The left picture shows each step as a drawing: from the current number go up or down to the curve, then across to the diagonal line, and repeat. The right picture shows the same numbers in order, one per step.")}
+        where={L("The last page reduced motion in space to a curve with one hump. Here is the simplest such curve.")}
+        job={L("A number is fed into one rule again and again. Where does it end up?")}
+        lead={L("Depending on one setting it settles, cycles or never repeats, and the rule is only a multiplication.")}
+        story={<StoryOf steps={STORY} scene={adapter} act={storyAct} />}
         input={
           <div className="space-y-3">
+            <Text kind="note" as="p">
+              {L("As a formula: x becomes r x (1 - x), for a number x between 0 and 1. The left picture shows each step as a drawing: from the current number go up or down to the curve, then across to the diagonal line, and repeat. The right picture shows the same numbers in order, one per step.")}
+            </Text>
             <Choices options={PRESETS} value={preset} onPick={(id) => { setR(Number(id)); reset(); }} />
             <Slider label={L("r: how fast the population grows when there is room")} min={0.5} max={4} step={0.001} value={r} format={(v) => v.toFixed(3)} onChange={(v) => { setR(v); reset(); }} />
             <Slider label={L("Start x0: the first number")} min={0.01} max={0.99} step={0.005} value={x0} format={(v) => v.toFixed(3)} onChange={(v) => { setX0(v); reset(); }} />
