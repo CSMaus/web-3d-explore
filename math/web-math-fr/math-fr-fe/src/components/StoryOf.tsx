@@ -8,7 +8,8 @@ import { UNIT } from "@/lib/panes";
 import { useStoryClock } from "@/lib/storyClock";
 import { clampStep, easeFade, settled } from "@/lib/storyline";
 import type { StoryStep } from "@/lib/storyline";
-import { stagePoint } from "@/scenes/kit";
+import { isNarrow, stagePoint } from "@/scenes/kit";
+import type { StageSize } from "@/scenes/kit";
 
 type Fades = Record<string, number>;
 type Sets = Record<string, number | string>;
@@ -20,6 +21,10 @@ export type Scene<F extends Fades, S extends Sets, T extends string, A extends s
   topLine: (top: T, data: D, set: S, fade?: F, t?: number, playing?: boolean) => string;
   applyAct: (set: S, values: V, act: A | null) => S;
   onStep: (values: V) => V;
+  /** the stage of a scene of the engine on a narrow canvas: the canvas is then as tall as it is wide */
+  narrow?: StageSize | null;
+  /** the stage of a scene of the engine on a wide canvas, when it names one */
+  wide?: StageSize | null;
 };
 
 export type At<F extends Fades, S extends Sets, T extends string, A extends string, V> = {
@@ -106,7 +111,7 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
     const canvas = host.current?.querySelector("canvas");
     if (!canvas || !pointer) return;
     const rect = canvas.getBoundingClientRect();
-    const [sx, sy] = stagePoint(x, y, rect.width, rect.height);
+    const [sx, sy] = stagePoint(x, y, rect.width, rect.height, scene.narrow && isNarrow(rect.width) ? scene.narrow : (scene.wide ?? undefined));
     pointer.onDrag(sx, sy, where());
   };
 
@@ -158,6 +163,7 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
       onToggle={clock.toggle}
       hostRef={host}
       stepId={current.id}
+      tall={Boolean(scene.narrow)}
     />
   );
 }

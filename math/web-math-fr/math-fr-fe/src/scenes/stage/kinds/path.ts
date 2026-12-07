@@ -5,8 +5,11 @@ import { half } from "@/scenes/stage/place";
 import type { Drawer, PathItem, Props } from "@/scenes/stage/types";
 
 /** the drawn part of the path, moved by its offset */
-const drawnOf = (def: PathItem, p: Props): Point[] =>
-  def.pts.length < 2 || p.draw <= 0 ? [] : partOf(def.pts, p.draw).map(([x, y]): Point => [x + p.x, y + p.y]);
+const drawnOf = (def: PathItem, p: Props): Point[] => {
+  if (p.draw <= 0) return [];
+  const pts = typeof def.pts === "function" ? def.pts() : def.pts;
+  return pts.length < 2 ? [] : partOf(pts, p.draw).map(([x, y]): Point => [x + p.x, y + p.y]);
+};
 
 export const path: Drawer<PathItem> = {
   start: () => ({ x: 0, y: 0, draw: 1 }),

@@ -16,10 +16,27 @@ import { toned } from "@/lib/panes";
  */
 export const STAGE_W = 100;
 export const STAGE_H = 75;
+// a canvas narrower than this many pixels is a phone: a scene of the engine then lays out on its own narrow stage
+export const NARROW_WIDTH = 600;
+// the least size of text in pixels: on the wide stage, and on a narrow stage of the engine
+const LEAST_WIDE = 9;
+const LEAST_NARROW = 11;
+
+/** the size of a stage in stage units */
+export type StageSize = { w: number; h: number };
+export const WIDE_STAGE: StageSize = { w: STAGE_W, h: STAGE_H };
+/** the stage of a narrow scene that does not name its own size: a square, so the canvas can be as tall as it is wide */
+export const NARROW_STAGE: StageSize = { w: 100, h: 100 };
+export const isNarrow = (width: number) => width < NARROW_WIDTH;
 
 export type Stage = {
   /** stage units to the plot's unit box */
   at: (x: number, y: number) => [number, number];
+  /** the width and height of the stage in stage units */
+  w: number;
+  h: number;
+  /** the least size of text on this stage, in pixels */
+  least: number;
   /** pixels in one stage unit */
   unit: number;
   /** stage units to canvas pixels, for calls made straight on the context */
@@ -27,13 +44,18 @@ export type Stage = {
   py: (y: number) => number;
 };
 
-export function stageOf(pen: Pen): Stage {
-  const unit = Math.min(pen.width / STAGE_W, pen.height / STAGE_H);
-  const left = (pen.width - STAGE_W * unit) / 2;
-  const bottom = (pen.height - STAGE_H * unit) / 2;
+/** `narrow` says whether the size is a narrow stage (text of 11 pixels at least); it is so by default when a size is given */
+export function stageOf(pen: Pen, size?: StageSize, narrow: boolean = size !== undefined): Stage {
+  const { w, h } = size ?? WIDE_STAGE;
+  const unit = Math.min(pen.width / w, pen.height / h);
+  const left = (pen.width - w * unit) / 2;
+  const bottom = (pen.height - h * unit) / 2;
   const px = (x: number) => left + x * unit;
   const py = (y: number) => pen.height - bottom - y * unit;
   return {
+    w,
+    h,
+    least: narrow ? LEAST_NARROW : LEAST_WIDE,
     unit,
     px,
     py,
@@ -45,10 +67,11 @@ export function stageOf(pen: Pen): Stage {
  * a pointer position to stage units: x and y are the plot's unit-box coordinates (what Plot hands
  * to onDrag), width and height the canvas size in pixels. the inverse of stageOf(pen).at.
  */
-export function stagePoint(x: number, y: number, width: number, height: number): [number, number] {
-  const unit = Math.min(width / STAGE_W, height / STAGE_H) || 1;
-  const left = (width - STAGE_W * unit) / 2;
-  const bottom = (height - STAGE_H * unit) / 2;
+export function stagePoint(x: number, y: number, width: number, height: number, size?: StageSize): [number, number] {
+  const { w, h } = size ?? WIDE_STAGE;
+  const unit = Math.min(width / w, height / h) || 1;
+  const left = (width - w * unit) / 2;
+  const bottom = (height - h * unit) / 2;
   return [(x * width - left) / unit, (y * height - bottom) / unit];
 }
 
@@ -101,7 +124,7 @@ export function sFrame(pen: Pen, st: Stage, x0: number, y0: number, x1: number, 
 export function sText(pen: Pen, st: Stage, s: string, x: number, y: number, colour = MUTED, align: CanvasTextAlign = "center", size = 2.6) {
   const ctx = pen.ctx;
   ctx.fillStyle = toned(colour);
-  ctx.font = `${Math.max(9, Math.round(size * st.unit))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.font = `${Math.max(st.least, Math.round(size * st.unit))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
   ctx.fillText(s, st.px(x), st.py(y));

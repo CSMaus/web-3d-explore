@@ -26,7 +26,7 @@ export const STEPS: StoryStep<Fade, Set, Top, Act>[] = [
   },
   {
     id: "steady",
-    say: L("At a steady 20 metres a second the car covers 20 metres every second. The graph of distance against time is a straight line."),
+    say: L("At a steady 20 metres a second, which is 72 kilometres an hour, the car covers 20 metres every second. The graph of distance against time is a straight line."),
     fade: NO_FADE,
     set: at(1),
     top: null,

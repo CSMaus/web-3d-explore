@@ -1,5 +1,6 @@
 import type { JSX, KeyboardEvent, ReactNode, Ref } from "react";
 import { Button, Panel, Text } from "@kit/index";
+import { cn } from "@/lib/cn";
 import { L } from "@/lib/lang";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   onToggle: () => void;
   hostRef?: Ref<HTMLElement>;
   stepId?: string;
+  /** a picture that is at least as tall as it is wide on a phone, for a scene with a narrow stage */
+  tall?: boolean;
 };
 
 /** the elements that use the arrow keys themselves, so the story leaves the keys to them */
@@ -52,6 +55,7 @@ export function Story({
   onToggle,
   hostRef,
   stepId,
+  tall = false,
 }: Props): JSX.Element {
   const last = step >= count - 1;
   const toggle = playing ? L("Stop the picture") : L("Move the picture");
@@ -76,7 +80,7 @@ export function Story({
         <Text kind="caption" as="div" data-slot="story-top" className="min-h-[1.75rem]">
           {top}
         </Text>
-        <div data-slot="story-picture" className="relative mt-2 h-[min(460px,calc(100vh-18rem))] min-h-[260px]">
+        <div data-slot="story-picture" className={cn("relative mt-2 h-[min(460px,calc(100vh-18rem))] min-h-[260px]", tall && "max-[599px]:aspect-square max-[599px]:h-auto max-[599px]:min-h-0")}>
           <div data-slot="plot" className="h-full overflow-hidden">
             {picture}
           </div>

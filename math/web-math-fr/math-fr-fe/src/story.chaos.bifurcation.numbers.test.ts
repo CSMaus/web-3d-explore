@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROSS_SPLITS, scene } from "@/scenes/chaos/bifurcation";
+import { rossSplits, scene } from "@/scenes/chaos/bifurcation";
 import { actValues, readOf, settle } from "@/scenes/stage/engine";
 import { firstSplits } from "@/systems/doubling";
 import { SEED, logistic, logisticSlope, orbit, period } from "@/systems/maps";
@@ -54,10 +54,33 @@ describe("The numbers of the bifurcation page", () => {
     expect(settled("window").value("nLnE", "value")).toBe(WINDOW);
   });
 
-  it("other: the Rossler diagram splits 1, 2, 4, 8 in order, as the logistic one does", () => {
-    expect(ROSS_SPLITS).toHaveLength(3);
-    expect([...ROSS_SPLITS].sort((a, b) => a - b)).toEqual(ROSS_SPLITS);
+  it("other: the Rossler diagram splits 1, 2, 4, 8 in order, and its first gaps shrink", () => {
+    const splits = rossSplits();
+    expect(splits).toHaveLength(3);
+    expect([...splits].sort((a, b) => a - b)).toEqual(splits);
+    const shrink = (splits[1] - splits[0]) / (splits[2] - splits[1]);
+    // the splits are looked for on a grid of 0.005; the first gap divided by the second is the factor the text calls about 4
+    expect(splits[0]).toBeCloseTo(2.815, 2);
+    expect(splits[1]).toBeCloseTo(3.88, 2);
+    expect(splits[2]).toBeCloseTo(4.17, 2);
+    expect(shrink).toBeCloseTo(3.67, 1);
+    expect(Math.round(shrink)).toBe(4);
     expect(settled("other", { other: 1 }).alpha("ross")).toBe(1);
+  });
+
+  it("map: the four small charts stand at r = 2.8, 3.2, 3.5 and 3.7", () => {
+    const map = settled("map");
+    expect([map.value("qn0", "value"), map.value("qn1", "value"), map.value("qn2", "value"), map.value("qn3", "value")]).toEqual([2.8, 3.2, 3.5, 3.7]);
+    expect(cycleAt(3.2)).toBe(2);
+    expect(cycleAt(3.5)).toBe(4);
+    expect(cycleAt(3.7)).toBe(0);
+  });
+
+  it("feigenbaum, real: the factor 4.669 stands between the two maps", () => {
+    expect(settled("feigenbaum").value("nBrk1", "value")).toBeCloseTo(0.449, 3);
+    expect(settled("feigenbaum").value("nBrk2", "value")).toBeCloseTo(0.095, 3);
+    expect(settled("real").value("nReal", "value")).toBe(FEIGENBAUM);
+    expect(settled("real").alpha("ross")).toBe(1);
   });
 
   it("zoom: the piece of the first map is shown whole beside it on the next step", () => {

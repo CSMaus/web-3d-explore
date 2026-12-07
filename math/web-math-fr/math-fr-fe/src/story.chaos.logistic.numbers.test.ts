@@ -12,13 +12,13 @@ const rule = logistic(R);
 const settled = (id: string, values: Record<string, number> = {}) => readOf(scene, settle(scene, { step: STEP[id], values: { ...actValues(scene), ...values }, t: 0 }));
 
 describe("The numbers of the logistic page", () => {
-  it("rabbits: 0.2 of 1000 places is 200 rabbits", () => {
+  it("fish: 0.2 of 1000 places is 200 fish", () => {
     expect(START * 1000).toBeCloseTo(200, 9);
-    expect(settled("rabbits").value("field", "fill")).toBeCloseTo(START, 9);
-    expect(settled("rabbits").value("shareBar", "height")).toBeCloseTo(START * (50 - 20), 9);
+    expect(settled("fish").value("field", "fill")).toBeCloseTo(START, 9);
+    expect(settled("fish").value("share", "fill")).toBeCloseTo(START, 9);
   });
 
-  it("rule: 2.8 times 0.2 times 0.8 is 0.448, that is 448 rabbits", () => {
+  it("rule: 2.8 times 0.2 times 0.8 is 0.448, that is 448 fish", () => {
     expect(rule(START)).toBeCloseTo(0.448, 9);
     expect(rule(START) * 1000).toBeCloseTo(448, 6);
     expect(settled("rule").value("noP", "value")).toBeCloseTo(0.448, 9);

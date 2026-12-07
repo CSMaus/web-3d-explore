@@ -8,6 +8,7 @@ import { ruleProblems } from "@/test/pageRules";
 import type { Kind } from "@/test/pageRules";
 import { tableOf, textProblems } from "@/test/pageTable";
 import { distinctProblems, frameProblems, layoutProblems, replayProblems, runsOf, smoothProblems } from "@/test/stageCheck";
+import { declaredProblems, edgeProblems, fillProblems, inkOverlapProblems, shiftProblems } from "@/test/stageField";
 
 /**
  * the check of one page of a story, named by STORY_PAGE as topic/page (npm run story:check). a page has
@@ -54,8 +55,22 @@ describe.skipIf(!PAGE)(`check ${PAGE}`, () => {
     green(distinctProblems((await loaded()).scene));
   });
 
-  it("check layout: nothing covers anything or leaves the stage, settled or on the way", async () => {
-    green(layoutProblems((await loaded()).scene));
+  it("check layout: nothing covers anything or leaves the stage, settled or on the way, and every item declares what it draws", async () => {
+    const { scene } = await loaded();
+    green([...layoutProblems(scene), ...declaredProblems(scene), ...inkOverlapProblems(scene)]);
+  });
+
+  it("check edge: nothing is cut off by the edge of the field, settled or on the way", async () => {
+    const { scene } = await loaded();
+    green(edgeProblems(scene, runsOf(scene)));
+  });
+
+  it("check fill: the items fill 70 % of the field's width and height in every settled step", async () => {
+    green(fillProblems((await loaded()).scene));
+  });
+
+  it("check shift: an item that moves aside leaves its place to another item", async () => {
+    green(shiftProblems((await loaded()).scene));
   });
 
   it("check smooth: no value jumps and nothing appears in one frame", async () => {

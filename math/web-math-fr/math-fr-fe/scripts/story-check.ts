@@ -3,6 +3,7 @@
  *
  *   npm run story:check -- chaos/rossler
  *   npm run story:check -- chaos/rossler --browser
+ *   npm run story:check -- chaos/rossler --list     every line of every check, none cut off
  *
  * without the browser: the texts, the keys, the numbers test of the page, neighbouring steps, layout, smoothness,
  * replay, the time of a frame and the rules of code (src/story.check.test.ts), all computed without a canvas.
@@ -10,7 +11,7 @@
  * and 390, light, jpg, in shots/story/<topic>-<page>/, and the accessibility scan in both modes
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const MOST_LINES = 30;
@@ -32,6 +33,8 @@ if (!route || !/^[\w-]+\/[\w-]+$/.test(route)) {
   process.exit(2);
 }
 const [topic, name] = route.split("/");
+// --list prints every line of every check, not at most 30: the list of what a page coder has to fix, step by step
+const listing = flags.includes("--list");
 const root = path.resolve(import.meta.dirname, "..");
 const numbers = `src/story.${topic}.${name}.numbers.test.ts`;
 const files = ["src/story.check.test.ts", ...(existsSync(path.join(root, numbers)) ? [numbers] : [])];
@@ -73,8 +76,9 @@ for (const result of results) {
     continue;
   }
   const lines = (result.failureMessages ?? []).flatMap(linesOf);
-  lines.slice(0, MOST_PER_TEST).forEach((line) => red.push(`RED ${label}: ${line}`));
-  if (lines.length > MOST_PER_TEST) red.push(`RED ${label}: and ${lines.length - MOST_PER_TEST} more`);
+  const most = listing ? Infinity : MOST_PER_TEST;
+  lines.slice(0, most).forEach((line) => red.push(`RED ${label}: ${line}`));
+  if (lines.length > most) red.push(`RED ${label}: and ${lines.length - most} more`);
 }
 if (!results.length) red.push(`RED vitest gave no result: ${(run.stderr ?? "").replace(ANSI, "").split("\n").find((l) => l.trim()) ?? "no output"}`);
 
@@ -82,7 +86,7 @@ const tail: string[] = [];
 if (flags.includes("--browser")) tail.push(...browser());
 
 const room = MOST_LINES - 3 - tail.length;
-const shown = red.length > room ? [...red.slice(0, room - 1), `RED ... and ${red.length - room + 1} more`] : red;
+const shown = red.length > room && !listing ? [...red.slice(0, room - 1), `RED ... and ${red.length - room + 1} more`] : red;
 const bad = red.length + tail.filter((l) => l.startsWith("RED")).length;
 console.log([`story:check ${route}`, `ok: ${green.join(", ") || "nothing"}`, ...shown, ...tail, bad ? `RED ${bad} lines` : "GREEN"].join("\n"));
 process.exit(bad ? 1 : 0);
@@ -106,7 +110,8 @@ function browser(): string[] {
       out.push(`RED sheet w${width}: ${shots.error ? `gave up after ${SHOTS_LIMIT / 1000} s, the step is named above` : (shots.stdout ?? "").trim().split("\n").pop() || "the shots failed, the reason is named above"}`);
       continue;
     }
-    const pngs = readdirSync(dir).filter((f) => f.endsWith(".png")).sort();
+    // the pictures of this run only: the folder may hold one of a step that has since been renamed
+    const pngs = (shots.stdout ?? "").split("\n").filter((l) => l.startsWith("shot ")).map((l) => l.slice(5).trim()).filter((f) => existsSync(path.join(dir, f)));
     const sheet = path.join(here, `sheet-w${width}.jpg`);
     const made = spawnSync("montage", [...pngs.map((f) => path.join(dir, f)), "-tile", `${COLUMNS[width]}x`, "-geometry", "+6+6", "-background", "white", "-quality", SHEET_QUALITY, sheet], { encoding: "utf8", timeout: MONTAGE_LIMIT });
     if (made.error || made.status !== 0) {

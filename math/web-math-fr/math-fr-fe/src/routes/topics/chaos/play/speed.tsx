@@ -13,6 +13,7 @@ import { INK, ticks } from "@/lib/draw";
 import { L } from "@/lib/lang";
 import { useLook } from "@/lib/store";
 import { FAST_RANGE, MOMENT_RANGE, momentAt, scene } from "@/scenes/chaos/speed";
+import { NARROW_WIDTH } from "@/scenes/kit";
 import { connect } from "@/scenes/stage/connect";
 import { STEPS as STORY } from "@/storylines/chaos/speed";
 import type { Act } from "@/storylines/chaos/speed";
@@ -37,6 +38,9 @@ const MODE_OPTIONS: { id: Mode; label: string }[] = [
   { id: "brake", label: L("Braking") },
   { id: "speedup", label: L("Speeding up") },
 ];
+
+/** the width in pixels of the canvas of the story; a wide one when the page has not drawn it yet */
+const canvasWidth = () => document.querySelector('main [data-slot="task-out"] canvas')?.getBoundingClientRect().width ?? NARROW_WIDTH;
 
 const adapter = connect(scene, { answer: (read) => L("Answer: {{n}} metres", { n: Math.round(read.value("trueNo", "value")) }) });
 
@@ -109,7 +113,7 @@ function SpeedPage() {
           act={storyAct}
           pointer={{
             onDrag: (x, _y, at) => {
-              if (at.step.act === "moment") at.change({ ...at.values, moment: momentAt(x) });
+              if (at.step.act === "moment") at.change({ ...at.values, moment: momentAt(x, canvasWidth()) });
             },
             onRelease: () => {},
           }}

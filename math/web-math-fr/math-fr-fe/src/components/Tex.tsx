@@ -1,5 +1,6 @@
 import katex from "katex";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 
 type Props = { tex: string; block?: boolean; className?: string };
@@ -20,9 +21,13 @@ export function Tex({ tex, block = false, className }: Props) {
       }),
     [tex, block],
   );
+  const { t } = useTranslation();
   return (
     <span
-      className={cn(block ? "block max-w-full overflow-x-auto py-1 [contain:inline-size]" : "inline-block max-w-full overflow-x-auto overflow-y-hidden py-0.5 align-middle", className)}
+      role="group"
+      tabIndex={0}
+      aria-label={t("nav.formula")}
+      className={cn(block ? "block max-w-full overflow-x-auto py-1 [contain:inline-size]" : "inline-block max-w-full overflow-x-auto overflow-y-hidden py-0.5 align-middle", "rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

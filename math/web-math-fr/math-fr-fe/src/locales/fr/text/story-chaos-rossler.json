@@ -1,10 +1,13 @@
 {
+  "After Lorenz a question remained: what is the simplest rule that does the same? In 1976 Otto Rossler looked for it. His hint was a machine at a fair that pulls taffy: it stretches the mass and folds it over, again and again.": "Après Lorenz, une question restait : quelle est la règle la plus simple qui fait la même chose ? En 1976, Otto Rössler la chercha. Son indice était une machine de foire qui tire le caramel : elle étire la masse et la replie, encore et encore.",
+  "Put two raisins side by side into the mass. After a few pulls they are far apart. Yet the mass never leaves the machine. Things move apart without going anywhere.": "On place deux raisins secs côte à côte dans la masse. Après quelques tours, ils sont loin l'un de l'autre. Pourtant la masse ne quitte jamais la machine. Les voisins s'écartent sans aller nulle part.",
+  "The rule has one setting, called c. It decides how far out the point may go before it is thrown up. A small c gives short, tame circuits.": "La règle a un seul réglage, appelé c. Il décide jusqu'où le point peut s'éloigner avant d'être projeté vers le haut. Un petit c donne des boucles courtes et sages.",
   "How can a path pull its neighbours apart and still never leave a small region?": "Comment une trajectoire peut-elle écarter ses voisines sans jamais quitter une petite région ?",
   "By stretching and folding. And the whole motion in space turns out to obey a rule for one number.": "Par étirement et repliement. Et tout le mouvement dans l'espace se révèle obéir à une règle pour un seul nombre.",
   "The last page showed that close starts part ways. This page shows the mechanism.": "La page précédente a montré que des départs proches se séparent. Cette page montre le mécanisme.",
-  "A point moves in space by three short rules. Most of the time it circles outward in a flat spiral. When it gets far out, it is thrown upward and dropped back near the middle.": "Un point se déplace dans l'espace selon trois règles courtes. La plupart du temps, il s'éloigne en tournant sur une spirale plate. Quand il est loin, il est projeté vers le haut puis redescend près du milieu.",
+  "His rule does to a point in space what the machine does to taffy. Most of the time the point circles outward in a flat spiral: that is the stretching. When it gets far out, it is thrown upward and dropped back near the middle: that is the folding.": "Sa règle fait à un point dans l'espace ce que la machine fait au caramel. La plupart du temps, le point tourne vers l'extérieur sur une spirale plate : c'est l'étirement. Quand il s'éloigne beaucoup, il est projeté vers le haut puis redescend près du milieu : c'est le repliement.",
   "Follow a short row of neighbouring starts. Along the spiral the row is stretched. On the way back it is folded onto itself.": "Suivons une courte rangée de départs voisins. Le long de la spirale, la rangée est étirée. Au retour, elle est repliée sur elle-même.",
-  "Stretching and folding, again and again, is how dough is kneaded. Neighbours are pulled apart, and yet nothing leaves the bowl. This is the mechanism of chaos.": "Étirer et replier, encore et encore : c'est ainsi qu'on pétrit une pâte. Les voisins sont écartés, et pourtant rien ne sort du saladier. C'est le mécanisme du chaos.",
+  "Stretch and fold, again and again. Neighbours are pulled apart, like the raisins, and yet the point never leaves a small region. This is the mechanism of chaos.": "Étirer et replier, encore et encore. Les voisins s'écartent, comme les raisins secs, et pourtant le point ne quitte jamais une petite région. C'est le mécanisme du chaos.",
   "Mark the height of every upward throw. The path in space becomes a plain list of numbers: peak after peak.": "On note la hauteur de chaque projection vers le haut. La trajectoire dans l'espace devient une simple liste de nombres : sommet après sommet.",
   "With the setting c = 2.5 every peak has the same height. The path closes after 1 loop.": "Avec le réglage c = 2,5, tous les sommets ont la même hauteur. La trajectoire se referme après 1 boucle.",
   "At c = 3.5 the peaks alternate between 2 heights. At c = 4.1 they take 4 heights in turn.": "Avec c = 3,5, les sommets alternent entre 2 hauteurs. Avec c = 4,1, ils prennent 4 hauteurs tour à tour.",
@@ -21,5 +24,7 @@
   "Row length: {{n}}": "Longueur : {{n}}",
   "Gap: {{n}}": "Écart : {{n}}",
   "Time": "Temps",
-  "c = {{c}}": "c = {{c}}"
+  "c = {{c}}": "c = {{c}}",
+  "c = {{c}}: {{n}} heights": "c = {{c}} : {{n}} hauteurs",
+  "Pull once": "Tirer une fois"
 }

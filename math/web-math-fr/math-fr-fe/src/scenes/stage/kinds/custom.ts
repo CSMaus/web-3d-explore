@@ -14,6 +14,6 @@ export const custom: Drawer<CustomItem> = {
 export const layer: Drawer<LayerItem> = {
   start: zeros,
   draw: () => {},
-  marks: () => [],
+  marks: (ctx, def, p) => def.marks?.(ctx, p) ?? [],
   anchor: () => [0, 0],
 };

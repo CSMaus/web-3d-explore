@@ -15,13 +15,11 @@ const GAP = 1;
 // the least clear space and plate margin in pixels, which hold where stage units shrink on a phone
 export const GAP_PX = 3;
 const PAD_PX = 2;
-// the least size of text in pixels (scenes/kit sText), which makes labels taller than their size on a phone
-const LEAST = 9;
 
-/** the width and height of a text on the stage, in stage units, in the font sText draws it with */
+/** the width and height of a text on the stage, in stage units, in the font sText draws it with; the least size of text is the stage's, which makes labels taller than their size on a phone */
 export function roomOf(pen: Pen, st: Stage, s: string, size: number): Room {
   sText(pen, st, "", 0, 0, INK, "left", size);
-  return { w: pen.ctx.measureText(s).width / st.unit, h: Math.max(LEAST, Math.round(size * st.unit)) / st.unit };
+  return { w: pen.ctx.measureText(s).width / st.unit, h: Math.max(st.least, Math.round(size * st.unit)) / st.unit };
 }
 
 /** a length on the stage that never falls below a size in pixels */
@@ -82,6 +80,16 @@ export function spotsAround(pen: Pen, st: Stage, s: string, at: Point, d: number
       return { x: across(side, k), y: up(side, k), align };
     }),
   );
+}
+
+/** the marks of a curve for an item that declares it by the boxes of its segments: one box for each run of segments, r stage units thick */
+export function segmentBoxes(pts: Point[], r: number, run = 4): Mark[] {
+  const out: Mark[] = [];
+  for (let i = 0; i + 1 < pts.length; i += run) {
+    const part = pts.slice(i, Math.min(pts.length, i + run + 1));
+    out.push({ box: { x0: Math.min(...part.map((p) => p[0])) - r, y0: Math.min(...part.map((p) => p[1])) - r, x1: Math.max(...part.map((p) => p[0])) + r, y1: Math.max(...part.map((p) => p[1])) + r } });
+  }
+  return out;
 }
 
 const outside = (b: Box, p: Point) => Math.hypot(Math.max(b.x0 - p[0], 0, p[0] - b.x1), Math.max(b.y0 - p[1], 0, p[1] - b.y1));
@@ -145,7 +153,7 @@ export function placeOf(pen: Pen, st: Stage, s: string, spots: Spot[], hard: Mar
   const gap = spaceOf(st).gap - ROUND_OFF;
   const tries = spots.map((spot) => {
     const box = plateBox(pen, st, s, spot, size);
-    return { spot, box, on: within(box, STAGE_BOX), hard: leastOf(box, hard), soft: leastOf(box, soft) };
+    return { spot, box, on: within(box, { x0: 0, y0: 0, x1: st.w, y1: st.h }), hard: leastOf(box, hard), soft: leastOf(box, soft) };
   });
   const holds = kept === undefined ? undefined : tries[kept];
   const best =

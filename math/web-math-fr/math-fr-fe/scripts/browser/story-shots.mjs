@@ -142,7 +142,10 @@ for (;;) {
     clip: { x: now.x, y: now.y, width: now.width, height: now.height, scale: 1 },
   });
   shots += 1;
-  fs.writeFileSync(path.join(dir, `${String(shots).padStart(2, "0")}-${now.id}.png`), Buffer.from(r.result.data, "base64"));
+  const file = `${String(shots).padStart(2, "0")}-${now.id}.png`;
+  fs.writeFileSync(path.join(dir, file), Buffer.from(r.result.data, "base64"));
+  // the names written now are printed, so a sheet is made of these and not of a picture left by a step since renamed
+  console.log(`shot ${file}`);
   console.error(`w${width}: step ${shots} of ${steps} ${now.id}`);
   if (now.at >= now.of) break;
   doing = `step ${now.at} ${now.id} (next button)`;

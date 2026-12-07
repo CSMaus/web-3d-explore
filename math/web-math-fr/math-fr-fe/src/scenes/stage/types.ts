@@ -1,16 +1,19 @@
 import type { Pen } from "@/components/Plot";
-import type { Stage } from "@/scenes/kit";
+import type { Stage, StageSize } from "@/scenes/kit";
 import type { Point } from "@/scenes/stage/geometry";
 import type { Mark, Side } from "@/scenes/stage/place";
+import type { Lazy } from "@/scenes/stage/prepare";
 
 /** what a kind draws with: the pen, and the stage the pen's canvas is fitted to */
 export type Ctx = { pen: Pen; st: Stage };
 
+/** a dot that moves leaves a trail behind it, unless the pose says `trail: 0` */
 export type DotItem = { kind: "dot"; colour: string };
 export type SegmentItem = { kind: "segment"; colour: string; weight: number };
-/** a broken line or curve through points worked out once, when the scene is made */
-export type PathItem = { kind: "path"; pts: Point[]; colour: string; weight: number };
-export type BarItem = { kind: "bar"; colour: string };
+/** a broken line or curve through points worked out once, when the scene is made, or when the step that needs it is prepared */
+export type PathItem = { kind: "path"; pts: Point[] | Lazy<Point[]>; colour: string; weight: number };
+/** a filled box from `base` to `base + height`; with `least`, a box shorter than that many stage units is drawn that tall */
+export type BarItem = { kind: "bar"; colour: string; least?: number };
 export type FrameItem = { kind: "frame"; colour: string; weight: number };
 /** text; with `of` it stands beside the named item, where the shared placer finds clear room, else at its own x and y */
 export type LabelItem = { kind: "label"; colour: string; align: CanvasTextAlign; of?: string; sides?: Side[]; first?: boolean };
@@ -25,8 +28,11 @@ export type CustomItem<P extends string = string> = {
   draw: (ctx: Ctx, p: Record<P, number>) => void;
   marks?: (ctx: Ctx, p: Record<P, number>) => Mark[];
 };
-/** a picture under the canvas, such as a solid in three dimensions: nothing is drawn here, its held values are read with `layerValues` */
-export type LayerItem<P extends string = string> = { kind: "layer"; props: readonly P[] };
+/**
+ * a picture under the canvas, such as a solid in three dimensions: nothing is drawn here, its held values are read
+ * with `layerValues`. `marks` gives the boxes it takes on the stage, so labels and the checks of layout see it
+ */
+export type LayerItem<P extends string = string> = { kind: "layer"; props: readonly P[]; marks?: (ctx: Ctx, p: Record<P, number>) => Mark[] };
 
 export type Item = DotItem | SegmentItem | PathItem | BarItem | FrameItem | LabelItem | NumberItem | ScaleItem | GroupItem | CustomItem | LayerItem;
 export type Items = Record<string, Item>;
@@ -34,7 +40,7 @@ export type Kind = Item["kind"];
 
 /** the properties each kind of item has, besides alpha, which every item has */
 type OwnProps = {
-  dot: "x" | "y" | "size";
+  dot: "x" | "y" | "size" | "trail";
   segment: "x0" | "y0" | "x1" | "y1" | "draw";
   path: "x" | "y" | "draw";
   bar: "x" | "base" | "height" | "width";
@@ -53,21 +59,35 @@ export type PoseOf<I extends Item> = { [P in Named<I>]?: number } & (I extends L
 /** the items shown on a step and the values they have there; an item not named is not shown */
 export type Pose<Is extends Items> = { [K in keyof Is]?: PoseOf<Is[K]> };
 
-/** at this many seconds from the entry of the step, the property of the item moves to a value over some seconds */
+/** the values of the acts by name, as a cue that depends on an act reads them */
+export type ActValues = Record<string, number>;
+
+/**
+ * at this many seconds from the entry of the step, the property of the item moves to a value over some seconds. the
+ * value may be worked out from the values of the acts; a plain number does not take the aim away from a property
+ * that an act of the step names, and a function does
+ */
 export type Cue<Is extends Items> = {
-  [K in keyof Is & string]: { at: number; item: K; prop: Named<Is[K]>; to: number; over?: number };
+  [K in keyof Is & string]: { at: number; item: K; prop: Named<Is[K]>; to: number | ((values: ActValues) => number); over?: number };
 }[keyof Is & string];
 
-/** what a button or slider changes: its starting value, and the values it puts in the pose */
-export type Act<Is extends Items> = { start: number; pose: (value: number) => Pose<Is> };
+/** what a button or slider changes: its starting value, the values it puts in the pose, and those it puts in the narrow pose */
+export type Act<Is extends Items> = { start: number; pose: (value: number) => Pose<Is>; narrow?: (value: number) => Pose<Is> };
 
-export type Step<Is extends Items> = { id: string; pose: Pose<Is>; cues?: Cue<Is>[]; acts?: string[] };
+/**
+ * a step of a scene: its pose, its cues and its acts. `narrow` is laid over the pose, item by item, on a canvas
+ * narrower than `NARROW_WIDTH` (the scene then has a `narrow` stage), and `narrowCues` replace the cues there.
+ * `needs` are the data of the step that are worked out ahead of the reader, one step before it is reached
+ */
+export type Step<Is extends Items> = { id: string; pose: Pose<Is>; cues?: Cue<Is>[]; acts?: string[]; narrow?: Pose<Is>; narrowCues?: Cue<Is>[]; needs?: Lazy<unknown>[] };
 
 /** the reading of the drawn picture a link takes its number from */
 export type Read<Is extends Items> = {
   /** the opacity an item is drawn with, groups included */
   alpha: (item: keyof Is & string) => number;
   value: <K extends keyof Is & string>(item: K, prop: Named<Is[K]>) => number;
+  /** where a time that repeats every this many seconds stands, from 0 to 1, by the clock: it never restarts with a step */
+  loop: (seconds: number) => number;
 };
 
 /** a property whose value is worked out from the drawn picture on every frame, so it can never disagree with it */
@@ -80,6 +100,10 @@ export type Scene<Is extends Items> = {
   steps: Step<Is>[];
   acts: Record<string, Act<Is>>;
   links: Link<Is>[];
+  /** the size of the stage on a narrow canvas; a scene without one is laid out on the wide stage on every width */
+  narrow?: StageSize;
+  /** the size of the stage on a wide canvas; a scene without one keeps the wide stage of 100 by 75 units */
+  wide?: StageSize;
 };
 
 export type Props = Record<string, number>;
@@ -103,6 +127,9 @@ export type State = {
   age: number;
   cells: Record<string, Cell>;
   texts: Record<string, string>;
+  /** where each dot has been, newest last, for the trail it leaves; empty on entering a step */
+  trails: Record<string, Point[]>;
 };
 
-export type Input = { step: number; values: Record<string, number>; t: number; playing: boolean };
+/** `narrow` is true when the canvas is narrow and the scene has a narrow stage: the narrow poses then apply */
+export type Input = { step: number; values: Record<string, number>; t: number; playing: boolean; narrow?: boolean };

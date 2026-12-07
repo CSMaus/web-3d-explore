@@ -18,6 +18,7 @@ import { INK, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
 import { QUARTERS, START_RANGE, scene, startAt } from "@/scenes/chaos/field";
+import { isNarrow } from "@/scenes/kit";
 import { connect } from "@/scenes/stage/connect";
 import { STEPS } from "@/storylines/chaos/field";
 import type { Act } from "@/storylines/chaos/field";
@@ -144,7 +145,7 @@ function FieldPage() {
             act={storyAct}
             pointer={{
               onDrag: (_x, y, at) => {
-                if (at.step.act === "start") at.change({ ...at.values, start: startAt(y) });
+                if (at.step.act === "start") at.change({ ...at.values, start: startAt(y, isNarrow(document.querySelector('main [data-slot="task-out"] canvas')?.getBoundingClientRect().width ?? 0)) });
               },
               onRelease: () => {},
             }}
