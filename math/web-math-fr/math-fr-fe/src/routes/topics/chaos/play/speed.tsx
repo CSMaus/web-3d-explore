@@ -10,10 +10,9 @@ import { Slider } from "@/components/Slider";
 import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { INK, ticks } from "@/lib/draw";
-import { L } from "@/lib/lang";
 import { useLook } from "@/lib/store";
-import { FAST_RANGE, MOMENT_RANGE, momentAt, scene } from "@/scenes/chaos/speed";
-import { NARROW_WIDTH } from "@/scenes/kit";
+import { EPS_RANGE, HALVE_MOST, scene } from "@/scenes/chaos/speed";
+import { pageWord, word, wordWith } from "@/scenes/chaos/speedText";
 import { connect } from "@/scenes/stage/connect";
 import { STEPS as STORY } from "@/storylines/chaos/speed";
 import type { Act } from "@/storylines/chaos/speed";
@@ -34,34 +33,39 @@ const MARK_RADIUS = 4;
 const PLOT_HEIGHT = "h-[min(230px,calc(50vh-8rem))]";
 
 const MODE_OPTIONS: { id: Mode; label: string }[] = [
-  { id: "steady", label: L("Steady speed") },
-  { id: "brake", label: L("Braking") },
-  { id: "speedup", label: L("Speeding up") },
+  { id: "steady", label: word("exp.steady") },
+  { id: "brake", label: word("exp.brake") },
+  { id: "speedup", label: word("exp.speedup") },
 ];
 
-/** the width in pixels of the canvas of the story; a wide one when the page has not drawn it yet */
-const canvasWidth = () => document.querySelector('main [data-slot="task-out"] canvas')?.getBoundingClientRect().width ?? NARROW_WIDTH;
+const adapter = connect(scene);
 
-const adapter = connect(scene, { answer: (read) => L("Answer: {{n}} metres", { n: Math.round(read.value("trueNo", "value")) }) });
+const CAR_BRAKE = "0";
+const CAR_SPEEDUP = "1";
 
 function storyAct(act: Act, values: Record<string, number>, change: (next: Record<string, number>) => void) {
   switch (act) {
-    case "fast":
+    case "eps":
       return (
         <div className="pr-4">
-          <Slider label={L("Speed of the second car, in metres a second")} min={FAST_RANGE.min} max={FAST_RANGE.max} step={FAST_RANGE.step} value={values.fast} format={(v) => String(Math.round(v))} onChange={(v) => change({ ...values, fast: v })} />
+          <Slider label={word("near")} min={EPS_RANGE.min} max={EPS_RANGE.max} step={EPS_RANGE.step} value={values.eps} format={(v) => v.toFixed(2)} onChange={(v) => change({ ...values, eps: v })} />
         </div>
       );
-    case "moment":
+    case "car":
       return (
-        <div className="pr-4">
-          <Slider label={L("Moment, in seconds")} min={MOMENT_RANGE.min} max={MOMENT_RANGE.max} step={MOMENT_RANGE.step} value={values.moment} format={(v) => v.toFixed(1)} onChange={(v) => change({ ...values, moment: v })} />
-        </div>
+        <Choices
+          options={[
+            { id: CAR_BRAKE, label: word("ctlbrake") },
+            { id: CAR_SPEEDUP, label: word("ctlspeedup") },
+          ]}
+          value={String(values.car)}
+          onPick={(id) => change({ ...values, car: Number(id) })}
+        />
       );
-    case "pieces":
+    case "halve":
       return (
-        <Button onClick={() => change({ ...values, pieces: 1 })} disabled={values.pieces > 0}>
-          {L("Shorter pieces")}
+        <Button onClick={() => change({ ...values, halve: values.halve + 1 })} disabled={values.halve >= HALVE_MOST}>
+          {word("halve")}
         </Button>
       );
   }
@@ -102,53 +106,41 @@ function SpeedPage() {
 
   return (
     <TaskPage
-      title={L("A car and its speedometer")}
-      where={L("Start of the topic.")}
-      job={L("A car brakes before a traffic light. The speedometer shows its speed at every moment. Can the distance it covers be found from that alone?")}
-      lead={L("Yes, by taking the speed afresh over short pieces of time. The whole topic grows from this.")}
-      story={
-        <StoryOf
-          steps={STORY}
-          scene={adapter}
-          act={storyAct}
-          pointer={{
-            onDrag: (x, _y, at) => {
-              if (at.step.act === "moment") at.change({ ...at.values, moment: momentAt(x, canvasWidth()) });
-            },
-            onRelease: () => {},
-          }}
-        />
-      }
+      title={pageWord("title")}
+      where={pageWord("where")}
+      job={pageWord("question")}
+      lead={pageWord("leads")}
+      story={<StoryOf steps={STORY} scene={adapter} act={storyAct} />}
       input={
         <div className="space-y-3">
           <Text kind="note" as="p">
-            {L("A car drives along a straight road. Choose how its speed behaves and its speed at the start, then move the moment along the graphs.")}
+            {word("exp.intro")}
           </Text>
           <Choices options={MODE_OPTIONS} value={mode} onPick={(id) => setMode(id as Mode)} />
-          <Slider label={L("Speed at the start, in metres a second")} min={SPEED_RANGE.min} max={SPEED_RANGE.max} step={SPEED_RANGE.step} value={start} format={(v) => String(Math.round(v))} onChange={setStart} />
+          <Slider label={word("exp.start")} min={SPEED_RANGE.min} max={SPEED_RANGE.max} step={SPEED_RANGE.step} value={start} format={(v) => String(Math.round(v))} onChange={setStart} />
           <PaletteBar />
         </div>
       }
-      run={<Slider label={L("Moment, in seconds")} min={0} max={SPAN} step={MOMENT_STEP} value={moment} format={(v) => v.toFixed(1)} onChange={at} />}
+      run={<Slider label={word("exp.moment")} min={0} max={SPAN} step={MOMENT_STEP} value={moment} format={(v) => v.toFixed(1)} onChange={at} />}
       picture={
         <section ref={stage} className="space-y-2">
           <div>
             <div data-slot="plot" className={`${PLOT_HEIGHT} overflow-hidden`}>
               <Plot className="h-full w-full" box={wayPlot.box} deps={wayPlot.deps} onDrag={(x) => at(x)} draw={wayPlot.draw} />
             </div>
-            <Caption>{L("Distance covered, in metres, against time, in seconds.")}</Caption>
+            <Caption>{word("exp.way")}</Caption>
           </div>
           <div>
             <div data-slot="plot" className={`${PLOT_HEIGHT} overflow-hidden`}>
               <Plot className="h-full w-full" box={ratePlot.box} deps={ratePlot.deps} onDrag={(x) => at(x)} draw={ratePlot.draw} />
             </div>
-            <Caption>{L("Speed, in metres a second, against time, in seconds. The vertical line marks the same moment on both graphs.")}</Caption>
+            <Caption>{word("exp.rate")}</Caption>
           </div>
         </section>
       }
       result={
         <Verdict>
-          {L("At {{t}} s the speedometer shows {{v}} m/s and the car has covered {{s}} m.", {
+          {wordWith("exp.read", {
             t: moment.toFixed(1),
             v: speedAt(mode, start, moment).toFixed(1),
             s: distanceAt(mode, start, moment).toFixed(1),

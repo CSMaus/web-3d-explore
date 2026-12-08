@@ -250,6 +250,28 @@ describe("The story", () => {
     expect(screen.queryByRole("button", { name: "Add an arrow" })).toBeNull();
   });
 
+  it("stands without a card in a field story, the buttons and the text right under the picture and no room kept", () => {
+    cleanup();
+    render(
+      <Story count={3} step={0} onStep={vi.fn()} say="One arrow turns." picture={<canvas />} act={<button type="button">Add an arrow</button>} end={null} playing={false} onToggle={vi.fn()} field />,
+    );
+    const story = document.querySelector('[data-slot="story"]') as HTMLElement;
+    expect(story.closest('[data-slot="panel"]')).toBeNull();
+    const picture = story.querySelector('[data-slot="story-picture"]') as HTMLElement;
+    expect(picture.className).toContain("border");
+    expect(picture.className).toContain("min-[900px]:aspect-[131/60]");
+    expect(picture.className).toContain("rounded-lg");
+    expect(picture.className).toContain("overflow-hidden");
+    const nav = story.querySelector('[data-slot="story-nav"]') as HTMLElement;
+    expect(nav.previousElementSibling).toBe(picture);
+    const act = nav.nextElementSibling as HTMLElement;
+    expect(act.getAttribute("data-slot")).toBe("story-act");
+    expect(act.className).toContain("w-full");
+    expect(act.textContent).toBe("Add an arrow");
+    expect(act.nextElementSibling?.getAttribute("data-slot")).toBe("story-say");
+    expect(story.querySelector('[data-slot="story-room"], [data-slot="story-nav-room"], [data-slot="story-act-room"]')).toBeNull();
+  });
+
   it("carries the id of its step when one is given, and no such mark otherwise", () => {
     const named = show({ stepId: "one-arrow" });
     expect(named.story.getAttribute("data-step")).toBe("one-arrow");

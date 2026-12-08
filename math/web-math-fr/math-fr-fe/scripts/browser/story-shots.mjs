@@ -1,4 +1,4 @@
-// photographs every step of a page's story, one png a step, the same way as fullshot.mjs:
+// photographs every step of a page's story, one jpg a step, the same way as fullshot.mjs:
 // over the devtools websocket of a chrome that is already listening (docs/commands.md).
 // usage: node story-shots.mjs <topic>/<page> [width]. MODE names light or dark.
 import fs from "node:fs";
@@ -15,6 +15,7 @@ const PATIENCE = 5000;
 const POLL = 250;
 const ANSWER = 20000;
 const OPEN = 10000;
+const QUALITY = 80;
 const OUT = fileURLToPath(new URL("../../shots/story/", import.meta.url));
 const STORY = '[data-slot="story"]';
 // the cookie notice stands over the bottom of the window until it is answered
@@ -137,12 +138,13 @@ for (;;) {
     break;
   }
   const r = await send("Page.captureScreenshot", {
-    format: "png",
+    format: "jpeg",
+    quality: QUALITY,
     captureBeyondViewport: false,
     clip: { x: now.x, y: now.y, width: now.width, height: now.height, scale: 1 },
   });
   shots += 1;
-  const file = `${String(shots).padStart(2, "0")}-${now.id}.png`;
+  const file = `${String(shots).padStart(2, "0")}-${now.id}.jpg`;
   fs.writeFileSync(path.join(dir, file), Buffer.from(r.result.data, "base64"));
   // the names written now are printed, so a sheet is made of these and not of a picture left by a step since renamed
   console.log(`shot ${file}`);

@@ -10,6 +10,8 @@ type Props = {
   say: string;
   says?: string[];
   top?: ReactNode;
+  /** the explanation buttons that stand under the sentence of the step */
+  explain?: ReactNode;
   picture: ReactNode;
   aside?: ReactNode;
   tune?: ReactNode;
@@ -22,6 +24,8 @@ type Props = {
   stepId?: string;
   /** a picture that is at least as tall as it is wide on a phone, for a scene with a narrow stage */
   tall?: boolean;
+  /** the story of a scene with a camera: no card, a thin border round the picture, which is 786 by 360 pixels (131 to 60) from 900 pixels of window and as tall as it is wide narrower; the buttons, the text and the explanations stand right under it. the numbers are those of `scenes/stage/field.ts` */
+  field?: boolean;
 };
 
 /** the elements that use the arrow keys themselves, so the story leaves the keys to them */
@@ -45,6 +49,7 @@ export function Story({
   say,
   says = [],
   top,
+  explain,
   picture,
   aside,
   tune,
@@ -56,6 +61,7 @@ export function Story({
   hostRef,
   stepId,
   tall = false,
+  field = false,
 }: Props): JSX.Element {
   const last = step >= count - 1;
   const toggle = playing ? L("Stop the picture") : L("Move the picture");
@@ -67,6 +73,75 @@ export function Story({
     event.preventDefault();
     onStep(event.key === "ArrowRight" ? Math.min(step + 1, count - 1) : Math.max(step - 1, 0));
   };
+
+  // a scene with a camera: no card around the story, one thin border round the picture, and the buttons, the step text and the
+  // explanations standing right under it at the small sizes of the kit, with no room kept for the longest text or the tallest action
+  if (field) {
+    return (
+      <section
+        data-slot="story"
+        data-step={stepId}
+        aria-label={L("The story of this page")}
+        ref={hostRef}
+        onKeyDown={onKeys}
+        className="w-full min-[900px]:max-w-[786px]"
+      >
+        <Text kind="caption" as="div" data-slot="story-top" className="min-h-[1.25rem]">
+          {top}
+        </Text>
+        <div
+          data-slot="story-picture"
+          className="relative isolate mt-2 overflow-hidden rounded-lg border border-border max-[899px]:aspect-square min-[900px]:aspect-[131/60]"
+        >
+          <div data-slot="plot" className="h-full overflow-hidden rounded-[inherit]">
+            {picture}
+          </div>
+          {aside ? (
+            <div data-slot="story-aside" className="absolute top-2 right-2">
+              <Panel>{aside}</Panel>
+            </div>
+          ) : null}
+        </div>
+        <div data-slot="story-nav" className="mt-2 flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => onStep(step - 1)} disabled={step === 0}>
+            {L("Back")}
+          </Button>
+          <Button variant="outline" size="sm" onClick={onToggle}>
+            {toggle}
+          </Button>
+          {last ? (
+            <>
+              <Button variant="outline" size="sm" onClick={() => onStep(0)}>
+                {L("Start the story again")}
+              </Button>
+              {end}
+            </>
+          ) : (
+            <Button size="sm" data-story="next" onClick={() => onStep(step + 1)}>
+              {L("Next step")}
+            </Button>
+          )}
+          <Text kind="counter" as="span" data-slot="story-count">
+            {counted}
+          </Text>
+        </div>
+        {act ? (
+          <div data-slot="story-act" className="mt-2 w-full">
+            {act}
+          </div>
+        ) : null}
+        {tune ? (
+          <div data-slot="story-tune" className="mt-2">
+            {tune}
+          </div>
+        ) : null}
+        <Text kind="verdict" as="p" data-slot="story-say" aria-live="polite" className="mt-2">
+          {say}
+        </Text>
+        {explain}
+      </section>
+    );
+  }
 
   return (
     <Panel>
@@ -80,7 +155,13 @@ export function Story({
         <Text kind="caption" as="div" data-slot="story-top" className="min-h-[1.75rem]">
           {top}
         </Text>
-        <div data-slot="story-picture" className={cn("relative mt-2 h-[min(460px,calc(100vh-18rem))] min-h-[260px]", tall && "max-[599px]:aspect-square max-[599px]:h-auto max-[599px]:min-h-0")}>
+        <div
+          data-slot="story-picture"
+          className={cn(
+            "relative mt-2 h-[min(460px,calc(100vh-18rem))] min-h-[260px]",
+            tall && "max-[599px]:aspect-square max-[599px]:h-auto max-[599px]:min-h-0",
+          )}
+        >
           <div data-slot="plot" className="h-full overflow-hidden">
             {picture}
           </div>
@@ -100,6 +181,7 @@ export function Story({
             {say}
           </Text>
         </div>
+        {explain}
         {tune ? (
           <div data-slot="story-tune" className="mt-2">
             {tune}

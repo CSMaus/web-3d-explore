@@ -2,13 +2,12 @@ import type { Pen } from "@/components/Plot";
 import { GROUND, INK } from "@/lib/draw";
 import { STAGE_H, STAGE_W, sBox, sText } from "@/scenes/kit";
 import type { Stage } from "@/scenes/kit";
+import { sizeOf } from "@/scenes/stage/type";
 
 type Point = [number, number];
 export type Room = { w: number; h: number };
 export type Space = { gap: number; pad: number };
 
-/** the size of text on the stage, in stage units */
-export const TEXT_SIZE = 2.2;
 const PAD = 0.6;
 // the clear space kept between a label's plate and a point, a curve or another label
 const GAP = 1;
@@ -29,7 +28,7 @@ export const spaceOf = (st: Stage): Space => ({ gap: fit(st, GAP, GAP_PX), pad: 
 export const half = (st: Stage, weight: number) => weight / 2 / st.unit;
 
 /** text on a plate of the page's ground, so strokes behind it do not cross it */
-export function plate(pen: Pen, st: Stage, s: string, x: number, y: number, align: CanvasTextAlign, size = TEXT_SIZE, colour = INK) {
+export function plate(pen: Pen, st: Stage, s: string, x: number, y: number, align: CanvasTextAlign, size = sizeOf(st, "label"), colour = INK) {
   const { w, h } = roomOf(pen, st, s, size);
   const { pad } = spaceOf(st);
   const left = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
@@ -57,7 +56,7 @@ const FAR = [1, 2, 3];
 const ROUND_OFF = 1e-9;
 
 /** the box a plate of this text covers when drawn at a spot, its margin included */
-export function plateBox(pen: Pen, st: Stage, s: string, spot: Spot, size = TEXT_SIZE): Box {
+export function plateBox(pen: Pen, st: Stage, s: string, spot: Spot, size = sizeOf(st, "label")): Box {
   const { w, h } = roomOf(pen, st, s, size);
   const { pad } = spaceOf(st);
   const left = spot.align === "right" ? spot.x - w : spot.align === "center" ? spot.x - w / 2 : spot.x;
@@ -68,7 +67,7 @@ export function plateBox(pen: Pen, st: Stage, s: string, spot: Spot, size = TEXT
  * the spots around a point whose plate keeps a clear space d from it, in the order of the sides asked
  * for; then the same at twice and three times the space, for a point inside a ring or among other marks
  */
-export function spotsAround(pen: Pen, st: Stage, s: string, at: Point, d: number, sides: Side[] = SIDES, size = TEXT_SIZE): Spot[] {
+export function spotsAround(pen: Pen, st: Stage, s: string, at: Point, d: number, sides: Side[] = SIDES, size = sizeOf(st, "label")): Spot[] {
   const { h } = roomOf(pen, st, s, size);
   const { pad } = spaceOf(st);
   const across = (side: Side, k: number) => (side.startsWith("right") ? at[0] + k * d + pad : side.startsWith("left") ? at[0] - k * d - pad : at[0]);
@@ -148,12 +147,12 @@ const leastOf = (b: Box, marks: Mark[]) => marks.reduce((a, m) => Math.min(a, cl
  * from them. a label drawn there covers no point, ring or line it is placed next to. a spot given as kept
  * (an index into spots) is taken first while it stays on the stage and clear of every mark; `at` is the index chosen
  */
-export function placeOf(pen: Pen, st: Stage, s: string, spots: Spot[], hard: Mark[], soft: Mark[] = [], size = TEXT_SIZE, kept?: number): { spot: Spot; box: Box; at: number } {
+export function placeOf(pen: Pen, st: Stage, s: string, spots: Spot[], hard: Mark[], soft: Mark[] = [], size = sizeOf(st, "label"), kept?: number): { spot: Spot; box: Box; at: number } {
   // a spot asked to stand exactly a clear space away counts as clear, whatever the rounding
   const gap = spaceOf(st).gap - ROUND_OFF;
   const tries = spots.map((spot) => {
     const box = plateBox(pen, st, s, spot, size);
-    return { spot, box, on: within(box, { x0: 0, y0: 0, x1: st.w, y1: st.h }), hard: leastOf(box, hard), soft: leastOf(box, soft) };
+    return { spot, box, on: within(box, { x0: st.x0, y0: st.y0, x1: st.x0 + st.w, y1: st.y0 + st.h }), hard: leastOf(box, hard), soft: leastOf(box, soft) };
   });
   const holds = kept === undefined ? undefined : tries[kept];
   const best =

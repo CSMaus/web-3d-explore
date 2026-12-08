@@ -26,5 +26,11 @@
   "Time": "Temps",
   "c = {{c}}": "c = {{c}}",
   "c = {{c}}: {{n}} heights": "c = {{c}} : {{n}} hauteurs",
-  "Pull once": "Tirer une fois"
+  "Pull once": "Tirer une fois",
+  "Row length": "Longueur de la rangée",
+  "Gap between neighbours": "Écart entre voisins",
+  "Folds: {{n}}": "Pliages : {{n}}",
+  "Circuits: {{n}}": "Tours : {{n}}",
+  "Stretching": "Étirement",
+  "Folding": "Pliage"
 }

@@ -1,6 +1,7 @@
 import type { Pen } from "@/components/Plot";
 import { layoutOf, narrowOn, stageFor } from "@/scenes/stage/draw";
 import { HIDDEN, MOVE_TIME, actValues, advance, cellOf, rateOf, readOf, settle, valuesOf } from "@/scenes/stage/engine";
+import { fieldSizes } from "@/scenes/stage/field";
 import { CLEAR, CLEAR_PX } from "@/scenes/stage/labels";
 import { clearance, fit, plateBox, spaceOf } from "@/scenes/stage/place";
 import type { Box, Mark } from "@/scenes/stage/place";
@@ -21,12 +22,39 @@ export const SIZES = [
   { win: 390, w: 272, h: 272 },
   { win: 1200, w: 774, h: 448 },
 ];
+/** the canvases a scene is checked on: those of its page, which for a scene with a camera is the whole card width at 4 to 3 on a wide screen (`scenes/stage/field.ts`) */
+export const sizesOf = <Is extends Items>(scene: Scene<Is>): { win: number; w: number; h: number }[] => (scene.camera ? fieldSizes() : SIZES);
 // the seconds a transition is played after its last cue ends
 const TAIL = 1.5;
 // the seconds a step is played to settle before the reader leaves it
 const SETTLE_SECONDS = 4;
 export const MOST_MS = 4;
 const WARM_RUNS = 1;
+
+/**
+ * the steps a run is limited to, from a comma-separated list: the checks then look at these steps only, and at their settled
+ * pictures only; no names means everything. `keeps` says whether a problem line is for the named steps: it names one of them,
+ * or it names no step of the page at all
+ */
+export function filterOf(list: string) {
+  const names = list.split(",").map((s) => s.trim()).filter(Boolean);
+  const limited = names.length > 0;
+  const mentions = (line: string, id: string) => line.split(/[^\w-]+/).includes(id);
+  return {
+    names,
+    limited,
+    picked: (id: string) => !limited || names.includes(id),
+    keeps: (line: string, all: string[]) => !limited || names.some((id) => mentions(line, id)) || !all.some((id) => mentions(line, id)),
+  };
+}
+
+// the script's flag reaches the checks in STORY_STEPS
+const FILTER = filterOf(process.env.STORY_STEPS ?? "");
+export const { limited, picked, keeps } = FILTER;
+/** the named steps */
+export const named = () => [...FILTER.names];
+/** the cell of an item's opacity in a state, or none for a cell that is not an item's, such as the camera's */
+const alphaOf = (state: State, item: string) => state.cells[cellOf(item, "alpha")]?.v;
 
 /** a pen that measures text by the real widths of the characters of the site's font, and draws nothing */
 export function stubPen(width: number, height: number): Pen {
@@ -43,7 +71,11 @@ export function stubPen(width: number, height: number): Pen {
   return { ctx, width, height, line: none, dot: none, ring: none, arrow: none, axes: none, text: none } as unknown as Pen;
 }
 
-type Run = { name: string; step: string; from: State | null; frames: State[]; narrow: boolean };
+/**
+ * one way into a step. its frames are not kept: `play` computes them one by one and hands each, with the frame before it,
+ * to the check; `start` is the picture the run starts from
+ */
+type Run = { name: string; step: string; narrow: boolean; count: number; start: () => State | null; play: (visit: (state: State, k: number, prev: State | null) => void) => void };
 
 const idOf = <Is extends Items>(scene: Scene<Is>, step: number) => scene.steps[step].id;
 
@@ -57,22 +89,26 @@ function secondsOf<Is extends Items>(scene: Scene<Is>, step: number, narrow = fa
 
 function runOf<Is extends Items>(scene: Scene<Is>, name: string, to: number, from: number | null, narrow: boolean): Run {
   const values = actValues(scene);
-  const start = from === null ? null : settle(scene, { step: from, values, t: 0, narrow });
-  const frames: State[] = [];
-  let state = start;
-  for (let k = 1; k <= Math.ceil(secondsOf(scene, to, narrow) / FRAME); k += 1) {
-    state = advance(scene, state, { step: to, values, t: k * FRAME, playing: true, narrow });
-    frames.push(state);
-  }
-  return { name, step: idOf(scene, to), from: start, frames, narrow };
+  const count = Math.ceil(secondsOf(scene, to, narrow) / FRAME);
+  const start = () => (from === null ? null : settle(scene, { step: from, values, t: 0, narrow }));
+  const play = (visit: (state: State, k: number, prev: State | null) => void) => {
+    let prev = start();
+    for (let k = 1; k <= count; k += 1) {
+      const state = advance(scene, prev, { step: to, values, t: k * FRAME, playing: true, narrow });
+      visit(state, k - 1, prev);
+      prev = state;
+    }
+  };
+  return { name, step: idOf(scene, to), narrow, count, start, play };
 }
 
 /** every way into every step: the first entry, forward from the step before, back from the step after; again on the narrow poses when the scene has a narrow stage */
-function runsOf<Is extends Items>(scene: Scene<Is>): Run[] {
+function runsOf<Is extends Items>(scene: Scene<Is>, only?: number): Run[] {
   const runs: Run[] = [];
   for (const narrow of scene.narrow ? [false, true] : [false]) {
     const tag = narrow ? " narrow" : "";
     scene.steps.forEach((step, i) => {
+      if (only !== undefined && i !== only) return;
       runs.push(runOf(scene, `${step.id} entry${tag}`, i, null, narrow));
       if (i > 0) runs.push(runOf(scene, `${step.id} forward${tag}`, i, i - 1, narrow));
       if (i + 1 < scene.steps.length) runs.push(runOf(scene, `${step.id} back${tag}`, i, i + 1, narrow));
@@ -101,6 +137,7 @@ export function distinctProblems<Is extends Items>(scene: Scene<Is>): string[] {
   const sigs = scene.steps.map((_, step) => signatureOf(scene, settle(scene, { step, values, t: 0 })));
   const out: string[] = [];
   for (let i = 0; i + 1 < sigs.length; i += 1) {
+    if (!picked(idOf(scene, i)) && !picked(idOf(scene, i + 1))) continue;
     const [a, b] = [sigs[i], sigs[i + 1]];
     const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
     if ([...keys].every((k) => a[k] === b[k])) out.push(`steps ${idOf(scene, i)} and ${idOf(scene, i + 1)} show the same picture`);
@@ -166,7 +203,7 @@ function crowdOfState<Is extends Items>(scene: Scene<Is>, state: State, w: numbe
 }
 
 /** the settled picture of every step and the picture every 50 ms of every transition, on both sizes */
-export function layoutProblems<Is extends Items>(scene: Scene<Is>, runs: Run[] = runsOf(scene)): string[] {
+export function layoutProblems<Is extends Items>(scene: Scene<Is>, runs: Run[] = runsOf(scene), only?: number): string[] {
   const found = new Map<string, string>();
   const note = (where: string, size: number, what: string[], ms: string) => {
     for (const w of what) {
@@ -175,24 +212,27 @@ export function layoutProblems<Is extends Items>(scene: Scene<Is>, runs: Run[] =
     }
   };
   const values = actValues(scene);
-  for (const { win, w, h } of SIZES) {
-    const narrow = narrowOn(scene, w);
+  for (const { win, w, h } of sizesOf(scene)) {
+    const narrow = narrowOn(scene, w, h);
     const pen = stubPen(w, h);
     const ctx = { pen, st: stageFor(pen, scene) };
     scene.steps.forEach((step, i) => {
+      if ((only !== undefined && i !== only) || !picked(step.id)) return;
       const state = settle(scene, { step: i, values, t: 0, narrow });
       note(`${step.id} settled`, win, [...layoutOfState(scene, state, w, h), ...crowdOfState(scene, state, w, h)], "");
     });
     for (const run of runsAt(runs, narrow)) {
       // the page keeps the spot each label stood at from frame to frame, so the frames are laid out the same way, from the picture the run starts from
       const kept = new Map<string, number>();
-      if (run.from) layoutOf(ctx, scene, run.from, kept);
-      run.frames.forEach((state, k) => {
+      let last: State | null = null;
+      run.play((state, k, prev) => {
+        if (k === 0 && prev) layoutOf(ctx, scene, prev, kept);
         if ((k + 1) % SAMPLE_EVERY === 0) note(run.name, win, layoutOfState(scene, state, w, h, kept), ` at ${Math.round((k + 1) * FRAME * 1000)} ms`);
         else layoutOf(ctx, scene, state, kept);
+        last = state;
       });
       // the picture the reader is left with after the run: the crowding of what stands still is held to the same rule as a settled step
-      note(`${run.name} end`, win, crowdOfState(scene, run.frames[run.frames.length - 1], w, h, kept), "");
+      note(`${run.name} end`, win, crowdOfState(scene, last as unknown as State, w, h, kept), "");
     }
   }
   return [...found.values()];
@@ -203,14 +243,13 @@ export function smoothProblems<Is extends Items>(scene: Scene<Is>, runs: Run[] =
   const linked = new Set(scene.links.map((l) => cellOf(l.item, l.prop)));
   const found = new Map<string, string>();
   for (const run of runs) {
-    let prev = run.from;
-    run.frames.forEach((state, k) => {
+    run.play((state, k, prev) => {
       if (prev) {
         for (const [key, cell] of Object.entries(state.cells)) {
           if (linked.has(key)) continue;
           const [item, prop] = [key.slice(0, key.lastIndexOf(".")), key.slice(key.lastIndexOf(".") + 1)];
           const before = prev.cells[key];
-          if (prop !== "alpha" && prev.cells[cellOf(item, "alpha")].v < HIDDEN) continue;
+          if (prop !== "alpha" && (alphaOf(prev, item) ?? 1) < HIDDEN) continue;
           const dt = Math.max(0, Math.min(state.t - prev.t, 0.1));
           const most = rateOf(prop) * dt * (1 + TOL) + TOL;
           const moved = Math.abs(cell.v - before.v);
@@ -219,19 +258,19 @@ export function smoothProblems<Is extends Items>(scene: Scene<Is>, runs: Run[] =
           }
         }
       }
-      prev = state;
     });
   }
   return [...found.values()];
 }
 
 /** a step entered again plays its cues again from its entry, and ends on the picture it ends on whichever way it was reached */
-export function replayProblems<Is extends Items>(scene: Scene<Is>): string[] {
+export function replayProblems<Is extends Items>(scene: Scene<Is>, only?: number): string[] {
   const values = actValues(scene);
   const linked = new Set(scene.links.map((l) => cellOf(l.item, l.prop)));
   const out: string[] = [];
   for (const narrow of scene.narrow ? [false, true] : [false]) {
     scene.steps.forEach((step, s) => {
+      if (only !== undefined && s !== only) return;
       const other = s > 0 ? s - 1 : s + 1;
       if (other >= scene.steps.length) return;
       let t = 0;
@@ -253,7 +292,9 @@ export function replayProblems<Is extends Items>(scene: Scene<Is>): string[] {
           const to = toOf(cue.to, values);
           // a cue that follows an earlier cue on the same value may well return to where the pose has it: an item that comes and goes within a step
           const follows = cues.some((o) => o !== cue && cellOf(o.item, o.prop) === key && o.at < cue.at);
-          if (now.age < cue.at && !seen.has(c) && !follows && now.cells[key].to === to && cue.at > 0) out.push(`replay ${step.id}: ${key} is already at the cue's value before ${cue.at} s`);
+          // while the step is entered the items that change wait, fading out or in, and hold the values of the step before: nothing is asked of them yet
+          const waiting = (now.moving?.length ?? 0) > 0;
+          if (now.age < cue.at && !seen.has(c) && !follows && !waiting && now.cells[key].to === to && cue.at > 0) out.push(`replay ${step.id}: ${key} is already at the cue's value before ${cue.at} s`);
           if (now.age >= cue.at + FRAME && !seen.has(c)) {
             seen.add(c);
             const last = [...cues].reverse().find((o) => cellOf(o.item, o.prop) === key && o.at <= now.age);
@@ -266,7 +307,7 @@ export function replayProblems<Is extends Items>(scene: Scene<Is>): string[] {
       for (const [key, cell] of Object.entries((state as unknown as State).cells)) {
         // an item that is not shown keeps the values it had, where no one sees them
         // and a linked value follows the picture, which is checked on its own
-        const shown = final.cells[cellOf(key.slice(0, key.lastIndexOf(".")), "alpha")].v >= HIDDEN && !linked.has(key);
+        const shown = (alphaOf(final, key.slice(0, key.lastIndexOf("."))) ?? 1) >= HIDDEN && !linked.has(key);
         if (shown && Math.abs(cell.v - final.cells[key].v) > TOL) {
           out.push(`replay ${step.id}: ${key} ends at ${cell.v} after a return, not ${final.cells[key].v}`);
           break;
@@ -285,19 +326,21 @@ export const runsAt = (runs: Run[], narrow: boolean) => runs.filter((run) => run
 
 /** the mean time of the engine's frame and the layout of its labels, in milliseconds, on the widest size, for every transition */
 export function frameProblems<Is extends Items>(scene: Scene<Is>, runs: Run[] = runsOf(scene)): string[] {
-  const { w, h } = SIZES[SIZES.length - 1];
+  const sizes = sizesOf(scene);
+  const { w, h } = sizes[sizes.length - 1];
   const pen = stubPen(w, h);
   const st = stageFor(pen, scene);
   const values = actValues(scene);
   const out: string[] = [];
   const timed = (run: Run) => {
-    let state = run.from;
+    let state = run.start();
+    const step = scene.steps.findIndex((s) => s.id === run.step);
     const start = performance.now();
-    run.frames.forEach((_, k) => {
-      state = advance(scene, state, { step: scene.steps.findIndex((s) => s.id === run.step), values, t: (k + 1) * FRAME, playing: true, narrow: run.narrow });
+    for (let k = 0; k < run.count; k += 1) {
+      state = advance(scene, state, { step, values, t: (k + 1) * FRAME, playing: true, narrow: run.narrow });
       layoutOf({ pen, st }, scene, state);
-    });
-    return (performance.now() - start) / run.frames.length;
+    }
+    return (performance.now() - start) / run.count;
   };
   for (let k = 0; k < WARM_RUNS; k += 1) if (runs[0]) timed(runs[0]);
   for (const run of runs) {

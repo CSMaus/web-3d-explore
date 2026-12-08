@@ -1,0 +1,1347 @@
+{
+  "page": {
+    "title": "La dérivée",
+    "question": "Le compteur de vitesse indique la vitesse à un instant donné : comment trouver cette vitesse alors que la distance parcourue par la voiture pendant cet instant est nulle ?",
+    "leads": "Cette page mène à la dérivée, nombre obtenu comme limite pour un moment donné, et à la dérivation, qui permet de trouver ce nombre à chaque moment où il existe.",
+    "where": "La méthode qui permet de calculer à quel rythme une quantité change à un instant s'appelle la dérivation. Son étude commence ici."
+  },
+  "steps": {
+    "dials": {
+      "lines": [
+        "Une voiture qui roule parcourt des mètres.",
+        "La longueur déjà parcourue s’appelle la distance parcourue.",
+        "L’appareil qui compte les mètres parcourus s’appelle l’odomètre.",
+        "Un autre appareil indique un nombre à chaque instant.",
+        "Ce nombre s’appelle la vitesse.",
+        "Cet appareil s’appelle le compteur de vitesse.",
+        "Que signifie exactement ce nombre ?"
+      ]
+    },
+    "cover": {
+      "lines": [
+        "Une voiture roule régulièrement et parcourt 20 mètres en 1 seconde.",
+        "Elle parcourt 40 mètres en 2 secondes.",
+        "Pour chacune de ces durées, la distance parcourue divisée par le temps donne 20.",
+        "Ce nombre indique combien de mètres la voiture parcourt en 1 seconde.",
+        "Ce nombre est sa vitesse.",
+        "Elle est de 20 mètres par seconde.",
+        "La lettre m désigne les mètres.",
+        "La lettre s désigne les secondes.",
+        "Le signe / indique une division.",
+        "m/s se lit « mètres par seconde ».",
+        "La vitesse est donc de 20 m/s."
+      ]
+    },
+    "kmh": {
+      "lines": [
+        "À 20 m/s, la voiture parcourt 20 mètres chaque seconde si elle roule régulièrement.",
+        "Une heure contient 60 minutes.",
+        "Chaque minute contient 60 secondes.",
+        "Une heure contient donc 3 600 secondes.",
+        "Si la voiture roule ainsi pendant toute une heure, elle parcourt 72 000 mètres.",
+        "Une longueur de 1 000 mètres s’appelle un kilomètre.",
+        "La voiture parcourt donc 72 kilomètres en une heure.",
+        "Quand la voiture roule régulièrement, le nombre de kilomètres qu’elle parcourt en une heure est sa vitesse en kilomètres par heure.",
+        "L’abréviation km désigne les kilomètres.",
+        "L’abréviation h désigne les heures.",
+        "km/h se lit « kilomètres par heure ».",
+        "Le compteur de vitesse indique donc 72 km/h pour cette même vitesse."
+      ]
+    },
+    "letters": {
+      "lines": [
+        "Après 1 seconde, la distance parcourue est de 20 mètres.",
+        "Après 2 secondes, la distance parcourue est de 40 mètres.",
+        "Après 3 secondes, la distance parcourue est de 60 mètres.",
+        "À chaque temps correspond une distance parcourue.",
+        "Pour éviter de répéter le mot « temps », on le désigne par la lettre t.",
+        "De même, la lettre s désigne la distance parcourue.",
+        "Dans « Temps en s », la lettre s désigne les secondes, et non la distance parcourue."
+      ]
+    },
+    "function": {
+      "lines": [
+        "Après 1 seconde, la distance parcourue est de 20 mètres.",
+        "Le signe = signifie « est égal à ».",
+        "Cette distance se note avec s suivi de 1 entre parenthèses, puis de = 20.",
+        "Après 2 secondes, la distance parcourue est de 40 mètres.",
+        "Cette distance se note avec s suivi de 2 entre parenthèses, puis de = 40.",
+        "Les parenthèses ne désignent pas une multiplication.",
+        "Elles contiennent le temps auquel correspond la distance parcourue.",
+        "De façon générale, s suivi de t entre parenthèses se lit « distance parcourue au temps t ».",
+        "Quand à chaque temps correspond une seule distance parcourue, on dit que la distance parcourue est une fonction du temps."
+      ]
+    },
+    "graph": {
+      "lines": [
+        "À partir de 0, avancer vers la droite jusqu’à 1 seconde, puis monter jusqu’à 20 mètres.",
+        "Placer un point à cet endroit.",
+        "Le temps se repère vers la droite et la distance parcourue vers le haut.",
+        "Chaque temps du tableau et la distance parcourue qui lui correspond donnent ainsi un point.",
+        "Ces points représentent la fonction de la distance parcourue par rapport au temps.",
+        "Cette représentation s’appelle le graphique de la fonction.",
+        "À chaque seconde, la distance parcourue augmente de 20 mètres.",
+        "Les points sont donc sur une même droite.",
+        "Pour mesurer à quel point la droite monte, on divise la montée par l’avancée vers la droite.",
+        "Le nombre obtenu s’appelle la pente de la droite.",
+        "Pour cette droite, une avancée de 1 seconde correspond à une montée de 20 mètres.",
+        "Sa pente est de 20 mètres par seconde."
+      ]
+    },
+    "faster": {
+      "lines": [
+        "Suivre la droite de la voiture à 30 m/s jusqu’au temps de 1 seconde.",
+        "Sa pente est de 30 mètres par seconde.",
+        "Cette droite est plus pentue que celle qui correspond à 20 m/s.",
+        "Pour une voiture qui roule à vitesse constante, la pente du graphique de la distance parcourue par rapport au temps est égale à sa vitesse."
+      ]
+    },
+    "brake": {
+      "lines": [
+        "Suivre les indications du compteur de vitesse de 0 à 4 secondes.",
+        "Le compteur de vitesse indique successivement 20, 15, 10, 5 puis 0 m/s.",
+        "La voiture diminue sa vitesse : elle freine.",
+        "Cette diminution de la vitesse s’appelle le freinage.",
+        "L’instrument qui indique la distance parcourue s’appelle l’odomètre.",
+        "À 0 seconde, l’odomètre indique 0 mètre.",
+        "À 1 seconde, il indique 17,5 mètres.",
+        "17,5 se lit « dix-sept et demi ».",
+        "Dans un nombre, une virgule suivie du seul chiffre 5 indique une moitié en plus.",
+        "Dans les nombres indiqués, le point joue le même rôle que la virgule.",
+        "À chaque seconde, l’indication de l’odomètre augmente successivement de 17,5, de 12,5, de 7,5 puis de 2,5 mètres.",
+        "À 4 secondes, l’odomètre indique 40 mètres.",
+        "La distance parcourue pendant chaque seconde est donc plus petite que pendant la seconde précédente.",
+        "Le graphique de la distance parcourue par rapport au temps se courbe et monte de moins en moins."
+      ]
+    },
+    "ask": {
+      "lines": [
+        "À 2 secondes, le compteur de vitesse indique 10 m/s.",
+        "Peut-on retrouver cette vitesse à partir des seules indications de l’odomètre ?",
+        "À 2 secondes, l’odomètre indique 30 mètres.",
+        "La méthode précédente donne 15 m/s en divisant la distance parcourue depuis le départ par le temps écoulé.",
+        "Ce nombre concerne tout le trajet depuis le départ.",
+        "La voiture roulait plus vite au début qu’à 2 secondes.",
+        "Le résultat de cette méthode n’est donc pas la vitesse à 2 secondes."
+      ]
+    },
+    "delta": {
+      "lines": [
+        "Repérer les moments 2 et 3 secondes.",
+        "Seule la distance parcourue entre ces deux moments est utilisée ici.",
+        "Entre ces deux moments, la distance parcourue augmente de 7,5 mètres.",
+        "Le temps augmente de 1 seconde.",
+        "Le signe Δ, lu « delta », placé devant la lettre d’une quantité, désigne sa valeur à la fin moins sa valeur au début.",
+        "Ainsi, Δs désigne le changement de distance parcourue entre ces deux moments.",
+        "Δt désigne le changement de temps entre ces deux moments.",
+        "La division de Δs par Δt donne 7,5 mètres par seconde.",
+        "Cela correspond à 7,5 mètres parcourus pendant 1 seconde.",
+        "La vitesse calculée ainsi sur un intervalle de temps s’appelle la vitesse moyenne sur cet intervalle.",
+        "Cette vitesse moyenne concerne l’intervalle de 2 à 3 secondes, et non le seul moment 2."
+      ]
+    },
+    "zero": {
+      "lines": [
+        "Reprendre l’intervalle de 2 à 3 secondes.",
+        "La vitesse moyenne de 7,5 m/s n’est pas la vitesse de 10 m/s au moment 2.",
+        "La voiture a ralenti pendant cette seconde.",
+        "Pour mieux approcher la vitesse au moment 2, il faut prendre un intervalle de temps plus court.",
+        "Mais un intervalle de 0 seconde ne convient pas.",
+        "En 0 seconde, la distance parcourue est de 0 mètre.",
+        "Pour faire la division, il faudrait trouver un nombre qui, multiplié par 0, donne 0.",
+        "Tous les nombres donnent 0 quand on les multiplie par 0.",
+        "Cette division n’a donc pas une seule réponse."
+      ]
+    },
+    "shorter": {
+      "lines": [
+        "Prendre un intervalle de temps court, mais non nul, après le moment 2.",
+        "Partager 1 seconde en 10 durées égales.",
+        "Chacune de ces durées est un dixième de seconde.",
+        "Un dixième de seconde s’écrit 0,1 seconde.",
+        "L’appareil qui compte les mètres parcourus s’appelle l’odomètre.",
+        "Pendant les 0,1 seconde qui suivent le moment 2, l’indication de l’odomètre augmente de 0,975 mètre.",
+        "Pour calculer la vitesse moyenne en mètres par seconde, la distance parcourue pendant cet intervalle est multipliée par 10.",
+        "La vitesse moyenne sur cet intervalle est de 9,75 m/s.",
+        "Partager un dixième de seconde en 10 durées égales.",
+        "Chacune de ces durées est un centième de seconde.",
+        "Un centième de seconde s’écrit 0,01 seconde.",
+        "Il y a 100 centièmes de seconde dans 1 seconde.",
+        "Pendant les 0,01 seconde qui suivent le moment 2, l’indication de l’odomètre augmente de 0,09975 mètre.",
+        "Pour calculer la vitesse moyenne en mètres par seconde, la distance parcourue pendant cet intervalle est multipliée par 100.",
+        "La vitesse moyenne sur cet intervalle est de 9,975 m/s."
+      ]
+    },
+    "before": {
+      "lines": [
+        "Prendre des intervalles qui se terminent au moment 2.",
+        "Pendant la dernière seconde avant le moment 2, la vitesse moyenne est de 12,5 m/s.",
+        "Pendant les 0,1 seconde qui précèdent le moment 2, la vitesse moyenne est de 10,25 m/s.",
+        "Pendant les 0,01 seconde qui précèdent le moment 2, la vitesse moyenne est de 10,025 m/s.",
+        "Pour ces intervalles, la vitesse moyenne est supérieure à la vitesse au moment 2."
+      ]
+    },
+    "squeeze": {
+      "lines": [
+        "Choisir une valeur non nulle avec la commande « Distance à 10 ».",
+        "Quand les intervalles commençant au moment 2 raccourcissent, les vitesses moyennes augmentent.",
+        "Elles restent inférieures à 10 m/s.",
+        "Quand les intervalles se terminant au moment 2 raccourcissent, les vitesses moyennes diminuent.",
+        "Elles restent supérieures à 10 m/s.",
+        "Le nombre 10 est donc toujours entre ces vitesses moyennes.",
+        "Quelle que soit la distance à 10 choisie, un intervalle commençant au moment 2 donne une vitesse moyenne dont la distance à 10 est plus petite.",
+        "Il en va de même pour un intervalle se terminant au moment 2.",
+        "Ces vitesses moyennes peuvent ainsi être aussi près de 10 m/s que l’on veut.",
+        "Aucune de ces vitesses moyennes n’est égale à 10 m/s."
+      ]
+    },
+    "limit": {
+      "lines": [
+        "Faire diminuer la durée Δt sans lui donner la valeur 0.",
+        "La vitesse moyenne Δs ÷ Δt peut alors être aussi près de 10 m/s que l’on veut.",
+        "Le nombre dont des valeurs peuvent être aussi près que l’on veut s’appelle leur limite.",
+        "Dans la formule, « lim » est une abréviation du mot latin « limes », qui signifie « frontière ».",
+        "La flèche se lit « tend vers ».",
+        "Elle indique que Δt peut être aussi près de 0 que l’on veut sans être égal à 0.",
+        "La limite de Δs ÷ Δt quand Δt tend vers 0 est 10 m/s."
+      ]
+    },
+    "derivative": {
+      "lines": [
+        "Au moment 2, le compteur de vitesse indique 10 m/s.",
+        "La limite trouvée s’appelle la dérivée de la distance parcourue par rapport au temps au moment 2.",
+        "Cette dérivée se note ds/dt.",
+        "La notation ds/dt se lit « dérivée de s par rapport à t ».",
+        "La lettre d rappelle le signe Δ.",
+        "« Par rapport au temps » signifie que la variation de la distance parcourue est divisée par la variation du temps.",
+        "Dans cette notation, le temps t se trouve sous la barre de fraction.",
+        "La notation ds/dt ne désigne pas une fraction de deux nombres.",
+        "Elle désigne la limite des fractions Δs ÷ Δt quand Δt tend vers 0.",
+        "La dérivée au moment 2 vaut 10 m/s : elle donne la vitesse indiquée par le compteur de vitesse."
+      ]
+    },
+    "again": {
+      "lines": [
+        "Au moment 1, le compteur de vitesse indique 15 m/s.",
+        "Dans les nombres du tableau, le point sépare les unités des parties d’une unité.",
+        "Dans le texte, la virgule joue le même rôle.",
+        "Pour les intervalles commençant au moment 1, la vitesse moyenne passe de 12,5 à 14,75 m/s quand leur durée diminue.",
+        "Pour les intervalles se terminant au moment 1, la vitesse moyenne passe de 17,5 à 15,25 m/s quand leur durée diminue.",
+        "Dans les deux cas, la vitesse moyenne peut être aussi près de 15 m/s que l’on veut.",
+        "Sa limite quand Δt tend vers 0 est 15 m/s.",
+        "La dérivée de la distance parcourue par rapport au temps vaut donc 15 m/s au moment 1.",
+        "La même méthode permet de trouver la vitesse à d’autres moments, lorsque la limite existe."
+      ]
+    },
+    "every": {
+      "lines": [
+        "Au moment 0, la dérivée de la distance parcourue par rapport au temps vaut 20 m/s.",
+        "Aux moments 1 et 2, elle vaut 15 m/s et 10 m/s.",
+        "Aux moments 3 et 4, elle vaut 5 m/s et 0 m/s.",
+        "Ces dérivées donnent la vitesse à chaque moment.",
+        "Elles forment une nouvelle fonction.",
+        "Son graphique s’appelle le graphique de la vitesse.",
+        "Former une nouvelle fonction en trouvant la dérivée d’une fonction à chaque moment s’appelle la dérivation.",
+        "Le compteur de vitesse électronique ne trouve pas de limite.",
+        "Il divise la distance parcourue pendant un intervalle de temps très court par la durée de cet intervalle.",
+        "Il obtient ainsi une vitesse moyenne très proche de la dérivée."
+      ]
+    },
+    "tangent": {
+      "lines": [
+        "À partir de 2 sur l’axe du temps, monter jusqu’au graphique.",
+        "De ce point, aller horizontalement jusqu’à l’axe de la distance parcourue.",
+        "Sur cet axe, la distance parcourue au moment 2 se lit : 30 m.",
+        "La pente de la droite passant par le point du moment 2 et par un point d’un autre moment du graphique vaut Δs ÷ Δt.",
+        "Quand le point de l’autre moment se rapproche du point du moment 2, cette droite tourne.",
+        "Sa position peut alors être aussi près que l’on veut d’une position fixe.",
+        "La droite dans cette position fixe s’appelle la tangente au graphique au point du moment 2.",
+        "La dérivée de la distance parcourue par rapport au temps au moment 2 est égale à la pente de cette tangente.",
+        "Elle vaut 10 m/s."
+      ]
+    },
+    "notations": {
+      "lines": [
+        "Repérer ds/dt.",
+        "Dans cette écriture, la grandeur par rapport à laquelle la dérivée est prise est indiquée en bas.",
+        "Ici, t désigne le temps.",
+        "Une écriture de cette forme peut aussi servir pour une dérivée par rapport à la distance parcourue.",
+        "La lettre du bas désigne alors la distance parcourue.",
+        "Un petit trait placé après s indique la dérivée de la fonction s.",
+        "Ce trait s’appelle un prime.",
+        "L’écriture s′ se lit « s prime ».",
+        "Elle s’appelle l’écriture avec un prime.",
+        "Elle est plus courte que ds/dt.",
+        "Elle donne la dérivée par rapport à la grandeur dont dépend la fonction.",
+        "Elle ne précise pas cette grandeur.",
+        "Un point placé au-dessus de s indique la dérivée de s par rapport au temps.",
+        "L’écriture ṡ se lit « s point ».",
+        "Elle s’appelle l’écriture avec un point.",
+        "Ce point ne s’utilise pas pour une dérivée par rapport à une autre grandeur.",
+        "Sans savoir ce que désignent les lettres, seul le point indique que la dérivée est par rapport au temps.",
+        "Le signe = se lit « égal » et indique que ce qui est écrit de chaque côté a la même valeur.",
+        "Une écriture avec ce signe et une grandeur à trouver s’appelle une équation.",
+        "Les équations de la suite utilisent l’écriture avec un point et des écritures comme ds/dt.",
+        "L’écriture avec un prime apparaît plus bas sur cette page."
+      ]
+    },
+    "accel": {
+      "lines": [
+        "Relever la vitesse aux moments 0 et 1.",
+        "Au moment 0, la vitesse est de 20 m/s.",
+        "Au moment 1, elle est de 15 m/s.",
+        "La vitesse a donc diminué de 5 m/s en 1 s.",
+        "Le signe − se lit « moins » et indique qu’un nombre est inférieur à 0.",
+        "Pour une variation de vitesse, un nombre inférieur à 0 signifie que la vitesse diminue.",
+        "Sur cet intervalle, la variation de vitesse est donc de −5 m/s.",
+        "Au moment 0,5, la vitesse est de 17,5 m/s.",
+        "Dans 17,5, le chiffre après la virgule indique 0,5.",
+        "En 0,5 s, la vitesse a diminué de 2,5 m/s.",
+        "Dans 2,5, le chiffre après la virgule indique aussi 0,5.",
+        "La diminution de 2,5 m/s correspond donc à 2 m/s et 0,5 m/s.",
+        "La variation de vitesse sur cet intervalle est de −2,5 m/s.",
+        "Rapportée à 1 s, elle est de −5 m/s.",
+        "La vitesse est elle aussi une fonction du temps.",
+        "Sa variation rapportée à 1 s vaut −5 m/s sur tout intervalle de temps.",
+        "Quand la durée de l’intervalle est aussi près de 0 s que l’on veut, cette valeur reste égale à −5 m/s par seconde.",
+        "Sa limite est donc −5 m/s par seconde.",
+        "La vitesse peut être dérivée par rapport au temps de la même façon que la distance parcourue.",
+        "La dérivée de la vitesse par rapport au temps s’appelle l’accélération.",
+        "L’écriture dv/dt se lit « dé vé sur dé té » et désigne cette dérivée.",
+        "Dans cette écriture, v désigne la vitesse.",
+        "L’accélération vaut donc −5 mètres par seconde par seconde.",
+        "Le signe moins indique que la vitesse diminue."
+      ]
+    },
+    "three": {
+      "lines": [
+        "Observer les graphiques de la voiture qui freine.",
+        "Pendant le freinage, la pente du graphique de la distance parcourue diminue.",
+        "Le graphique de la distance parcourue se courbe donc.",
+        "La dérivation de la distance parcourue par rapport au temps donne la vitesse.",
+        "La vitesse diminue régulièrement.",
+        "Son graphique est donc une droite descendante.",
+        "La dérivation de la vitesse par rapport au temps donne l’accélération.",
+        "L’unité m/s² signifie « mètres par seconde par seconde ».",
+        "Dans cette écriture, le petit 2 indique que l’on divise 2 fois par une durée en secondes.",
+        "Pendant ce freinage, l’accélération reste égale à −5 m/s².",
+        "Son graphique est donc une droite horizontale.",
+        "Chaque graphique sous un autre s’obtient en dérivant par rapport au temps la grandeur représentée juste au-dessus.",
+        "L’accélération est ainsi la dérivée de la dérivée de la distance parcourue par rapport au temps.",
+        "Cette dérivée d’une dérivée s’appelle la dérivée seconde de la distance parcourue par rapport au temps.",
+        "Choisir « Accélération de la voiture ».",
+        "À chaque seconde, la vitesse de la voiture augmente de 3 m/s.",
+        "Son accélération vaut donc 3 m/s².",
+        "Dans un train qui roule à vitesse constante, le corps ne ressent pas la vitesse.",
+        "En revanche, il ressent le freinage.",
+        "C’est l’accélération que le corps ressent."
+      ]
+    },
+    "slope": {
+      "lines": [
+        "Observer le graphique de la hauteur.",
+        "La route monte régulièrement.",
+        "Pour 100 m parcourus horizontalement, elle monte de 10 m.",
+        "Pour chaque mètre parcouru horizontalement, elle monte donc de 0,1 m.",
+        "Ce nombre s’appelle la pente de la route.",
+        "Le signe % se lit « pour cent » et signifie « pour 100 ».",
+        "Sur un panneau routier, 10 % indique que la route monte de 10 m pour 100 m parcourus horizontalement.",
+        "La hauteur peut être dérivée par rapport à la distance horizontale.",
+        "Sa dérivée est alors égale à la pente de la route.",
+        "La dérivation ne se fait donc pas seulement par rapport au temps."
+      ]
+    },
+    "hill": {
+      "lines": [
+        "Observer la hauteur au repère 100 m.",
+        "La pente de la colline varie selon l’endroit.",
+        "La hauteur dépend de la distance horizontale.",
+        "La lettre x désigne la distance horizontale.",
+        "La lettre h désigne la hauteur.",
+        "La hauteur est une fonction de x.",
+        "Cette fonction se note avec h suivi de x entre parenthèses.",
+        "Cette notation se lit « h de x ».",
+        "Sur un intervalle, la pente est la variation de hauteur divisée par la longueur horizontale.",
+        "Après le repère 100 m, les pentes des intervalles indiqués sont 0,15, 0,105 et 0,1005.",
+        "Avant le repère 100 m, elles sont 0,05, 0,095 et 0,0995.",
+        "Dans chaque sens, ces intervalles raccourcissent dans l’ordre indiqué.",
+        "En prenant des intervalles assez courts, leurs pentes peuvent être aussi près de 0,1 que l’on veut, avant comme après 100 m.",
+        "Leur limite est donc 0,1.",
+        "Cette limite est la pente au repère 100 m.",
+        "Elle est aussi la dérivée de la hauteur par rapport à la distance horizontale.",
+        "Cette dérivée se note dh/dx et se lit « dérivée de h par rapport à x ».",
+        "Ici, h′ désigne aussi la dérivée de h par rapport à la distance horizontale.",
+        "Le temps n’intervient pas dans cette dérivée."
+      ]
+    },
+    "corner": {
+      "lines": [
+        "Observer le graphique de la hauteur du ballon par rapport au temps.",
+        "Le ballon heurte le sol.",
+        "Le choc est supposé ne durer aucun temps.",
+        "Avant le choc, le ballon descend à 3 m/s.",
+        "Une vitesse de 3 m/s correspond à 3 mètres parcourus en 1 seconde.",
+        "Après le choc, le ballon monte à 3 m/s.",
+        "Le signe − indique une diminution de hauteur.",
+        "Sur un intervalle, la vitesse moyenne du ballon est la variation de sa hauteur divisée par la durée de l’intervalle.",
+        "Cette vitesse moyenne est aussi la pente entre les points du graphique qui marquent les extrémités de l’intervalle.",
+        "Pour des intervalles assez courts qui se terminent au choc, les vitesses moyennes peuvent être aussi près de −3 m/s que l’on veut.",
+        "Pour des intervalles assez courts qui commencent au choc, elles peuvent être aussi près de 3 m/s que l’on veut.",
+        "Aucun nombre ne peut être la limite de ces vitesses moyennes à la fois avant et après le choc.",
+        "La dérivée de la hauteur par rapport au temps n’existe donc pas au moment du choc.",
+        "À cet endroit, le graphique change brusquement de direction.",
+        "Un tel endroit du graphique s’appelle un point anguleux."
+      ]
+    },
+    "back": {
+      "lines": [
+        "Observer le compteur de vitesse et le compteur de distance.",
+        "La vitesse est connue à chaque instant.",
+        "Il s’agit de trouver la distance parcourue.",
+        "À vitesse constante, la distance parcourue est égale à la vitesse multipliée par la durée.",
+        "Au début du freinage, la vitesse est de 20 m/s.",
+        "Pendant les 4 s de freinage, elle diminue.",
+        "Prendre 20 m/s pour toute cette durée donne 80 m.",
+        "Le compteur de distance indique pourtant 40 m.",
+        "Il faut donc tenir compte de la baisse de vitesse pour trouver la distance parcourue."
+      ]
+    },
+    "sums": {
+      "lines": [
+        "Observer les intervalles de 1 s pendant les 4 s de freinage.",
+        "Sur chaque intervalle, la distance parcourue est calculée en supposant la vitesse constante.",
+        "En prenant la vitesse du début de chaque intervalle, on trouve 50 m au total.",
+        "Ce total est trop grand, car la vitesse diminue pendant chaque intervalle.",
+        "En prenant la vitesse de la fin de chaque intervalle, on trouve 30 m au total.",
+        "Ce total est trop petit, car la vitesse diminue pendant chaque intervalle.",
+        "Réduire de moitié les durées avec la commande « Réduire de moitié les durées ».",
+        "Les deux calculs donnent alors 45 m et 35 m.",
+        "Réduire encore de moitié les durées.",
+        "Ici, une virgule suivie du seul chiffre 5 indique une moitié de mètre.",
+        "Les deux calculs donnent alors 42,5 m et 37,5 m.",
+        "La distance parcourue, 40 m, reste toujours entre les deux résultats.",
+        "En réduisant assez les durées, chacun des deux résultats peut être aussi près de 40 m que l’on veut.",
+        "La distance parcourue est donc la limite de chacun des deux résultats.",
+        "Cette façon de trouver la distance parcourue à partir de la vitesse au cours du temps s’appelle l’intégration.",
+        "L’intégration est l’opération inverse de la dérivation.",
+        "L’intégration donne seulement la distance parcourue pendant les 4 s de freinage.",
+        "Pour obtenir la nouvelle indication du compteur de distance, il faut ajouter cette distance à son indication au début du freinage."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Observer la quantité de médicament au cours du temps.",
+        "La quantité de médicament dans le sang est une fonction du temps.",
+        "Sa dérivée par rapport au temps décrit la variation de cette quantité à chaque instant.",
+        "Une règle peut indiquer comment la dérivée d’une fonction dépend de cette fonction.",
+        "La fonction elle-même peut alors être inconnue.",
+        "Une telle règle s’appelle une équation différentielle.",
+        "Dans l’exemple de la page suivante, la vitesse d’élimination du médicament dépend de la quantité qui reste dans le sang."
+      ]
+    }
+  },
+  "labels": {
+    "ctlbrake": "Freinage de la voiture",
+    "ctlspeedup": "Accélération de la voiture",
+    "unit.m": "m",
+    "unit.s": "s",
+    "unit.ms": "m/s",
+    "unit.kmh": "km/h",
+    "odo.name": "Odomètre",
+    "speedo.name": "Compteur de vitesse",
+    "row.t": "Temps s",
+    "row.s": "Distance parcourue m",
+    "axis.time": "Temps en s",
+    "axis.path": "Distance parcourue m",
+    "axis.speed": "Vitesse m/s",
+    "axis.accel": "Accélération m/s²",
+    "axis.dist": "Distance horizontale m",
+    "axis.height": "Hauteur m",
+    "steep": "Pente",
+    "car.steady": "20 m/s",
+    "col.moment": "Temps en s",
+    "col.odo": "Odomètre, m",
+    "col.speedo": "Vitesse m/s",
+    "col.gap": "Durée s",
+    "col.change": "Distance parcourue m",
+    "col.rate": "Vitesse moyenne m/s",
+    "col.vchange": "Variation de vitesse m/s",
+    "col.vrate": "Accélération m/s²",
+    "col.xgap": "Longueur horizontale m",
+    "col.hchange": "Variation de hauteur m",
+    "col.hrate": "Pente",
+    "side.after": "Intervalles commençant à l’instant 2",
+    "side.before": "Intervalles se terminant à 2",
+    "side.after1": "Intervalles commençant au moment 1",
+    "side.before1": "Intervalles se terminant à 1",
+    "side.fwd": "Intervalles après 100",
+    "side.back": "Intervalles avant le repère 100",
+    "lim.name": "Limite",
+    "by.time": "dérivée par rapport au temps",
+    "diff.name": "Dérivation",
+    "tangent.name": "Tangente",
+    "note.frac": "ds/dt : limite de Δs/Δt quand Δt tend à s’annuler, et non fraction de nombres",
+    "note.prime": "Dérivée par rapport à la variable dont dépend la fonction, non précisée dans la notation",
+    "note.dot": "Dérivée par rapport au temps uniquement",
+    "grade.name": "Pente",
+    "kink.name": "Point anguleux",
+    "amount.axis": "Quantité de médicament",
+    "leave.rate": "Vitesse d'élimination",
+    "near": "Distance à 10",
+    "which": "Freinage ou accélération",
+    "halve": "Réduire de moitié les durées",
+    "exp.steady": "Vitesse constante",
+    "exp.brake": "Freinage de la voiture",
+    "exp.speedup": "Accélération de la voiture",
+    "answer": "Le compteur de vitesse indique la vitesse de la voiture à cet instant.",
+    "exp.intro": "Évolution de la vitesse et vitesse initiale",
+    "exp.start": "Vitesse au départ en m/s",
+    "exp.moment": "Instant en s",
+    "exp.way": "Distance parcourue en m en fonction du temps en s",
+    "exp.rate": "Vitesse m/s à la verticale, temps en s à l’horizontale - ligne verticale : même instant sur les deux graphiques",
+    "exp.read": "À {{t}} s, le compteur de vitesse indique {{v}} m/s et la distance parcourue est de {{s}} m.",
+    "car.fast": "Voiture à 30 m/s"
+  },
+  "explanations": {
+    "graph-97701b": {
+      "step": "graph",
+      "label": "La droite",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Placer un point pour un temps et la distance parcourue correspondante."
+        },
+        {
+          "kind": "say",
+          "text": "Le temps se repère vers la droite."
+        },
+        {
+          "kind": "say",
+          "text": "La distance parcourue se repère vers le haut."
+        },
+        {
+          "kind": "say",
+          "text": "La vitesse de la voiture reste la même."
+        },
+        {
+          "kind": "say",
+          "text": "Pendant des durées égales, la voiture parcourt des distances égales."
+        },
+        {
+          "kind": "say",
+          "text": "Les points correspondant à tous les temps forment une ligne."
+        },
+        {
+          "kind": "say",
+          "text": "La pente de cette ligne reste la même."
+        },
+        {
+          "kind": "say",
+          "text": "La ligne garde donc la même direction."
+        },
+        {
+          "kind": "say",
+          "text": "Une droite est une ligne qui ne tourne pas."
+        }
+      ]
+    },
+    "brake-142fe8": {
+      "step": "brake",
+      "label": "Notation de vitesse",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer le compteur de vitesse pendant le freinage."
+        },
+        {
+          "kind": "say",
+          "text": "À 0 seconde, il indique 20."
+        },
+        {
+          "kind": "say",
+          "text": "Si la voiture gardait cette vitesse pendant 1 seconde, elle parcourrait 20 mètres."
+        },
+        {
+          "kind": "say",
+          "text": "Pour noter cette vitesse, « m » désigne le mètre."
+        },
+        {
+          "kind": "say",
+          "text": "Dans cette notation, « s » désigne la seconde."
+        },
+        {
+          "kind": "say",
+          "text": "Le signe « / » s’appelle la barre."
+        },
+        {
+          "kind": "say",
+          "text": "Dans cette notation, la barre sépare les deux lettres."
+        },
+        {
+          "kind": "say",
+          "text": "Elle signifie « par »."
+        },
+        {
+          "kind": "say",
+          "text": "La notation « m/s » se lit « mètres par seconde »."
+        }
+      ]
+    },
+    "shorter-9c6848": {
+      "step": "shorter",
+      "label": "Écriture à virgule",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer l’odomètre pendant un intervalle court, mais non nul, après le moment où la voiture ralentit."
+        },
+        {
+          "kind": "say",
+          "text": "Pour chacun des intervalles déjà considérés, la distance parcourue s’écrit avec une virgule."
+        },
+        {
+          "kind": "say",
+          "text": "La vitesse moyenne calculée pour chacun de ces intervalles s’écrit aussi avec une virgule."
+        },
+        {
+          "kind": "say",
+          "text": "Quand une virgule sépare les unités entières des parts d’unité dans un nombre, on parle d’écriture à virgule."
+        },
+        {
+          "kind": "say",
+          "text": "La partie avant la virgule donne le nombre d’unités entières."
+        },
+        {
+          "kind": "say",
+          "text": "Le premier chiffre après la virgule donne le nombre de dixièmes d’unité."
+        },
+        {
+          "kind": "say",
+          "text": "Le chiffre suivant donne le nombre de centièmes d’unité."
+        },
+        {
+          "kind": "say",
+          "text": "Chaque rang suivant compte des parts obtenues en partageant chaque part du rang précédent en dix parts égales."
+        },
+        {
+          "kind": "say",
+          "text": "Dans une écriture à virgule, la partie avant la virgule donne les unités entières ; après la virgule, les chiffres indiquent les dixièmes, les centièmes, puis des parts dix fois plus petites à chaque rang."
+        }
+      ]
+    },
+    "squeeze-56d64a": {
+      "step": "squeeze",
+      "label": "Distance à 10",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer les vitesses moyennes affichées pour les intervalles qui commencent au moment 2."
+        },
+        {
+          "kind": "say",
+          "text": "Elles passent par 7,5 m/s, 9,75 m/s et 9,975 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Ces valeurs augmentent."
+        },
+        {
+          "kind": "say",
+          "text": "Observer les vitesses moyennes affichées pour les intervalles qui se terminent au moment 2."
+        },
+        {
+          "kind": "say",
+          "text": "Elles passent par 12,5 m/s, 10,25 m/s et 10,025 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Ces valeurs diminuent."
+        },
+        {
+          "kind": "say",
+          "text": "Le nombre 10 reste entre les valeurs des deux séries."
+        },
+        {
+          "kind": "say",
+          "text": "Pour des intervalles plus courts, ces vitesses moyennes peuvent être aussi près de 10 m/s que l’on veut."
+        },
+        {
+          "kind": "say",
+          "text": "Aucune de ces vitesses moyennes n’est égale à 10 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Le nombre qui mesure ce qui sépare une vitesse moyenne de 10 m/s s’appelle sa distance à 10."
+        },
+        {
+          "kind": "say",
+          "text": "Pour trouver ce nombre, écrire la plus grande des deux valeurs au-dessus de la plus petite."
+        },
+        {
+          "kind": "say",
+          "text": "Si une valeur n’a pas de virgule, en écrire une après sa partie entière."
+        },
+        {
+          "kind": "say",
+          "text": "Ajouter des zéros à la fin de la partie après chaque virgule jusqu’à ce que les deux valeurs aient autant de chiffres après la virgule."
+        },
+        {
+          "kind": "say",
+          "text": "Ces zéros ne changent pas les valeurs."
+        },
+        {
+          "kind": "say",
+          "text": "Supprimer les virgules pour obtenir deux nombres entiers."
+        },
+        {
+          "kind": "say",
+          "text": "Ces entiers comptent tous deux des parts de même taille."
+        },
+        {
+          "kind": "say",
+          "text": "Soustraire le plus petit entier du plus grand."
+        },
+        {
+          "kind": "say",
+          "text": "Le résultat compte les parts qui séparent les deux valeurs."
+        },
+        {
+          "kind": "say",
+          "text": "Si le résultat n’a pas assez de chiffres pour en laisser autant après la virgule que dans chaque valeur complétée et en garder au moins un avant, ajouter des zéros à sa gauche."
+        },
+        {
+          "kind": "say",
+          "text": "Placer la virgule dans le résultat pour laisser à sa droite autant de chiffres que dans chaque valeur complétée."
+        },
+        {
+          "kind": "say",
+          "text": "La virgule remet le résultat dans la même unité que les valeurs de départ."
+        },
+        {
+          "kind": "say",
+          "text": "La distance d’une vitesse moyenne à 10 m/s se calcule en soustrayant la plus petite des deux valeurs de la plus grande."
+        }
+      ]
+    },
+    "again-142fe8": {
+      "step": "again",
+      "label": "Unité de vitesse",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Au moment 1, le compteur de vitesse indique 15 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Pour exprimer une vitesse, un nombre seul ne suffit pas."
+        },
+        {
+          "kind": "say",
+          "text": "Il faut préciser ce que le nombre indique."
+        },
+        {
+          "kind": "say",
+          "text": "Cette précision s’appelle une unité de vitesse."
+        },
+        {
+          "kind": "say",
+          "text": "Si cette vitesse reste constante, le nombre indique combien de mètres sont parcourus par seconde."
+        },
+        {
+          "kind": "say",
+          "text": "« m/s » signifie mètres par seconde : c’est une unité de vitesse."
+        }
+      ]
+    },
+    "again-f7461e": {
+      "step": "again",
+      "label": "Nombres décimaux",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Au moment 1, le compteur de vitesse indique 15 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Pour les intervalles commençant au moment 1, la vitesse moyenne prend les valeurs 12,5 et 14,75 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Pour les intervalles se terminant au moment 1, la vitesse moyenne prend les valeurs 17,5 et 15,25 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Quand les intervalles raccourcissent, la limite de ces vitesses moyennes vaut 15 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Les nombres comme 12,5 et 14,75, qui associent des unités et des parts d’unité, sont des nombres décimaux."
+        },
+        {
+          "kind": "say",
+          "text": "Dans ces nombres, la virgule sépare les unités des parts d’unité."
+        },
+        {
+          "kind": "say",
+          "text": "Un point peut aussi séparer les unités des parts d’unité."
+        },
+        {
+          "kind": "say",
+          "text": "Une unité peut être divisée en 10 parts égales."
+        },
+        {
+          "kind": "say",
+          "text": "Dans 12,5, le chiffre après la virgule indique combien de ces parts s’ajoutent aux unités."
+        },
+        {
+          "kind": "say",
+          "text": "Une unité peut aussi être divisée en 100 parts égales."
+        },
+        {
+          "kind": "say",
+          "text": "Ces parts sont plus petites que celles d’une unité divisée en 10 parts égales."
+        },
+        {
+          "kind": "say",
+          "text": "Dans 14,75, le chiffre juste après la virgule indique combien de parts de l’unité divisée en 10 s’ajoutent aux unités."
+        },
+        {
+          "kind": "say",
+          "text": "Le chiffre suivant indique combien de parts de l’unité divisée en 100 s’ajoutent à ces parts."
+        },
+        {
+          "kind": "say",
+          "text": "Après la virgule ou le point, le premier chiffre compte des parts d’une unité divisée en 10 parts égales et le deuxième des parts d’une unité divisée en 100 parts égales."
+        }
+      ]
+    },
+    "every-d09462": {
+      "step": "every",
+      "label": "La dérivation",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer le compteur de vitesse et le compteur de distance parcourue."
+        },
+        {
+          "kind": "say",
+          "text": "À chaque moment correspond une distance parcourue."
+        },
+        {
+          "kind": "say",
+          "text": "Une association qui donne une valeur pour chaque valeur de départ s'appelle une fonction."
+        },
+        {
+          "kind": "say",
+          "text": "Ici, la fonction de départ associe à chaque moment la distance parcourue."
+        },
+        {
+          "kind": "say",
+          "text": "Dans ce trajet, la dérivée de la distance parcourue par rapport au temps donne la vitesse à chaque moment."
+        },
+        {
+          "kind": "say",
+          "text": "Au moment 0, la vitesse vaut 20 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Au moment 1, elle vaut 15 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Au moment 2, elle vaut 10 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Au moment 3, elle vaut 5 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Au moment 4, elle vaut 0 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Trouver la dérivée à chaque moment permet ainsi de former une nouvelle fonction."
+        },
+        {
+          "kind": "say",
+          "text": "Cette action s'appelle la dérivation."
+        },
+        {
+          "kind": "say",
+          "text": "La nouvelle fonction est aussi appelée la dérivée de la fonction de départ."
+        },
+        {
+          "kind": "say",
+          "text": "Un compteur de vitesse électronique ne cherche pas de limite."
+        },
+        {
+          "kind": "say",
+          "text": "Il divise la distance parcourue pendant un très court intervalle de temps par la durée de cet intervalle."
+        },
+        {
+          "kind": "say",
+          "text": "Il obtient ainsi une vitesse très proche de la dérivée."
+        },
+        {
+          "kind": "say",
+          "text": "Une fonction associe une valeur à chaque valeur de départ : ici, la fonction de départ associe à chaque moment la distance parcourue, et la nouvelle fonction lui associe la vitesse."
+        }
+      ]
+    },
+    "tangent-53e509": {
+      "step": "tangent",
+      "label": "Δs",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Repérer le point du moment 2 et le point d’un moment après 2."
+        },
+        {
+          "kind": "say",
+          "text": "Tracer la droite passant par ces points."
+        },
+        {
+          "kind": "say",
+          "text": "Soustraire la distance parcourue au moment 2 de celle parcourue à l’autre moment."
+        },
+        {
+          "kind": "say",
+          "text": "Diviser cette différence par la durée qui sépare les moments donne la pente de la droite."
+        },
+        {
+          "kind": "say",
+          "text": "Δs est la différence entre les distances parcourues aux deux moments, et Δt est la durée qui sépare ces moments."
+        }
+      ]
+    },
+    "notations-ba0a8f": {
+      "step": "notations",
+      "label": "Distance parcourue",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Repérer les écritures s′, ṡ et ds/dt."
+        },
+        {
+          "kind": "say",
+          "text": "Ici, ces écritures désignent la même dérivée par rapport au temps."
+        },
+        {
+          "kind": "say",
+          "text": "Cette dérivée est celle de la distance parcourue."
+        },
+        {
+          "kind": "say",
+          "text": "La lettre s désigne la distance parcourue."
+        }
+      ]
+    },
+    "notations-859696": {
+      "step": "notations",
+      "label": "Lettre t",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer l’aiguille d’une horloge."
+        },
+        {
+          "kind": "say",
+          "text": "Son mouvement permet de suivre le temps."
+        },
+        {
+          "kind": "say",
+          "text": "Dans l’écriture ds/dt, la lettre après la barre indique la grandeur par rapport à laquelle la dérivée est prise."
+        },
+        {
+          "kind": "say",
+          "text": "La lettre t désigne le temps."
+        }
+      ]
+    },
+    "notations-d09462": {
+      "step": "notations",
+      "label": "Fonction",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Repérer s′ parmi les écritures ds/dt, ṡ et s′."
+        },
+        {
+          "kind": "say",
+          "text": "L’écriture s′ désigne la dérivée de s par rapport à la grandeur dont s dépend."
+        },
+        {
+          "kind": "say",
+          "text": "Elle est plus courte que ds/dt."
+        },
+        {
+          "kind": "say",
+          "text": "Elle ne précise pas cette grandeur."
+        },
+        {
+          "kind": "say",
+          "text": "L’écriture ṡ désigne la dérivée de s par rapport au temps."
+        },
+        {
+          "kind": "say",
+          "text": "Dans les équations qui suivent, les écritures ds/dt et ṡ sont utilisées."
+        },
+        {
+          "kind": "say",
+          "text": "Une fonction associe à chaque valeur d’une grandeur une valeur d’une autre grandeur ; ici, s associe à chaque instant la distance parcourue à cet instant."
+        }
+      ]
+    },
+    "notations-15c16a": {
+      "step": "notations",
+      "label": "Équation",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Repérer les écritures ds/dt, ṡ et s′."
+        },
+        {
+          "kind": "say",
+          "text": "Ces écritures désignent la dérivée de la distance parcourue par rapport au temps."
+        },
+        {
+          "kind": "say",
+          "text": "Pour indiquer que ce qui est écrit à gauche d’un signe a la même valeur que ce qui est écrit à sa droite, on utilise le signe =."
+        },
+        {
+          "kind": "say",
+          "text": "Le signe = se lit « est égal à »."
+        },
+        {
+          "kind": "say",
+          "text": "Une affirmation écrite avec ce signe s’appelle une égalité."
+        },
+        {
+          "kind": "say",
+          "text": "Les écritures ds/dt et ṡ peuvent figurer dans des égalités."
+        },
+        {
+          "kind": "say",
+          "text": "Une équation est une égalité écrite avec des nombres ou des lettres."
+        }
+      ]
+    },
+    "accel-2c8be7": {
+      "step": "accel",
+      "label": "Moitié de 1",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer la vitesse au bout d’une demi-seconde de freinage."
+        },
+        {
+          "kind": "say",
+          "text": "La moitié de 1 s s’écrit 0,5 s."
+        },
+        {
+          "kind": "say",
+          "text": "Au bout de cette durée, la vitesse est de 17,5 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Dans 17,5, le nombre avant la virgule indique 17 unités entières."
+        },
+        {
+          "kind": "say",
+          "text": "Le chiffre après la virgule indique 0,5."
+        },
+        {
+          "kind": "say",
+          "text": "Cette partie s’ajoute aux unités entières."
+        },
+        {
+          "kind": "say",
+          "text": "0,5 représente la moitié de 1 : ainsi, 17,5 représente 17 et la moitié de 1."
+        }
+      ]
+    },
+    "accel-cfec87": {
+      "step": "accel",
+      "label": "Variation de vitesse",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Relever la vitesse au début du freinage, puis une demi-seconde plus tard."
+        },
+        {
+          "kind": "say",
+          "text": "Sur cette demi-seconde, la variation de vitesse est de −2,5 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "La variation de vitesse rapportée à une seconde est la même sur tout intervalle."
+        },
+        {
+          "kind": "say",
+          "text": "Prendre 2 fois la variation de −2,5 m/s revient à additionner 2 diminutions de 2,5 m/s."
+        },
+        {
+          "kind": "say",
+          "text": "Pour passer d’une demi-seconde à une seconde, on double la diminution de 2,5 m/s, ce qui donne une variation de −5 m/s."
+        }
+      ]
+    },
+    "accel-1fb3d7": {
+      "step": "accel",
+      "label": "Vitesse et temps",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Relever la vitesse à différents moments."
+        },
+        {
+          "kind": "say",
+          "text": "La vitesse peut avoir des valeurs différentes selon le moment."
+        },
+        {
+          "kind": "say",
+          "text": "Dire que la vitesse est une fonction du temps signifie qu’à chaque moment correspond une valeur de la vitesse."
+        }
+      ]
+    },
+    "accel-8da4c8": {
+      "step": "accel",
+      "label": "La limite",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Choisir un moment du mouvement étudié."
+        },
+        {
+          "kind": "say",
+          "text": "Choisir un intervalle de temps qui commence à ce moment."
+        },
+        {
+          "kind": "say",
+          "text": "Rapporter la variation de vitesse sur cet intervalle à sa durée."
+        },
+        {
+          "kind": "say",
+          "text": "Pour ce mouvement, la valeur obtenue est la même quelle que soit la durée de l’intervalle."
+        },
+        {
+          "kind": "say",
+          "text": "Elle est égale à l’accélération du mouvement."
+        },
+        {
+          "kind": "say",
+          "text": "Dans d’autres mouvements, cette valeur peut dépendre de la durée choisie."
+        },
+        {
+          "kind": "say",
+          "text": "La durée choisie reste différente de 0."
+        },
+        {
+          "kind": "say",
+          "text": "Dans certains cas, la valeur obtenue est aussi près d’un même nombre que l’on veut dès que la durée est assez proche de 0."
+        },
+        {
+          "kind": "say",
+          "text": "La limite est la valeur dont on peut approcher autant qu’on le veut en prenant une durée assez proche de 0."
+        }
+      ]
+    },
+    "three-67df90": {
+      "step": "three",
+      "label": "La pente",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer les graphiques de la voiture pendant le freinage."
+        },
+        {
+          "kind": "say",
+          "text": "Le graphique de la distance parcourue se courbe."
+        },
+        {
+          "kind": "say",
+          "text": "Le graphique de la vitesse est une droite descendante."
+        },
+        {
+          "kind": "say",
+          "text": "Le graphique de l’accélération est horizontal."
+        },
+        {
+          "kind": "say",
+          "text": "Chaque graphique sous un autre s’obtient par la dérivation par rapport au temps de la grandeur représentée juste au-dessus."
+        },
+        {
+          "kind": "say",
+          "text": "L’accélération est la dérivée seconde de la distance parcourue par rapport au temps."
+        },
+        {
+          "kind": "say",
+          "text": "Sur le graphique de la distance parcourue, le temps avance vers la droite."
+        },
+        {
+          "kind": "say",
+          "text": "La distance parcourue est indiquée par la hauteur du graphique."
+        },
+        {
+          "kind": "say",
+          "text": "La variation de hauteur d’une droite rapportée à l’avancée vers la droite s’appelle sa pente."
+        },
+        {
+          "kind": "say",
+          "text": "À un moment donné, la tangente au graphique de la distance parcourue est une droite qui passe par le point marquant ce moment."
+        },
+        {
+          "kind": "say",
+          "text": "Une droite passant par ce point et par le point d’un autre moment a pour pente la variation de distance parcourue rapportée à la durée qui sépare ces moments."
+        },
+        {
+          "kind": "say",
+          "text": "Cette pente est la vitesse moyenne sur l’intervalle entre ces moments."
+        },
+        {
+          "kind": "say",
+          "text": "Quand l’autre moment est aussi près du moment considéré que l’on veut, cette droite tend vers la tangente."
+        },
+        {
+          "kind": "say",
+          "text": "Sa pente tend alors vers celle de la tangente."
+        },
+        {
+          "kind": "say",
+          "text": "La limite de cette pente est aussi la dérivée de la distance parcourue par rapport au temps."
+        },
+        {
+          "kind": "say",
+          "text": "Cette dérivée est la vitesse au moment considéré."
+        },
+        {
+          "kind": "say",
+          "text": "La pente d’un graphique indique à quel point il monte ou descend quand on avance vers la droite ; pour le graphique de la distance parcourue, elle représente la vitesse."
+        }
+      ]
+    },
+    "sums-06a8cc": {
+      "step": "sums",
+      "label": "Dérivation",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer le compteur de distance pendant le freinage."
+        },
+        {
+          "kind": "say",
+          "text": "Sur un intervalle de temps, la distance parcourue s’obtient en soustrayant l’indication du début à celle de la fin."
+        },
+        {
+          "kind": "say",
+          "text": "La vitesse moyenne sur cet intervalle s’obtient en divisant la distance parcourue par la durée de l’intervalle."
+        },
+        {
+          "kind": "say",
+          "text": "Pour un instant du freinage, considérer un intervalle de temps qui contient cet instant."
+        },
+        {
+          "kind": "say",
+          "text": "Quand la durée de cet intervalle diminue autour de l’instant choisi, la vitesse moyenne peut être aussi près que l’on veut de la vitesse à cet instant."
+        },
+        {
+          "kind": "say",
+          "text": "La limite de cette vitesse moyenne est donc la vitesse à cet instant."
+        },
+        {
+          "kind": "say",
+          "text": "Cette limite est la dérivée de la distance parcourue par rapport au temps."
+        },
+        {
+          "kind": "say",
+          "text": "Trouver la dérivée de la distance parcourue par rapport au temps s’appelle la dérivation."
+        },
+        {
+          "kind": "say",
+          "text": "L’intégration retrouve la distance parcourue pendant un intervalle à partir de la vitesse au cours de cet intervalle."
+        },
+        {
+          "kind": "say",
+          "text": "La dérivation permet de retrouver la vitesse à partir de la distance parcourue au cours du temps : elle fait ainsi l’inverse de l’intégration."
+        }
+      ]
+    },
+    "next-1fb3d7": {
+      "step": "next",
+      "label": "Fonction du temps",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer la quantité de médicament dans le sang au fil du temps."
+        },
+        {
+          "kind": "say",
+          "text": "Cette quantité diminue quand le médicament quitte le sang."
+        },
+        {
+          "kind": "say",
+          "text": "Sa dérivée par rapport au temps indique à quelle vitesse elle varie à chaque instant."
+        },
+        {
+          "kind": "say",
+          "text": "Cette dérivée est négative quand la quantité diminue."
+        },
+        {
+          "kind": "say",
+          "text": "La vitesse à laquelle le médicament quitte le sang est alors égale à cette dérivée changée de signe."
+        },
+        {
+          "kind": "say",
+          "text": "Cette vitesse d’élimination dépend de la quantité de médicament qui reste dans le sang."
+        },
+        {
+          "kind": "say",
+          "text": "Cette dépendance donne une équation différentielle reliant la dérivée de la quantité à la quantité elle-même."
+        },
+        {
+          "kind": "say",
+          "text": "La fonction qui donne la quantité peut être inconnue dans son ensemble."
+        },
+        {
+          "kind": "say",
+          "text": "Une fonction du temps associe une valeur à chaque instant, ici la quantité de médicament dans le sang."
+        }
+      ]
+    },
+    "next-0596cc": {
+      "step": "next",
+      "label": "La dérivée",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Observer la quantité de médicament dans le sang au cours du temps."
+        },
+        {
+          "kind": "say",
+          "text": "Cette quantité est une fonction du temps."
+        },
+        {
+          "kind": "say",
+          "text": "À chaque instant, la vitesse à laquelle cette quantité varie est sa dérivée par rapport au temps."
+        },
+        {
+          "kind": "say",
+          "text": "Dans cet exemple, la vitesse à laquelle la quantité diminue dépend de la quantité qui reste dans le sang."
+        },
+        {
+          "kind": "say",
+          "text": "Une équation différentielle peut relier la dérivée à la quantité qui reste dans le sang."
+        },
+        {
+          "kind": "say",
+          "text": "Elle peut le faire même si la fonction qui donne cette quantité au cours du temps est inconnue."
+        },
+        {
+          "kind": "say",
+          "text": "La dérivée par rapport au temps indique à quelle vitesse une quantité augmente ou diminue à chaque instant."
+        }
+      ]
+    }
+  }
+}

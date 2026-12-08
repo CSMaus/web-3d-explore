@@ -1,6 +1,7 @@
 import type { Pen } from "@/components/Plot";
 import { MUTED } from "@/lib/draw";
 import { toned } from "@/lib/panes";
+import { LEAST_PIXELS } from "@/scenes/stage/type";
 
 /**
  * what every story scene draws with. a scene is laid out on a stage 100 units wide and 75 tall,
@@ -18,9 +19,16 @@ export const STAGE_W = 100;
 export const STAGE_H = 75;
 // a canvas narrower than this many pixels is a phone: a scene of the engine then lays out on its own narrow stage
 export const NARROW_WIDTH = 600;
-// the least size of text in pixels: on the wide stage, and on a narrow stage of the engine
+// the least size of text in pixels on a stage without a camera: the wide stage, and a narrow stage of the engine
 const LEAST_WIDE = 9;
 const LEAST_NARROW = 11;
+// the font of the text of a scene without a camera
+export const PLAIN_FONT = "ui-monospace, SFMono-Regular, Menlo, monospace";
+
+/** a canvas font of the given size for the text of a scene with a camera: the monospace font of the labels of the older pages' pictures */
+export function canvasFont(px: number): string {
+  return `${px}px ${PLAIN_FONT}`;
+}
 
 /** the size of a stage in stage units */
 export type StageSize = { w: number; h: number };
@@ -35,6 +43,13 @@ export type Stage = {
   /** the width and height of the stage in stage units */
   w: number;
   h: number;
+  /** the stage point at the bottom left corner: 0 and 0 unless a camera looks at part of the stage */
+  x0: number;
+  y0: number;
+  /** whether this is a narrow stage, which sets the pixel sizes of text */
+  narrow: boolean;
+  /** whether the scene has a camera, which sets the site's font and the sizes of text by kind; without one the older font and sizes hold */
+  camera: boolean;
   /** the least size of text on this stage, in pixels */
   least: number;
   /** pixels in one stage unit */
@@ -44,18 +59,30 @@ export type Stage = {
   py: (y: number) => number;
 };
 
-/** `narrow` says whether the size is a narrow stage (text of 11 pixels at least); it is so by default when a size is given */
-export function stageOf(pen: Pen, size?: StageSize, narrow: boolean = size !== undefined): Stage {
-  const { w, h } = size ?? WIDE_STAGE;
+/** a part of the stage a camera looks at, in stage units */
+export type View = { x0: number; y0: number; x1: number; y1: number };
+
+/**
+ * `narrow` says whether the size is a narrow stage (text of 11 pixels at least, 14 when `camera` is set, which a given `view` sets by default); it is so by default when a size is given.
+ * a `view` fits that part of the stage to the canvas, centred, instead of the whole stage
+ */
+export function stageOf(pen: Pen, size?: StageSize, narrow: boolean = size !== undefined, view?: View, camera: boolean = view !== undefined): Stage {
+  const whole = size ?? WIDE_STAGE;
+  const [x0, y0] = view ? [view.x0, view.y0] : [0, 0];
+  const [w, h] = view ? [view.x1 - view.x0, view.y1 - view.y0] : [whole.w, whole.h];
   const unit = Math.min(pen.width / w, pen.height / h);
   const left = (pen.width - w * unit) / 2;
   const bottom = (pen.height - h * unit) / 2;
-  const px = (x: number) => left + x * unit;
-  const py = (y: number) => pen.height - bottom - y * unit;
+  const px = (x: number) => left + (x - x0) * unit;
+  const py = (y: number) => pen.height - bottom - (y - y0) * unit;
   return {
     w,
     h,
-    least: narrow ? LEAST_NARROW : LEAST_WIDE,
+    x0,
+    y0,
+    narrow,
+    camera,
+    least: camera ? LEAST_PIXELS : narrow ? LEAST_NARROW : LEAST_WIDE,
     unit,
     px,
     py,
@@ -120,11 +147,12 @@ export function sFrame(pen: Pen, st: Stage, x0: number, y0: number, x1: number, 
   sLine(pen, st, [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], colour, weight);
 }
 
-/** text at a stage point; size in stage units, so it shrinks with the stage, never below 9 pixels */
+/** text at a stage point; size in stage units, so it shrinks with the stage, never below the stage's least size */
 export function sText(pen: Pen, st: Stage, s: string, x: number, y: number, colour = MUTED, align: CanvasTextAlign = "center", size = 2.6) {
   const ctx = pen.ctx;
   ctx.fillStyle = toned(colour);
-  ctx.font = `${Math.max(st.least, Math.round(size * st.unit))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  const px = Math.max(st.least, Math.round(size * st.unit));
+  ctx.font = st.camera ? canvasFont(px) : `${px}px ${PLAIN_FONT}`;
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
   ctx.fillText(s, st.px(x), st.py(y));

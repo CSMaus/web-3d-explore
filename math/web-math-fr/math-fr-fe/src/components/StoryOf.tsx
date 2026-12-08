@@ -1,15 +1,20 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { JSX, ReactNode } from "react";
+import { Explain } from "@/components/Explain";
+import { FormulaLayer } from "@/components/FormulaLayer";
 import { Plot } from "@/components/Plot";
 import type { Pen } from "@/components/Plot";
 import { Story } from "@/components/Story";
 import { ToLab, ToNext } from "@/components/TaskPage";
+import { explanationsOf, stepText, textsHere } from "@/explain/texts";
 import { UNIT } from "@/lib/panes";
 import { useStoryClock } from "@/lib/storyClock";
 import { clampStep, easeFade, settled } from "@/lib/storyline";
 import type { StoryStep } from "@/lib/storyline";
-import { isNarrow, stagePoint } from "@/scenes/kit";
+import { stagePoint } from "@/scenes/kit";
 import type { StageSize } from "@/scenes/kit";
+import type { Formula } from "@/scenes/stage/connect";
+import { stackedOn } from "@/scenes/stage/field";
 
 type Fades = Record<string, number>;
 type Sets = Record<string, number | string>;
@@ -25,6 +30,10 @@ export type Scene<F extends Fades, S extends Sets, T extends string, A extends s
   narrow?: StageSize | null;
   /** the stage of a scene of the engine on a wide canvas, when it names one */
   wide?: StageSize | null;
+  /** a scene with a camera: its page always has the field of 4 to 3 over the whole block */
+  camera?: boolean;
+  /** the formulas of the last frame drawn, which the page sets over the canvas */
+  formulas?: () => Formula[];
 };
 
 export type At<F extends Fades, S extends Sets, T extends string, A extends string, V> = {
@@ -47,6 +56,8 @@ type Props<F extends Fades, S extends Sets, T extends string, A extends string, 
     onDrag: (x: number, y: number, at: At<F, S, T, A, V>) => void;
     onRelease: (at: At<F, S, T, A, V>) => void;
   };
+  /** the picture over the whole width of the block in a field of 4 to 3 from 900 pixels wide; a scene with a camera always has it */
+  field?: boolean;
 };
 
 export function StoryOf<F extends Fades, S extends Sets, T extends string, A extends string, V, D>({
@@ -58,8 +69,11 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
   aside,
   layer,
   pointer,
+  field,
 }: Props<F, S, T, A, V, D>): JSX.Element {
   const host = useRef<HTMLElement | null>(null);
+  const [formulas, setFormulas] = useState<Formula[]>([]);
+  const lastFormulas = useRef("");
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<V>(scene.DEFAULTS);
   const live = useRef<V>(scene.DEFAULTS);
@@ -111,13 +125,15 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
     const canvas = host.current?.querySelector("canvas");
     if (!canvas || !pointer) return;
     const rect = canvas.getBoundingClientRect();
-    const [sx, sy] = stagePoint(x, y, rect.width, rect.height, scene.narrow && isNarrow(rect.width) ? scene.narrow : (scene.wide ?? undefined));
+    const [sx, sy] = stagePoint(x, y, rect.width, rect.height, scene.narrow && stackedOn(Boolean(scene.camera), rect.width, rect.height) ? scene.narrow : (scene.wide ?? undefined));
     pointer.onDrag(sx, sy, where());
   };
 
   const own = top?.(current, data, set);
   const line = own !== undefined ? own : current.top !== null ? scene.topLine(current.top, data, set, shown, clock.time, clock.playing) : null;
-  const says = useMemo(() => steps.map((s) => s.say), [steps]);
+  // a page with an approved file takes its step texts and explanations from it, the page's own say otherwise
+  const approved = useMemo(() => textsHere(), []);
+  const says = useMemo(() => steps.map((s) => stepText(approved, s.id) ?? s.say), [steps, approved]);
   const acts = steps.flatMap((s) => (s.act !== null ? [act(s.act, values, () => {}, data, set)] : []));
 
   const plot = (
@@ -125,7 +141,15 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
       className="h-full w-full"
       box={UNIT}
       deps={[clock.time, clock.playing, shown, set, data]}
-      draw={(pen) => scene.draw(pen, data, shown, set, clock.time, clock.playing)}
+      draw={(pen) => {
+        scene.draw(pen, data, shown, set, clock.time, clock.playing);
+        const next = scene.formulas?.();
+        const key = JSON.stringify(next ?? []);
+        if (next && key !== lastFormulas.current) {
+          lastFormulas.current = key;
+          setFormulas(next);
+        }
+      }}
       onDrag={pointer ? drag : undefined}
       onRelease={pointer ? () => pointer.onRelease(where()) : undefined}
     />
@@ -136,14 +160,16 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
       count={steps.length}
       step={step}
       onStep={go}
-      say={current.say}
+      say={says[step] ?? current.say}
       says={says}
+      explain={<Explain key={current.id} items={explanationsOf(approved, current.id)} />}
       top={line}
       picture={
-        layer ? (
-          <div className="relative h-full w-full [container-type:size]">
-            {layer(data, shown, set, clock.time, clock.playing)}
-            <div className="absolute inset-0">{plot}</div>
+        layer || scene.formulas ? (
+          <div className="relative h-full w-full overflow-hidden rounded-[inherit] [container-type:size]">
+            {layer?.(data, shown, set, clock.time, clock.playing)}
+            <div className="absolute inset-0 overflow-hidden rounded-[inherit]">{plot}</div>
+            {scene.formulas ? <FormulaLayer items={formulas} /> : null}
           </div>
         ) : (
           plot
@@ -164,6 +190,7 @@ export function StoryOf<F extends Fades, S extends Sets, T extends string, A ext
       hostRef={host}
       stepId={current.id}
       tall={Boolean(scene.narrow)}
+      field={field || scene.camera === true}
     />
   );
 }

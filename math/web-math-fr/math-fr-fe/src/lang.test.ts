@@ -45,7 +45,7 @@ describe("translations", () => {
   });
 
   it("every sentence the page code writes has a translation", () => {
-    const code = import.meta.glob<string>(["./**/*.ts", "./**/*.tsx", "!./**/*.test.ts", "!./**/*.test.tsx", "!./lib/lang.ts"], { eager: true, query: "?raw", import: "default" });
+    const code = import.meta.glob<string>(["./**/*.ts", "./**/*.tsx", "!./**/*.test.ts", "!./**/*.test.tsx", "!./test/**", "!./lib/lang.ts"], { eager: true, query: "?raw", import: "default" });
     const known = merged("ru");
     const missing = Object.entries(code).flatMap(([path, text]) =>
       [...text.matchAll(/\bL\(\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`) as string).filter((key) => !(key in known)).map((key) => `${path}: ${key}`),

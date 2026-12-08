@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 import { SYSTEMS } from "@/lib/chaos";
+import { pageWord, wordWith } from "@/scenes/chaos/speedText";
 
 async function siteAt(path: string) {
   const router = createRouter({
@@ -27,7 +28,7 @@ describe("Topic 2, with the backend down", () => {
   });
 
   const drawn = [
-    ["/topics/chaos/play/speed", "A car and its speedometer"],
+    ["/topics/chaos/play/speed", pageWord("title")],
     ["/topics/chaos/play/field", "One equation for change, drawn as strokes"],
     ["/topics/chaos/play/phase", "Two quantities at once: the phase plane"],
     ["/topics/chaos/play/solvers", "Solving an equation step by step"],
@@ -64,10 +65,11 @@ describe("Topic 2, with the backend down", () => {
 
   it("The speed page has the two graphs, the moment slider and the line above the question", async () => {
     await siteAt("/topics/chaos/play/speed");
-    await waitFor(() => expect(screen.getByRole("heading", { name: "A car and its speedometer" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("heading", { name: pageWord("title") })).toBeTruthy());
     expect(document.querySelectorAll('main [data-slot="task-out"] canvas').length).toBe(2);
-    expect(document.querySelector('[data-slot="task-where"]')?.textContent).toBe("Start of the topic.");
-    expect(screen.getByText(/At 2\.0 s the speedometer shows 10\.0 m\/s and the car has covered 30\.0 m\./)).toBeTruthy();
+    expect(document.querySelector('[data-slot="task-where"]')?.textContent).toBe(pageWord("where"));
+    // the line is the approved text of the page with its places filled: the braking car, at 2.0 s, shows 10.0 and has covered 30.0
+    expect(screen.getByText(wordWith("exp.read", { t: "2.0", v: "10.0", s: "30.0" }))).toBeTruthy();
   });
 
   it("The play index names each system even with nothing served", async () => {

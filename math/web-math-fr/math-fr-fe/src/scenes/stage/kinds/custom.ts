@@ -1,6 +1,6 @@
 import type { CustomItem, Drawer, LayerItem } from "@/scenes/stage/types";
 
-const zeros = (def: CustomItem | LayerItem) => Object.fromEntries(def.props.map((name) => [name, 0]));
+const zeros = (def: CustomItem | LayerItem) => ({ ...Object.fromEntries(def.props.map((name) => [name, 0])), ...def.defaults });
 
 /** an item of a kind the engine does not know: the scene gives its drawing */
 export const custom: Drawer<CustomItem> = {

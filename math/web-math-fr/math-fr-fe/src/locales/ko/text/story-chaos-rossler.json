@@ -26,5 +26,11 @@
   "Time": "시간",
   "c = {{c}}": "c = {{c}}",
   "c = {{c}}: {{n}} heights": "c = {{c}}: 높이 {{n}}개",
-  "Pull once": "한 번 당기기"
+  "Pull once": "한 번 당기기",
+  "Row length": "열의 길이",
+  "Gap between neighbours": "이웃 사이의 간격",
+  "Folds: {{n}}": "접힘: {{n}}회",
+  "Circuits: {{n}}": "회전: {{n}}회",
+  "Stretching": "늘어남",
+  "Folding": "접힘"
 }

@@ -1,0 +1,2083 @@
+{
+  "page": {
+    "title": "Derivative",
+    "question": "A speedometer shows speed at a single moment. How can the speed be found for a moment in which a car travels no distance?",
+    "leads": "The page leads to the derivative, a number for one moment found as a limit, and to differentiation, which finds this number for each moment at which it exists.",
+    "where": "At the start of the topic."
+  },
+  "steps": {
+    "dials": {
+      "lines": [
+        "The Odometer counts how many metres the car has travelled.",
+        "How far the car has travelled is called distance.",
+        "The Speedometer shows a number for how fast the car is travelling right now.",
+        "What exactly does that number mean?"
+      ]
+    },
+    "cover": {
+      "lines": [
+        "Count 1 second as the car travels 20 metres.",
+        "The car keeps travelling at the same pace and covers 40 metres in 2 seconds.",
+        "Dividing the distance travelled by the time taken gives the same number, 20, in both cases.",
+        "This number tells how fast the car is travelling.",
+        "It is called speed.",
+        "Here the speed is 20 metres per second.",
+        "The letter m stands for metres.",
+        "The letter s stands for seconds.",
+        "The sign / means per, or for each.",
+        "So 20 metres per second is written 20 m/s."
+      ]
+    },
+    "kmh": {
+      "lines": [
+        "Count 60 seconds for each minute.",
+        "An hour has 60 minutes.",
+        "That makes 3600 seconds in an hour.",
+        "If the car keeps travelling at 20 metres per second for the whole hour, it covers 72 000 metres.",
+        "A kilometre is 1000 metres.",
+        "So the car covers 72 kilometres in that hour.",
+        "This speed is 72 kilometres per hour.",
+        "The letters km stand for kilometres.",
+        "The letter h stands for hour.",
+        "So the speedometer shows the same speed as 72 km/h."
+      ]
+    },
+    "letters": {
+      "lines": [
+        "Count the seconds as the distance grows at 20 metres per second.",
+        "To avoid writing the word each time, the letter t names the time in seconds.",
+        "The letter s names the distance in metres.",
+        "In m/s, the letter s still stands for seconds.",
+        "At 1 second, the distance is 20 metres.",
+        "At 2 seconds, the distance is 40 metres.",
+        "At 3 seconds, the distance is 60 metres.",
+        "Each time has its own distance."
+      ]
+    },
+    "function": {
+      "lines": [
+        "Count 1 second.",
+        "At 1 second, the distance is written as s with 1 in parentheses, followed by an equals sign and 20.",
+        "An equals sign means that the values on its two sides are the same.",
+        "At 2 seconds, the distance is written as s with 2 in parentheses, followed by an equals sign and 40.",
+        "The number in parentheses gives the time in seconds.",
+        "The parentheses do not mean multiplication.",
+        "The notation s with t in parentheses is read 'distance at time t'.",
+        "When each time has exactly one distance, the distance is called a function of time."
+      ]
+    },
+    "graph": {
+      "lines": [
+        "Count 1 second as the distance grows.",
+        "A point can mark a time and its distance.",
+        "A function can be shown using such points.",
+        "This way of showing a function is called a graph.",
+        "On this graph, time is measured to the right.",
+        "Distance is measured upwards.",
+        "The point for 1 second marks a distance of 20 metres.",
+        "Each second adds the same distance.",
+        "So the points lie on a straight line.",
+        "The amount a line rises, divided by the amount it moves to the right, tells how steep it is.",
+        "This is called the steepness of the line.",
+        "Here the line rises 20 metres for a move of 1 second to the right.",
+        "Its steepness is 20 metres per second."
+      ]
+    },
+    "faster": {
+      "lines": [
+        "Count 1 second.",
+        "In that time, the car travelling at 30 metres per second travels 30 metres.",
+        "Its line has a steepness of 30 metres per second.",
+        "Its line is steeper than the line for the car travelling at 20 metres per second.",
+        "For a car travelling at a steady speed, the steepness of its distance graph equals its speed."
+      ]
+    },
+    "brake": {
+      "lines": [
+        "Count the seconds from 0 to 4.",
+        "The car is slowing down.",
+        "Slowing down is called braking.",
+        "The odometer shows the distance the car has travelled since time 0.",
+        "One of 2 equal parts is called a half.",
+        "The number 17.5 is read as seventeen and a half.",
+        "In 17.5, the 5 after the dot means half a metre.",
+        "At 1 second, the odometer shows 17.5 metres.",
+        "Each second adds less distance than the second before it.",
+        "The distance graph bends instead of following a straight line.",
+        "The speedometer shows the car's speed.",
+        "At time 0, the speed is 20 metres per second.",
+        "Each second, the speed falls by 5 metres per second.",
+        "At 4 seconds, the speed is 0 metres per second."
+      ]
+    },
+    "ask": {
+      "lines": [
+        "At 2 seconds, the speedometer shows a speed of 10 metres per second.",
+        "Can this speed be found from the odometer readings alone?",
+        "Dividing the distance travelled in those 2 seconds by 2 seconds gives 15 metres per second.",
+        "The car was travelling faster at the start.",
+        "The 15 metres per second describes the whole journey from 0 to 2 seconds, not the speed at 2 seconds."
+      ]
+    },
+    "delta": {
+      "lines": [
+        "Find the distance travelled from 2 seconds to 3 seconds.",
+        "Only the distance added after 2 seconds is needed, not the whole distance.",
+        "The distance changed by 7.5 metres.",
+        "The time changed by 1 second.",
+        "To find a change, subtract what a quantity was from what it became.",
+        "The sign Δ, read delta, before a letter means the change in the quantity named by that letter.",
+        "Δs means the change in distance.",
+        "Δt means the change in time.",
+        "Dividing Δs by Δt gives 7.5 metres per second.",
+        "This is called the average speed over the interval from 2 to 3 seconds."
+      ]
+    },
+    "zero": {
+      "lines": [
+        "Take the average speed of 7.5 metres per second.",
+        "In 7.5, the part after the decimal point means half, added to the whole number before it.",
+        "This is less than 10 metres per second.",
+        "The car slowed down during the interval from 2 to 3 seconds.",
+        "A shorter interval is needed to find the speed at 2 seconds.",
+        "The shortest interval, 0 seconds, does not work.",
+        "In 0 seconds, the distance travelled is 0 metres.",
+        "Dividing 0 by 0 asks which number, multiplied by 0, gives 0.",
+        "Any number gives 0 when multiplied by 0.",
+        "There is no single answer."
+      ]
+    },
+    "shorter": {
+      "lines": [
+        "Start an interval at 2 seconds.",
+        "The interval must be short but longer than 0 seconds.",
+        "Dividing 1 second into 10 equal parts gives 10 parts called tenths of a second.",
+        "One tenth is written 0.1.",
+        "Dividing 1 second into 100 equal parts gives 100 parts called hundredths of a second.",
+        "One hundredth is written 0.01.",
+        "In a number with a decimal point, the digits before the point give the whole number.",
+        "The first place after the point counts tenths.",
+        "Each place to its right counts parts 10 times smaller than the place before it.",
+        "The whole number and the parts are added to give the value of the number.",
+        "In 0.1 second after 2 seconds, the distance added is 0.975 metres.",
+        "There are 10 intervals of 0.1 second in 1 second.",
+        "At the same rate as over the interval, the distance for 1 second would be 10 times the distance added in 0.1 second.",
+        "The average speed over this interval is therefore 9.75 metres per second.",
+        "In 0.01 second after 2 seconds, the distance added is 0.09975 metres.",
+        "There are 100 intervals of 0.01 second in 1 second.",
+        "At the same rate as over the interval, the distance for 1 second would be 100 times the distance added in 0.01 second.",
+        "The average speed over this interval is therefore 9.975 metres per second."
+      ]
+    },
+    "before": {
+      "lines": [
+        "Look at the intervals ending at 2 seconds.",
+        "For the 1 second before 2 seconds, the average speed is 12.5 metres per second.",
+        "For the 0.1 seconds before 2 seconds, the average speed is 10.25 metres per second.",
+        "For the 0.01 seconds before 2 seconds, the average speed is 10.025 metres per second.",
+        "For these shorter intervals, the average speed decreases."
+      ]
+    },
+    "squeeze": {
+      "lines": [
+        "Set Target distance from 10 to a number greater than 0.",
+        "For intervals starting at 2 seconds, the average speeds increase from 7.5 to 9.75 to 9.975 metres per second.",
+        "For intervals ending at 2 seconds, the average speeds decrease from 12.5 to 10.25 to 10.025 metres per second.",
+        "10 metres per second lies between the two sets of average speeds.",
+        "Whatever number greater than 0 is chosen, there is an interval starting at 2 seconds whose average speed differs from 10 by less than that number.",
+        "There is also such an interval ending at 2 seconds.",
+        "Each set of average speeds can get as near as one likes to 10.",
+        "Neither set reaches 10, however short the intervals are."
+      ]
+    },
+    "limit": {
+      "lines": [
+        "The average speed can get as near as one likes to 10 metres per second.",
+        "A number that values can get as near as one likes to is called their limit.",
+        "Here, the limit of the average speed is 10 metres per second as the interval length Δt gets as near as one likes to 0.",
+        "The fraction with Δs above the line and Δt below it means Δs divided by Δt.",
+        "The arrow is read as 'tends to' and means that Δt can get as near as one likes to 0.",
+        "Here, Δt does not become 0, because division by 0 is not possible.",
+        "The abbreviation lim stands for limit.",
+        "It comes from a Latin word meaning 'boundary'.",
+        "The complete expression says that the limit of Δs ÷ Δt is 10 as Δt tends to 0."
+      ]
+    },
+    "derivative": {
+      "lines": [
+        "The speedometer shows the speed at 2 seconds.",
+        "At 2 seconds, the limit of the average speed as Δt tends to 0 is called the derivative of distance with respect to time.",
+        "It is written ds/dt and read as 'the derivative of distance with respect to time'.",
+        "The letter d recalls the sign Δ.",
+        "The whole notation stands for the limit of the fractions Δs/Δt.",
+        "It is not a fraction made from two numbers.",
+        "'With respect to time' means that the change in distance is divided by the change in time.",
+        "In ds/dt, time is below the line.",
+        "At 2 seconds, the derivative is 10 metres per second, the speed shown by the speedometer."
+      ]
+    },
+    "again": {
+      "lines": [
+        "At 1 second, the speedometer shows a speed of 15 metres per second.",
+        "For intervals starting at 1 second, the average speeds are 12.5 and 14.75 metres per second.",
+        "For intervals ending at 1 second, the average speeds are 17.5 and 15.25 metres per second.",
+        "Each set of average speeds has the limit 15 metres per second as the interval length tends to 0.",
+        "The derivative of distance with respect to time at 1 second is therefore 15 metres per second.",
+        "The same method works at other times when the average speed has a limit as the interval length tends to 0."
+      ]
+    },
+    "every": {
+      "lines": [
+        "At 2 seconds, the height of the line shows a speed of 10 metres per second.",
+        "This is a graph of speed.",
+        "The distance function gives the distance travelled at each time.",
+        "Finding its derivative at each time gives a new function.",
+        "The new function gives the speed at each time.",
+        "At 0 seconds, the derivative is 20 metres per second.",
+        "It falls by 5 metres per second each second until it reaches 0 at 4 seconds.",
+        "This way of making a new function from another function is called differentiation.",
+        "The new function is also called the derivative of the distance function.",
+        "An electronic speedometer does not find a limit.",
+        "It divides the distance travelled over a very short interval by the length of that interval.",
+        "The result is a number very near the derivative."
+      ]
+    },
+    "tangent": {
+      "lines": [
+        "A straight line passes through the point at 2 seconds and a point at a later time on the distance graph.",
+        "Δs is the change in distance between the 2 points.",
+        "Δt is the change in time between the 2 points.",
+        "The steepness of the straight line is Δs ÷ Δt.",
+        "As the point marking a later time moves along the graph towards the point at 2 seconds, the straight line turns.",
+        "The straight line can get as near as one likes to one position.",
+        "The straight line in that position is called the tangent at 2 seconds.",
+        "The derivative of distance with respect to time at 2 seconds is the steepness of the tangent there.",
+        "The notation ds/dt means the derivative of distance with respect to time.",
+        "At 2 seconds, ds/dt is 10 metres per second."
+      ]
+    },
+    "notations": {
+      "lines": [
+        "The derivative ds/dt can also be written s′.",
+        "The mark after s is called a prime.",
+        "s′ is read as ‘s prime’.",
+        "This is called prime notation.",
+        "It means the derivative of s with respect to the quantity that s depends on.",
+        "Prime notation is shorter than ds/dt.",
+        "It does not show which quantity differentiation is with respect to.",
+        "In ds/dt, the letter below the line names the quantity differentiation is with respect to.",
+        "This form can be used for a derivative with respect to any quantity, such as time or distance.",
+        "A dot above s means the derivative of s with respect to time.",
+        "ṡ is read as ‘s dot’.",
+        "This is called dot notation.",
+        "A dot is not used for a derivative with respect to a quantity other than time.",
+        "Of these 3 notations, only the dot says by itself that the derivative is with respect to time.",
+        "The equations later in this topic use notation such as ds/dt and dot notation.",
+        "Prime notation appears lower down on this page."
+      ]
+    },
+    "accel": {
+      "lines": [
+        "Compare the speed at 0 seconds with the speed at 1 second.",
+        "The speed falls from 20 to 15 metres per second.",
+        "The change in speed is −5 metres per second.",
+        "The minus sign means that the speed has decreased by 5 metres per second.",
+        "In 0.5 and 17.5, the digit 5 after the decimal point means a half.",
+        "After 0.5 seconds, the speed is 17.5 metres per second.",
+        "The change in speed over that half second is −2.5 metres per second.",
+        "The speed graph is a straight line, so its steepness is the same on every interval.",
+        "Its steepness is the change in speed divided by the length of the interval.",
+        "So the change in speed per second is the same on every interval.",
+        "At that same rate, two decreases of 2.5 metres per second make a decrease of 5 metres per second over a full second.",
+        "The change is therefore −5 metres per second for every second.",
+        "As the interval gets shorter, this change per second stays at −5.",
+        "So its limit is −5.",
+        "Speed is a function of time, and it can be differentiated in the same way as distance.",
+        "The derivative of speed with respect to time is called acceleration.",
+        "The letter v stands for speed.",
+        "The notation dv/dt, read 'd v by d t', means the derivative of speed with respect to time.",
+        "Here the acceleration is −5 metres per second per second.",
+        "The minus sign means that the speed is decreasing."
+      ]
+    },
+    "three": {
+      "lines": [
+        "Select Car braking.",
+        "The distance graph bends as the speed falls.",
+        "Differentiation of the distance graph gives the speed graph below it.",
+        "The speed graph falls in a straight line.",
+        "Differentiation of the speed graph gives the acceleration graph below it.",
+        "The acceleration graph stays at −5 metres per second per second.",
+        "Acceleration is the derivative of the derivative of distance with respect to time.",
+        "This is called the second derivative of distance with respect to time.",
+        "Select Car accelerating.",
+        "The speed increases by 3 metres per second every second.",
+        "The acceleration is 3 metres per second per second.",
+        "A person in a train travelling steadily in a straight line does not feel the speed itself.",
+        "The person does feel the acceleration when the train brakes."
+      ]
+    },
+    "slope": {
+      "lines": [
+        "The road rises steadily.",
+        "For every 100 metres of horizontal distance, it rises by 10 metres.",
+        "For every metre of horizontal distance, it rises by 0.1 metres.",
+        "The rise per metre of horizontal distance is called the gradient.",
+        "The sign % is read 'per cent' and means 'per 100'.",
+        "The road sign 10 % means a rise of 10 metres for every 100 metres of horizontal distance.",
+        "Differentiation need not be with respect to time.",
+        "Differentiation of the road's height with respect to horizontal distance gives its gradient."
+      ]
+    },
+    "hill": {
+      "lines": [
+        "At the 100 metre mark, the rise per metre of horizontal distance depends on the interval chosen.",
+        "The hill's steepness varies with horizontal distance.",
+        "Let x stand for horizontal distance.",
+        "Let h stand for height.",
+        "The height is a function of horizontal distance.",
+        "This function is written h with x in round marks immediately after it.",
+        "It is read 'h of x'.",
+        "For intervals forward from 100 metres, the rise per metre falls from 0.15 towards 0.1 as the intervals shorten.",
+        "For intervals back from 100 metres, the rise per metre increases from 0.05 towards 0.1 as the intervals shorten.",
+        "Each set of values can get as near as one likes to 0.1.",
+        "The limit is 0.1.",
+        "This limit is the derivative of height with respect to horizontal distance at 100 metres.",
+        "It is written dh/dx and read 'd h by d x'.",
+        "Here h′ also means the derivative of height with respect to horizontal distance.",
+        "There is no time in this derivative."
+      ]
+    },
+    "corner": {
+      "lines": [
+        "A ball hits the floor and bounces upwards.",
+        "Suppose the impact takes no time.",
+        "Just before the impact, the ball's speed is 3 metres per second downwards.",
+        "Just after the impact, its speed is 3 metres per second upwards.",
+        "For an interval of time, the change in height divided by the length of the interval gives the change in height per second.",
+        "For intervals ending at the impact, these values can get as near as one likes to −3 metres per second as the intervals are shortened towards the impact.",
+        "For intervals starting at the impact, these values can get as near as one likes to 3 metres per second as the intervals are shortened towards the impact.",
+        "The two sets of values cannot both get as near as one likes to the same number.",
+        "There is no single limit for these values at the impact.",
+        "The ball's height has no derivative at the moment of impact.",
+        "At the impact, the graph of height against time has a sharp turn.",
+        "A sharp turn in a graph is called a corner."
+      ]
+    },
+    "back": {
+      "lines": [
+        "Follow the speed graph over the 4 seconds.",
+        "The speed at each moment is known.",
+        "The distance travelled is needed.",
+        "For a car travelling at a constant speed, the distance is the speed multiplied by the time.",
+        "For the braking car, using 20 metres per second for all 4 seconds gives 80 metres.",
+        "The odometer shows a distance of 40 metres.",
+        "The speed fell during braking, so it was not 20 metres per second throughout."
+      ]
+    },
+    "sums": {
+      "lines": [
+        "Take the 4 seconds in intervals of 1 second.",
+        "For each interval, use the speed at the start as if it stayed constant throughout the interval.",
+        "Multiply each speed by the length of its interval.",
+        "Add the distances for all the intervals.",
+        "This gives 50 metres, which is too much because the speed falls during each interval.",
+        "Using the speed at the end of each interval instead gives 30 metres, which is too little.",
+        "Select Halve time intervals.",
+        "The speeds at the starts now give 45 metres.",
+        "The speeds at the ends give 35 metres.",
+        "Select Halve time intervals again.",
+        "The speeds at the starts now give 42.5 metres.",
+        "The speeds at the ends give 37.5 metres.",
+        "40 metres lies between the distances found from the starts and the distances found from the ends.",
+        "As the intervals are halved, both sets of distances can get as near as one likes to 40 metres.",
+        "The distance travelled is the limit of both sets: 40 metres.",
+        "Finding distance from speed in this way is called integration.",
+        "Integration reverses differentiation.",
+        "Integration gives only the distance travelled during the time considered.",
+        "To find the odometer reading at the end, add that distance to its reading at the start."
+      ]
+    },
+    "next": {
+      "lines": [
+        "The speedometer reading gives the current speed.",
+        "Speed is the derivative of distance with respect to time.",
+        "Sometimes the whole function is unknown.",
+        "Instead, a rule tells how its derivative depends on the value of the function.",
+        "Such a rule is called a differential equation.",
+        "The amount of medicine in the blood is a function of time.",
+        "Its derivative tells how fast the amount changes with time.",
+        "The rate at which medicine leaves the blood can depend on how much remains.",
+        "A rule giving this dependence is a differential equation."
+      ]
+    }
+  },
+  "labels": {
+    "ctlbrake": "Car braking",
+    "ctlspeedup": "Car accelerating",
+    "answer": "Speedometer reading: current speed",
+    "odo.name": "Odometer",
+    "speedo.name": "Speedometer",
+    "unit.m": "m",
+    "unit.s": "s",
+    "unit.ms": "m/s",
+    "unit.kmh": "km/h",
+    "row.t": "Time s",
+    "row.s": "Distance, m",
+    "axis.time": "Time s",
+    "axis.path": "Distance m",
+    "axis.speed": "Speed m/s",
+    "axis.accel": "Acceleration m/s²",
+    "axis.dist": "Horizontal distance, m",
+    "axis.height": "Height m",
+    "steep": "Steepness",
+    "car.steady": "20 m/s car",
+    "car.fast": "30 m/s car",
+    "col.moment": "Time, s",
+    "col.odo": "Odometer m",
+    "col.speedo": "Speedometer m/s",
+    "col.gap": "Interval length s",
+    "col.change": "Distance added m",
+    "col.rate": "Average speed, m/s",
+    "col.vchange": "Change in speed m/s",
+    "col.vrate": "Acceleration m/s²",
+    "col.xgap": "Horizontal distance m",
+    "col.hchange": "Height change m",
+    "col.hrate": "Gradient",
+    "side.after": "Intervals starting at 2",
+    "side.before": "Intervals ending at time 2",
+    "side.after1": "Intervals starting at 1",
+    "side.before1": "Intervals ending at 1",
+    "side.fwd": "Intervals forward from 100",
+    "side.back": "Intervals back from 100",
+    "lim.name": "Limit",
+    "by.time": "Derivative with respect to time",
+    "diff.name": "Differentiation",
+    "tangent.name": "Tangent",
+    "note.frac": "ds/dt: the limit of Δs ÷ Δt as Δt approaches zero, not a fraction of two numbers",
+    "note.prime": "Derivative with respect to the function's input, not shown in the notation",
+    "note.dot": "Time derivative",
+    "grade.name": "gradient",
+    "kink.name": "Corner",
+    "amount.axis": "Medicine in blood",
+    "leave.rate": "Drug elimination rate",
+    "near": "Target distance from 10",
+    "which": "Car: braking or accelerating",
+    "halve": "Halve time intervals",
+    "exp.steady": "Speed stays the same",
+    "exp.brake": "Car braking",
+    "exp.speedup": "Car accelerating",
+    "exp.intro": "Speed pattern and starting speed",
+    "exp.start": "Starting speed, m/s",
+    "exp.moment": "Marked time, s",
+    "exp.way": "Distance m vertically, time s horizontally",
+    "exp.rate": "Speed m/s against Time s; vertical line: same time on both graphs",
+    "exp.read": "At {{t}} s, the speedometer shows {{v}} m/s and the distance travelled is {{s}} m."
+  },
+  "explanations": {
+    "brake-02f8d8": {
+      "step": "brake",
+      "label": "Speedometer",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "The car slows down."
+        },
+        {
+          "kind": "say",
+          "text": "The instrument in the car that shows its speed at each moment is called a speedometer."
+        },
+        {
+          "kind": "say",
+          "text": "A speedometer shows the car’s speed."
+        }
+      ]
+    },
+    "brake-b217ac": {
+      "step": "brake",
+      "label": "Odometer",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Watch the car's displays while it is braking."
+        },
+        {
+          "kind": "say",
+          "text": "The speedometer shows the car's speed falling."
+        },
+        {
+          "kind": "say",
+          "text": "The display that keeps a running total of the distance travelled is called an odometer."
+        },
+        {
+          "kind": "say",
+          "text": "Each successive second adds less distance to the odometer's reading than the one before it."
+        },
+        {
+          "kind": "say",
+          "text": "The distance graph bends as the car slows."
+        },
+        {
+          "kind": "say",
+          "text": "An odometer shows the distance the car has travelled."
+        }
+      ]
+    },
+    "again-18320f": {
+      "step": "again",
+      "label": "Decimal point",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Look at the speedometer."
+        },
+        {
+          "kind": "say",
+          "text": "It shows the speed at the moment just considered."
+        },
+        {
+          "kind": "say",
+          "text": "The numbers for the average speeds found for intervals around that moment contain a small dot."
+        },
+        {
+          "kind": "say",
+          "text": "The digits to its left give the whole-number part."
+        },
+        {
+          "kind": "say",
+          "text": "The digits to its right give parts of a whole."
+        },
+        {
+          "kind": "say",
+          "text": "A decimal point separates the whole-number part on its left from parts of a whole on its right."
+        }
+      ]
+    },
+    "again-e3eb81": {
+      "step": "again",
+      "label": "Tenth",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "At time 1, the speedometer shows a speed."
+        },
+        {
+          "kind": "say",
+          "text": "A period of time ending at time 1 can be treated as a whole."
+        },
+        {
+          "kind": "say",
+          "text": "That whole can be divided into 10 equal parts."
+        },
+        {
+          "kind": "say",
+          "text": "Each part is called a tenth of that whole."
+        },
+        {
+          "kind": "say",
+          "text": "A tenth is one of ten equal parts of a whole."
+        }
+      ]
+    },
+    "again-9542b6": {
+      "step": "again",
+      "label": "Hundredth",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Look at the speedometer at time 1."
+        },
+        {
+          "kind": "say",
+          "text": "It shows a speed of 15 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "For an interval starting at time 1, the average speed is 14.75 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "The digit after the tenths digit in 14.75 counts equal parts of a whole."
+        },
+        {
+          "kind": "say",
+          "text": "A hundredth is one of one hundred equal parts of a whole."
+        }
+      ]
+    },
+    "accel-45129c": {
+      "step": "accel",
+      "label": "Differentiation",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Watch a clock hand move."
+        },
+        {
+          "kind": "say",
+          "text": "A vehicle's speed can fall as time passes."
+        },
+        {
+          "kind": "say",
+          "text": "The derivative of the distance travelled by the vehicle with respect to time is its speed."
+        },
+        {
+          "kind": "say",
+          "text": "The derivative of its speed with respect to time is its acceleration."
+        },
+        {
+          "kind": "say",
+          "text": "A fall in speed gives a negative acceleration."
+        },
+        {
+          "kind": "say",
+          "text": "Acceleration is measured in metres per second for each second."
+        },
+        {
+          "kind": "say",
+          "text": "Differentiation means finding a derivative."
+        }
+      ]
+    },
+    "accel-7414c2": {
+      "step": "accel",
+      "label": "Decimal notation",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Divide a sheet into equal parts, with one part for each finger on both hands."
+        },
+        {
+          "kind": "say",
+          "text": "Each of these equal parts is called a tenth of the sheet."
+        },
+        {
+          "kind": "say",
+          "text": "The parts matched to the fingers on one hand together make one half of the sheet."
+        },
+        {
+          "kind": "say",
+          "text": "In these numbers, a point separates the count of whole things from the count of tenths."
+        },
+        {
+          "kind": "say",
+          "text": "This way of writing numbers is called decimal notation."
+        },
+        {
+          "kind": "say",
+          "text": "In 0.5, 17.5 and 2.5, the digit after the point counts as many tenths as there are fingers on one hand."
+        },
+        {
+          "kind": "say",
+          "text": "In 0.5, the digit before the point counts no whole things."
+        },
+        {
+          "kind": "say",
+          "text": "In these numbers, 0.5 means one half, 17.5 means 17 and one half, and 2.5 means 2 and one half."
+        }
+      ]
+    },
+    "accel-d413ef": {
+      "step": "accel",
+      "label": "Limit",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Watch a clock hand move."
+        },
+        {
+          "kind": "say",
+          "text": "During braking, speed changes with time."
+        },
+        {
+          "kind": "say",
+          "text": "In this braking, the change in speed per second is the same for every time interval."
+        },
+        {
+          "kind": "say",
+          "text": "That change is negative because speed is falling."
+        },
+        {
+          "kind": "say",
+          "text": "The derivative of speed with respect to time is acceleration."
+        },
+        {
+          "kind": "say",
+          "text": "Acceleration is measured in metres per second for each second."
+        },
+        {
+          "kind": "say",
+          "text": "The change in speed per second stays at the same value when the interval is made as short as one likes."
+        },
+        {
+          "kind": "say",
+          "text": "Now consider an interval starting at a moment during this braking and lying within it."
+        },
+        {
+          "kind": "say",
+          "text": "The average speed over that interval is below the speed at that moment."
+        },
+        {
+          "kind": "say",
+          "text": "As the interval is made shorter, its average speed can be as near as one likes to the speed at that moment."
+        },
+        {
+          "kind": "say",
+          "text": "It stays below that speed for every such interval."
+        },
+        {
+          "kind": "say",
+          "text": "This is an example of a quantity approaching a value without reaching it."
+        },
+        {
+          "kind": "say",
+          "text": "A quantity approaches a specified value as another quantity approaches its specified value if the difference from the first value stays smaller than any chosen difference whenever the other quantity is sufficiently near its specified value."
+        },
+        {
+          "kind": "say",
+          "text": "The value that a quantity approaches is called its limit."
+        },
+        {
+          "kind": "say",
+          "text": "A limit is the value that a quantity approaches as another quantity approaches a specified value."
+        }
+      ]
+    },
+    "hill-8ad5a5": {
+      "step": "hill",
+      "label": "Height as function",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Follow the hill along the horizontal distance."
+        },
+        {
+          "kind": "say",
+          "text": "The hill's steepness changes with horizontal distance."
+        },
+        {
+          "kind": "say",
+          "text": "A rule that associates each horizontal distance with exactly one height is called a function."
+        },
+        {
+          "kind": "say",
+          "text": "Different horizontal distances may have the same height."
+        },
+        {
+          "kind": "say",
+          "text": "Calling height a function of horizontal distance means that each horizontal distance has a height associated with it."
+        }
+      ]
+    },
+    "hill-7fa56c": {
+      "step": "hill",
+      "label": "Height change",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Walk towards the 100-metre mark on the hill."
+        },
+        {
+          "kind": "say",
+          "text": "The mark is at a horizontal distance of 100 metres."
+        },
+        {
+          "kind": "say",
+          "text": "The other end of an interval back from the mark is at a smaller horizontal distance."
+        },
+        {
+          "kind": "say",
+          "text": "The height change for the interval is found by subtracting the height at the other end from the height at the mark."
+        },
+        {
+          "kind": "say",
+          "text": "The distance between the ends is measured horizontally."
+        },
+        {
+          "kind": "say",
+          "text": "This distance is positive: it is greater than no distance at all."
+        },
+        {
+          "kind": "say",
+          "text": "The height change divided by this distance gives the change in height per metre of horizontal distance over the interval."
+        },
+        {
+          "kind": "say",
+          "text": "For shorter intervals back from the mark, this result can be as near as one likes to the derivative of height with respect to horizontal distance at the mark."
+        },
+        {
+          "kind": "say",
+          "text": "For an interval back from 100 metres, subtract the height at the other end from the height at 100 metres, and divide by the positive distance between the ends."
+        }
+      ]
+    },
+    "sums-f87636": {
+      "step": "sums",
+      "label": "Half metres",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "A car's distance counter records the distance travelled."
+        },
+        {
+          "kind": "say",
+          "text": "During braking, the speed falls."
+        },
+        {
+          "kind": "say",
+          "text": "Using the speed at the start of each short time interval gives a distance estimate that is too high."
+        },
+        {
+          "kind": "say",
+          "text": "Using the speed at the end of each interval gives an estimate that is too low."
+        },
+        {
+          "kind": "say",
+          "text": "A dot after a whole number separates it from the part of a whole that follows."
+        },
+        {
+          "kind": "say",
+          "text": "In 42.5 and 37.5, the .5 means one half, so these distances are 42 and a half metres and 37 and a half metres."
+        }
+      ]
+    },
+    "limit-53e509": {
+      "step": "limit",
+      "label": "Distance travelled",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "A clock hand moves during an interval."
+        },
+        {
+          "kind": "say",
+          "text": "The limit of the average speed concerns intervals that can get as short as one likes."
+        },
+        {
+          "kind": "say",
+          "text": "The average speed depends on how far the traveller moves during the interval."
+        },
+        {
+          "kind": "say",
+          "text": "Δs is the distance travelled during the interval."
+        }
+      ]
+    },
+    "limit-a0e20c": {
+      "step": "limit",
+      "label": "Average speed",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "A clock hand moves during a journey."
+        },
+        {
+          "kind": "say",
+          "text": "The limit already found concerns average speeds during intervals of that journey."
+        },
+        {
+          "kind": "say",
+          "text": "For an interval, Δs is the distance travelled."
+        },
+        {
+          "kind": "say",
+          "text": "For the same interval, Δt is the time taken."
+        },
+        {
+          "kind": "say",
+          "text": "Δs ÷ Δt is the average speed during the interval."
+        }
+      ]
+    },
+    "again-7414c2": {
+      "step": "again",
+      "label": "Decimal notation",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Look at the speedometer."
+        },
+        {
+          "kind": "say",
+          "text": "It shows the speed at that moment."
+        },
+        {
+          "kind": "say",
+          "text": "Some average speeds for intervals around that moment are written with a dot between digits."
+        },
+        {
+          "kind": "say",
+          "text": "The dot separates the whole-number part from the parts of a whole."
+        },
+        {
+          "kind": "say",
+          "text": "The dot is called a decimal point."
+        },
+        {
+          "kind": "say",
+          "text": "This way of writing numbers is called decimal notation."
+        },
+        {
+          "kind": "say",
+          "text": "In these numbers, the first digit after the decimal point counts tenths and the second counts hundredths; a tenth is one of ten equal parts of one, and a hundredth is one of a hundred equal parts of one."
+        }
+      ]
+    },
+    "accel-d8963b": {
+      "step": "accel",
+      "label": "Function of time",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Watch a clock and a display showing speed together."
+        },
+        {
+          "kind": "say",
+          "text": "Here, the speed decreases as time passes."
+        },
+        {
+          "kind": "say",
+          "text": "Its acceleration is negative."
+        },
+        {
+          "kind": "say",
+          "text": "A quantity that has a value at each time is called a function of time."
+        },
+        {
+          "kind": "say",
+          "text": "Speed is a function of time because it has a value at each time."
+        }
+      ]
+    },
+    "hill-f6f2df": {
+      "step": "hill",
+      "label": "Decimal place values",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Trace a path along a hill."
+        },
+        {
+          "kind": "say",
+          "text": "The hill's steepness changes with horizontal distance."
+        },
+        {
+          "kind": "say",
+          "text": "The derivative of height with respect to horizontal distance gives the hill's gradient."
+        },
+        {
+          "kind": "say",
+          "text": "This derivative is not with respect to time."
+        },
+        {
+          "kind": "say",
+          "text": "Take a strip of paper."
+        },
+        {
+          "kind": "say",
+          "text": "Treat the whole strip as a unit."
+        },
+        {
+          "kind": "say",
+          "text": "Divide the strip into equal tenths, with a part for each finger on both hands."
+        },
+        {
+          "kind": "say",
+          "text": "Divide a tenth of the strip into equal parts, with a part for each finger on both hands."
+        },
+        {
+          "kind": "say",
+          "text": "These parts are hundredths of the whole strip."
+        },
+        {
+          "kind": "say",
+          "text": "Divide a hundredth of the strip into equal parts, with a part for each finger on both hands."
+        },
+        {
+          "kind": "say",
+          "text": "These parts are thousandths of the whole strip."
+        },
+        {
+          "kind": "say",
+          "text": "A whole unit can be divided into equal parts in the same way as the strip."
+        },
+        {
+          "kind": "say",
+          "text": "A dot in a number separates whole units from parts of a unit."
+        },
+        {
+          "kind": "say",
+          "text": "This dot is called a decimal point."
+        },
+        {
+          "kind": "say",
+          "text": "The hill's gradient can be written using a decimal point."
+        },
+        {
+          "kind": "say",
+          "text": "The individual symbols used to write whole numbers are called digits."
+        },
+        {
+          "kind": "say",
+          "text": "A digit's place is its position in a number relative to the other digits and the decimal point."
+        },
+        {
+          "kind": "say",
+          "text": "The place immediately to the left of the decimal point represents whole units."
+        },
+        {
+          "kind": "say",
+          "text": "The place immediately to the right of the decimal point represents tenths of a whole unit."
+        },
+        {
+          "kind": "say",
+          "text": "The next place to the right represents hundredths of a whole unit."
+        },
+        {
+          "kind": "say",
+          "text": "The next place represents thousandths of a whole unit."
+        },
+        {
+          "kind": "say",
+          "text": "Each place further to the right represents parts made by dividing a part from the place immediately to its left into as many equal parts as there are fingers on both hands."
+        },
+        {
+          "kind": "say",
+          "text": "A digit tells how many parts of the size represented by its place are present."
+        },
+        {
+          "kind": "say",
+          "text": "This use of places is called decimal place value."
+        },
+        {
+          "kind": "say",
+          "text": "Digits after a decimal point represent tenths, hundredths, thousandths and so on, from left to right."
+        }
+      ]
+    },
+    "corner-050109": {
+      "step": "corner",
+      "label": "Signed average velocity",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Watch a ball strike the floor and bounce upwards."
+        },
+        {
+          "kind": "say",
+          "text": "The impact is treated as instantaneous."
+        },
+        {
+          "kind": "say",
+          "text": "Just before impact, the ball travels downwards at a given speed."
+        },
+        {
+          "kind": "say",
+          "text": "Just after impact, it travels upwards at the same speed."
+        },
+        {
+          "kind": "say",
+          "text": "The change in height is the height at the end of an interval minus the height at its start."
+        },
+        {
+          "kind": "say",
+          "text": "A decrease in height gives a negative change in height."
+        },
+        {
+          "kind": "say",
+          "text": "Elapsed time is the time from the start to the end of an interval."
+        },
+        {
+          "kind": "say",
+          "text": "Dividing the change in height by the elapsed time gives the signed average velocity for that interval."
+        },
+        {
+          "kind": "say",
+          "text": "As intervals ending at impact get shorter, the signed average velocity can be as near as one likes to a negative value."
+        },
+        {
+          "kind": "say",
+          "text": "As intervals starting at impact get shorter, the signed average velocity can be as near as one likes to a positive value of the same size."
+        },
+        {
+          "kind": "say",
+          "text": "The signed average velocities on the two sides have no common limit."
+        },
+        {
+          "kind": "say",
+          "text": "The ball's height has no derivative with respect to time at the impact."
+        },
+        {
+          "kind": "say",
+          "text": "The graph of the ball's height has a corner at the impact."
+        },
+        {
+          "kind": "say",
+          "text": "The change in height divided by elapsed time is the signed average velocity; it is negative when the ball's height decreases."
+        }
+      ]
+    },
+    "corner-1081e5": {
+      "step": "corner",
+      "label": "Derivative at impact",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Drop a ball onto a floor."
+        },
+        {
+          "kind": "say",
+          "text": "The impact is treated as instantaneous."
+        },
+        {
+          "kind": "say",
+          "text": "Just before impact, the ball's speed is 3 metres per second downwards."
+        },
+        {
+          "kind": "say",
+          "text": "Just after impact, its speed is 3 metres per second upwards."
+        },
+        {
+          "kind": "say",
+          "text": "For a changing quantity, a rate over a time interval is the change in the quantity divided by the length of the interval."
+        },
+        {
+          "kind": "say",
+          "text": "For the ball's height, this rate is the average speed over the interval."
+        },
+        {
+          "kind": "say",
+          "text": "When the rates for intervals ending or starting at a time have a common limit as those intervals get shorter, that limit is called the derivative at that time."
+        },
+        {
+          "kind": "say",
+          "text": "As intervals ending at impact get shorter, their average speeds can be as near as one likes to −3 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "As intervals starting at impact get shorter, their average speeds can be as near as one likes to 3 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "The limits are different."
+        },
+        {
+          "kind": "say",
+          "text": "There is no common limit."
+        },
+        {
+          "kind": "say",
+          "text": "The ball's height has no derivative at the impact."
+        },
+        {
+          "kind": "say",
+          "text": "The graph of the ball's height has a corner at the impact."
+        },
+        {
+          "kind": "say",
+          "text": "For the derivative at a time to exist, the rates for intervals approaching that time from both sides must approach the same number."
+        }
+      ]
+    },
+    "next-902cbf": {
+      "step": "next",
+      "label": "Derivative",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "A speedometer shows the speed of a moving vehicle."
+        },
+        {
+          "kind": "say",
+          "text": "How fast a quantity changes with time at a moment is called its derivative with respect to time."
+        },
+        {
+          "kind": "say",
+          "text": "Some medicines enter the blood."
+        },
+        {
+          "kind": "say",
+          "text": "The amount of medicine in the blood is a function of time."
+        },
+        {
+          "kind": "say",
+          "text": "Medicine can leave the blood."
+        },
+        {
+          "kind": "say",
+          "text": "The rate at which medicine leaves the blood can depend on how much remains."
+        },
+        {
+          "kind": "say",
+          "text": "A differential equation can give how the derivative of the amount depends on the amount itself."
+        },
+        {
+          "kind": "say",
+          "text": "A derivative tells how fast a quantity changes; for distance changing with time, it gives the speed."
+        }
+      ]
+    },
+    "next-8ad5a5": {
+      "step": "next",
+      "label": "Function",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "A person takes medicine."
+        },
+        {
+          "kind": "say",
+          "text": "Some of the medicine enters the blood."
+        },
+        {
+          "kind": "say",
+          "text": "The amount of medicine in the blood changes over time."
+        },
+        {
+          "kind": "say",
+          "text": "The amount may be unknown at some times."
+        },
+        {
+          "kind": "say",
+          "text": "A differential equation can give the derivative of that amount in terms of the amount itself."
+        },
+        {
+          "kind": "say",
+          "text": "Such a rule can describe how medicine leaves the blood."
+        },
+        {
+          "kind": "say",
+          "text": "Each time can be paired with the amount of medicine in the blood at that time."
+        },
+        {
+          "kind": "say",
+          "text": "In this pairing, the time is the input."
+        },
+        {
+          "kind": "say",
+          "text": "The amount paired with it is the value."
+        },
+        {
+          "kind": "say",
+          "text": "A function gives a value for each input, such as an amount of medicine for each time."
+        }
+      ]
+    },
+    "next-a652e6": {
+      "step": "next",
+      "label": "Medicine leaving rate",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "A medicine label can state the amount of medicine in a dose."
+        },
+        {
+          "kind": "say",
+          "text": "After a dose is taken, some of the medicine can enter the blood."
+        },
+        {
+          "kind": "say",
+          "text": "The amount remaining in the blood can vary with time."
+        },
+        {
+          "kind": "say",
+          "text": "A function of time gives the amount remaining at each time."
+        },
+        {
+          "kind": "say",
+          "text": "Once no more medicine enters the blood, medicine can still leave it."
+        },
+        {
+          "kind": "say",
+          "text": "The amount remaining decreases when medicine leaves and none enters."
+        },
+        {
+          "kind": "say",
+          "text": "How much medicine leaves per unit of time at a given moment describes how fast it is leaving."
+        },
+        {
+          "kind": "say",
+          "text": "This is called the leaving rate, and the derivative of the amount remaining is that rate with a minus sign."
+        },
+        {
+          "kind": "say",
+          "text": "The leaving rate can depend on the amount remaining."
+        },
+        {
+          "kind": "say",
+          "text": "A rule giving this dependence is a differential equation."
+        },
+        {
+          "kind": "say",
+          "text": "As medicine leaves, the amount remaining decreases, and its derivative describes how fast that amount decreases."
+        }
+      ]
+    },
+    "kmh72": {
+      "step": "kmh",
+      "label": "Speed conversion",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Count the ticks of a clock's second hand as it makes a full turn."
+        },
+        {
+          "kind": "say",
+          "text": "A full turn of the second hand takes a minute."
+        },
+        {
+          "kind": "say",
+          "text": "A full turn of the minute hand takes an hour."
+        },
+        {
+          "kind": "say",
+          "text": "Counting the seconds in a minute and the minutes in an hour gives the same number."
+        },
+        {
+          "kind": "say",
+          "text": "Multiply the seconds in a minute by the minutes in an hour to find the seconds in an hour."
+        },
+        {
+          "kind": "say",
+          "text": "The sign × means multiplication: it gives the total made by adding equal amounts."
+        },
+        {
+          "kind": "say",
+          "text": "The sign = means that the amounts on its two sides are equal."
+        },
+        {
+          "kind": "calc",
+          "text": "60 × 60 = 3600"
+        },
+        {
+          "kind": "say",
+          "text": "The number 60 is the count for each of the amounts multiplied."
+        },
+        {
+          "kind": "say",
+          "text": "There are 3600 seconds in an hour."
+        },
+        {
+          "kind": "say",
+          "text": "A car travels at 20 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "The car keeps this speed for an hour."
+        },
+        {
+          "kind": "say",
+          "text": "Multiply the metres travelled each second by the seconds in an hour to find the distance travelled in that hour."
+        },
+        {
+          "kind": "calc",
+          "text": "20 × 3600 = 72 000"
+        },
+        {
+          "kind": "say",
+          "text": "The distance travelled in that hour is 72 000 metres."
+        },
+        {
+          "kind": "say",
+          "text": "Divide the distance in metres by the number of metres in a kilometre to find the distance in kilometres."
+        },
+        {
+          "kind": "say",
+          "text": "The sign ÷ means division: it gives the number that, when multiplied by the number after the sign, produces the number before it."
+        },
+        {
+          "kind": "calc",
+          "text": "72 000 ÷ 1000 = 72"
+        },
+        {
+          "kind": "say",
+          "text": "In kilometre, the prefix kilo means 1000."
+        },
+        {
+          "kind": "say",
+          "text": "The distance travelled in the hour is 72 kilometres."
+        },
+        {
+          "kind": "say",
+          "text": "The car's speed is 72 kilometres per hour."
+        },
+        {
+          "kind": "say",
+          "text": "20 metres per second are equal to 72 kilometres per hour."
+        }
+      ]
+    },
+    "whyspeed": {
+      "step": "cover",
+      "label": "Distance and speed",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "On a road, marks are set 20 metres apart."
+        },
+        {
+          "kind": "say",
+          "text": "A car travels from one mark to the next in 1 second."
+        },
+        {
+          "kind": "say",
+          "text": "The car keeps travelling at the same pace."
+        },
+        {
+          "kind": "say",
+          "text": "It passes 2 stretches between marks in 2 seconds."
+        },
+        {
+          "kind": "say",
+          "text": "That is a distance of 40 metres."
+        },
+        {
+          "kind": "say",
+          "text": "At a steady pace, the car travels the same distance during each second."
+        },
+        {
+          "kind": "say",
+          "text": "The distance is therefore shared equally among the seconds of travel."
+        },
+        {
+          "kind": "say",
+          "text": "Dividing a total by the number of equal shares gives the amount in each share."
+        },
+        {
+          "kind": "say",
+          "text": "The 20 metres of distance are divided by the 1 second to find the distance in each second."
+        },
+        {
+          "kind": "calc",
+          "text": "20 ÷ 1 = 20"
+        },
+        {
+          "kind": "say",
+          "text": "The result, 20, is the distance in metres for each second."
+        },
+        {
+          "kind": "say",
+          "text": "The 40 metres of distance are divided by the 2 seconds to find the distance in each second."
+        },
+        {
+          "kind": "calc",
+          "text": "40 ÷ 2 = 20"
+        },
+        {
+          "kind": "say",
+          "text": "The result, 20, is again the distance in metres for each second."
+        },
+        {
+          "kind": "say",
+          "text": "This number is the car's speed in metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "For a car travelling at a steady pace, distance divided by time in seconds is the number of metres travelled in 1 second."
+        }
+      ]
+    },
+    "linestraight": {
+      "step": "graph",
+      "label": "Equal increase",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Look at a staircase with equal steps."
+        },
+        {
+          "kind": "say",
+          "text": "Each step has the same rise and the same distance forwards."
+        },
+        {
+          "kind": "say",
+          "text": "For a journey, distances are recorded in metres."
+        },
+        {
+          "kind": "say",
+          "text": "Subtract the starting distance from the distance after a second to find the distance added during that second."
+        },
+        {
+          "kind": "calc",
+          "text": "20 − 0 = 20"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 20 metres."
+        },
+        {
+          "kind": "say",
+          "text": "This is the distance added during that second."
+        },
+        {
+          "kind": "say",
+          "text": "Subtract the distance after that second from the distance after the next second to find what was added during the next second."
+        },
+        {
+          "kind": "calc",
+          "text": "40 − 20 = 20"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 20 metres."
+        },
+        {
+          "kind": "say",
+          "text": "This is the distance added during the next second."
+        },
+        {
+          "kind": "say",
+          "text": "Subtract the distance after that second from the distance after the next second to find what was added during the next second."
+        },
+        {
+          "kind": "calc",
+          "text": "60 − 40 = 20"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 20 metres."
+        },
+        {
+          "kind": "say",
+          "text": "This is the distance added during the next second."
+        },
+        {
+          "kind": "say",
+          "text": "When equal lengths of time add equal distances, even for parts of a second, the distance has an equal increase per second."
+        },
+        {
+          "kind": "say",
+          "text": "Suppose this holds throughout the journey."
+        },
+        {
+          "kind": "say",
+          "text": "On the graph, equal lengths of time give equal movements to the right."
+        },
+        {
+          "kind": "say",
+          "text": "Equal increases in distance give equal rises."
+        },
+        {
+          "kind": "say",
+          "text": "This matches the pattern of the matching edges of the staircase."
+        },
+        {
+          "kind": "say",
+          "text": "If each second adds equally, the points of the graph lie on a straight line."
+        }
+      ]
+    },
+    "half": {
+      "step": "brake",
+      "label": "17.5 notation",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Count the 10 equal small spaces between neighbouring numbered marks on a ruler."
+        },
+        {
+          "kind": "say",
+          "text": "A chosen amount used to count or measure is called a unit."
+        },
+        {
+          "kind": "say",
+          "text": "The length between those numbered marks can be used as a unit."
+        },
+        {
+          "kind": "say",
+          "text": "Each of 10 equal parts of a whole is called a tenth."
+        },
+        {
+          "kind": "say",
+          "text": "Each small space on the ruler is a tenth of that unit."
+        },
+        {
+          "kind": "say",
+          "text": "A dot in a number separates whole units from parts of a unit."
+        },
+        {
+          "kind": "say",
+          "text": "In 17.5, the digit after the dot counts tenths of a unit."
+        },
+        {
+          "kind": "say",
+          "text": "The 17 before the dot counts 17 whole units."
+        },
+        {
+          "kind": "say",
+          "text": "The 5 after the dot counts 5 tenths of a unit."
+        },
+        {
+          "kind": "say",
+          "text": "To find how many tenths make a half, divide 10 tenths into 2 equal groups."
+        },
+        {
+          "kind": "calc",
+          "text": "10 ÷ 2 = 5"
+        },
+        {
+          "kind": "say",
+          "text": "That gives 5 tenths in each group."
+        },
+        {
+          "kind": "say",
+          "text": "So 5 tenths is a half."
+        },
+        {
+          "kind": "say",
+          "text": "The notation 17.5 means 17 and a half."
+        }
+      ]
+    },
+    "not15": {
+      "step": "ask",
+      "label": "Steady speed",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Count 2 seconds on a clock."
+        },
+        {
+          "kind": "say",
+          "text": "In those 2 seconds, each of 2 cars travels 30 metres."
+        },
+        {
+          "kind": "say",
+          "text": "A car travels at a steady speed."
+        },
+        {
+          "kind": "say",
+          "text": "The other car is braking."
+        },
+        {
+          "kind": "say",
+          "text": "For the braking car, the number of metres per second for the whole journey differs from its speed at 2 seconds."
+        },
+        {
+          "kind": "say",
+          "text": "The steady car travels the same distance in each second."
+        },
+        {
+          "kind": "say",
+          "text": "Dividing its distance by 2 finds the distance it travels in each second."
+        },
+        {
+          "kind": "calc",
+          "text": "30 ÷ 2 = 15"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 15 metres in each second."
+        },
+        {
+          "kind": "say",
+          "text": "Multiplying the distance in each second by 2 finds the distance travelled in 2 seconds."
+        },
+        {
+          "kind": "calc",
+          "text": "15 × 2 = 30"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 30 metres, the distance travelled in 2 seconds."
+        },
+        {
+          "kind": "say",
+          "text": "The speed of the steady car that travelled 30 metres in 2 seconds is 15 metres per second."
+        }
+      ]
+    },
+    "average": {
+      "step": "delta",
+      "label": "Average speed",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Look at the car's odometer, the device that records the distance the car has travelled."
+        },
+        {
+          "kind": "say",
+          "text": "A dot in a number can be used in place of the comma used to write a whole number and a half."
+        },
+        {
+          "kind": "say",
+          "text": "At 2 seconds, the odometer reads 30 metres."
+        },
+        {
+          "kind": "say",
+          "text": "At 3 seconds, the odometer reads 37.5 metres."
+        },
+        {
+          "kind": "say",
+          "text": "Subtract the earlier reading from the later reading to find the distance travelled between them."
+        },
+        {
+          "kind": "calc",
+          "text": "37.5 − 30 = 7.5"
+        },
+        {
+          "kind": "say",
+          "text": "The car travelled 7.5 metres between the readings."
+        },
+        {
+          "kind": "say",
+          "text": "Subtract the earlier time from the later time to find how long the car travelled between the readings."
+        },
+        {
+          "kind": "calc",
+          "text": "3 − 2 = 1"
+        },
+        {
+          "kind": "say",
+          "text": "The car travelled for 1 second between the readings."
+        },
+        {
+          "kind": "say",
+          "text": "The car's speed changes while it is braking between the readings."
+        },
+        {
+          "kind": "say",
+          "text": "The average speed is one number used in place of all the speeds during that interval."
+        },
+        {
+          "kind": "say",
+          "text": "Divide the distance by the time to find the average speed between the readings."
+        },
+        {
+          "kind": "calc",
+          "text": "7.5 ÷ 1 = 7.5"
+        },
+        {
+          "kind": "say",
+          "text": "The average speed is 7.5 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "7.5 metres per second is the speed of a car travelling at a steady speed that would travel the same 7.5 metres in 1 second."
+        }
+      ]
+    },
+    "zerozero": {
+      "step": "zero",
+      "label": "Division by zero",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Check a division by multiplying the answer by the number used to divide."
+        },
+        {
+          "kind": "say",
+          "text": "The number being divided is called the dividend."
+        },
+        {
+          "kind": "say",
+          "text": "The number used to divide it is called the divisor."
+        },
+        {
+          "kind": "say",
+          "text": "Division looks for a number that gives the dividend when multiplied by the divisor."
+        },
+        {
+          "kind": "say",
+          "text": "Multiply two whole numbers to prepare a division check."
+        },
+        {
+          "kind": "calc",
+          "text": "3 × 2 = 6"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 6, which can be used as the dividend in the check."
+        },
+        {
+          "kind": "say",
+          "text": "Divide the dividend by 2 to check the multiplication."
+        },
+        {
+          "kind": "calc",
+          "text": "6 ÷ 2 = 3"
+        },
+        {
+          "kind": "say",
+          "text": "The answer is 3, matching the number multiplied by 2."
+        },
+        {
+          "kind": "say",
+          "text": "For the shortest interval, distance and time are both 0."
+        },
+        {
+          "kind": "say",
+          "text": "The division for average speed therefore has 0 as both dividend and divisor."
+        },
+        {
+          "kind": "say",
+          "text": "Multiply a whole number by 0 to test a possible answer."
+        },
+        {
+          "kind": "calc",
+          "text": "1 × 0 = 0"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 0, so 1 can be an answer when 0 is divided by 0."
+        },
+        {
+          "kind": "say",
+          "text": "Multiply a different whole number by 0 to test for another possible answer."
+        },
+        {
+          "kind": "calc",
+          "text": "5 × 0 = 0"
+        },
+        {
+          "kind": "say",
+          "text": "The result is 0, so 5 can also be an answer."
+        },
+        {
+          "kind": "say",
+          "text": "Multiplying any number by 0 means taking no copies of it, so the result is 0."
+        },
+        {
+          "kind": "say",
+          "text": "0 ÷ 0 does not give a single number."
+        }
+      ]
+    },
+    "persecond": {
+      "step": "shorter",
+      "label": "Distance per second",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Count the 10 equal parts of a ruler."
+        },
+        {
+          "kind": "say",
+          "text": "A whole second has 10 tenths."
+        },
+        {
+          "kind": "say",
+          "text": "The distance travelled in a tenth of a second is 0.975 metres."
+        },
+        {
+          "kind": "say",
+          "text": "Calculating per second means finding the distance that would be travelled in a whole second at the same average speed."
+        },
+        {
+          "kind": "say",
+          "text": "To find that distance, multiply the distance travelled in a tenth of a second by 10."
+        },
+        {
+          "kind": "say",
+          "text": "Each place in a number is worth 10 times as much as the place immediately to its right."
+        },
+        {
+          "kind": "say",
+          "text": "So multiplying 0.975 by 10 moves each digit to the next place to its left while the decimal point stays fixed."
+        },
+        {
+          "kind": "say",
+          "text": "The sign × is read 'times' and means multiply."
+        },
+        {
+          "kind": "say",
+          "text": "The sign = is read 'equals' and means that the values on its sides are the same."
+        },
+        {
+          "kind": "calc",
+          "text": "0.975 × 10 = 9.75"
+        },
+        {
+          "kind": "say",
+          "text": "So 0.975 metres in a tenth of a second gives 9.75 metres in a whole second at the same average speed."
+        }
+      ]
+    },
+    "percent": {
+      "step": "slope",
+      "label": "Road gradient sign",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Look at the sign 10 % on a road that rises."
+        },
+        {
+          "kind": "say",
+          "text": "The sign % means per 100."
+        },
+        {
+          "kind": "say",
+          "text": "For every 100 metres of horizontal distance, the road rises 10 metres."
+        },
+        {
+          "kind": "say",
+          "text": "To find the rise for every metre of horizontal distance, divide 10 metres by 100."
+        },
+        {
+          "kind": "calc",
+          "text": "10 ÷ 100 = 0.1"
+        },
+        {
+          "kind": "say",
+          "text": "The result, 0.1 metres, is a single part of a metre divided into 10 equal parts."
+        },
+        {
+          "kind": "say",
+          "text": "The sign 10 % means a rise of 0.1 metres for every metre of horizontal distance forwards."
+        }
+      ]
+    },
+    "accelunit": {
+      "step": "accel",
+      "label": "Acceleration",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Watch a speedometer needle drop by 5 metres per second each second."
+        },
+        {
+          "kind": "say",
+          "text": "The speed is 20 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "A second later, the speed is 15 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "The change in speed is the later speed minus the earlier speed."
+        },
+        {
+          "kind": "say",
+          "text": "A number with a minus sign for a change in speed means that the speed has become less than it was."
+        },
+        {
+          "kind": "calc",
+          "text": "15 − 20 = −5"
+        },
+        {
+          "kind": "say",
+          "text": "The change is −5 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "The speed has fallen by 5 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "A second later, the speed is 10 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "The change over this second is the later speed minus the earlier speed."
+        },
+        {
+          "kind": "calc",
+          "text": "10 − 15 = −5"
+        },
+        {
+          "kind": "say",
+          "text": "The change is −5 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "The speed has again fallen by 5 metres per second."
+        },
+        {
+          "kind": "say",
+          "text": "Metres per second per second tells how many metres per second the speed changes in a second."
+        },
+        {
+          "kind": "say",
+          "text": "The speed graph is a straight line."
+        },
+        {
+          "kind": "say",
+          "text": "So the change in speed per second stays the same."
+        },
+        {
+          "kind": "say",
+          "text": "Here, the acceleration is −5 metres per second per second."
+        },
+        {
+          "kind": "say",
+          "text": "Acceleration −5 means: each second, the speed is 5 metres per second less."
+        }
+      ]
+    },
+    "hill-aa564d": {
+      "step": "hill",
+      "label": "Decimal places",
+      "lines": [
+        {
+          "kind": "say",
+          "text": "Divide a metre into 10 equal parts."
+        },
+        {
+          "kind": "say",
+          "text": "Each part is 0.1 metres."
+        },
+        {
+          "kind": "say",
+          "text": "In 0.1, the dot separates whole metres on its left from parts of a metre on its right."
+        },
+        {
+          "kind": "say",
+          "text": "The dot is called the decimal point."
+        },
+        {
+          "kind": "say",
+          "text": "Each position for a digit after the decimal point is called a decimal place."
+        },
+        {
+          "kind": "say",
+          "text": "The first place after the decimal point counts tenths."
+        },
+        {
+          "kind": "say",
+          "text": "Divide each tenth of a metre into 10 equal parts."
+        },
+        {
+          "kind": "say",
+          "text": "Each resulting part is a hundredth of a metre."
+        },
+        {
+          "kind": "say",
+          "text": "The second place after the decimal point counts hundredths."
+        },
+        {
+          "kind": "say",
+          "text": "Divide each hundredth of a metre into 10 equal parts."
+        },
+        {
+          "kind": "say",
+          "text": "Each resulting part is a thousandth of a metre."
+        },
+        {
+          "kind": "say",
+          "text": "Divide each thousandth of a metre into 10 equal parts."
+        },
+        {
+          "kind": "say",
+          "text": "Each resulting part is a ten-thousandth of a metre."
+        },
+        {
+          "kind": "say",
+          "text": "Each place after the first counts parts made by dividing each part counted by the preceding place into 10 equal parts."
+        },
+        {
+          "kind": "say",
+          "text": "For an interval forward from the 100 metre mark on the hill, the rise per metre of horizontal distance is 0.1005 metres."
+        },
+        {
+          "kind": "say",
+          "text": "In 0.1005, the digit 1 counts tenths of a metre and the digit 5 counts ten-thousandths of a metre, with no whole metres, hundredths or thousandths."
+        },
+        {
+          "kind": "say",
+          "text": "The third place after the decimal point counts thousandths, and the fourth counts ten-thousandths."
+        }
+      ]
+    }
+  }
+}

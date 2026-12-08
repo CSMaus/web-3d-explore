@@ -19,7 +19,12 @@
     "check:tokens": "node --experimental-strip-types scripts/check-tokens.ts",
     "check:docs": "node --experimental-strip-types scripts/check-docs.ts",
     "story:check": "node --experimental-strip-types scripts/story-check.ts",
-    "snapshot": "cd ../math-fr-be && uv run python -m app.content.export ../math-fr-fe/src/content/snapshot",
+    "explain:models": "node --experimental-strip-types scripts/explain/models.ts",
+    "explain:run": "node --experimental-strip-types scripts/explain/cli.ts run",
+    "explain:generate": "node --experimental-strip-types scripts/explain/cli.ts generate",
+    "explain:approve": "node --experimental-strip-types scripts/explain/cli.ts approve",
+    "explain:status": "node --experimental-strip-types scripts/explain/cli.ts status",
+    "snapshot":"cd ../math-fr-be && uv run python -m app.content.export ../math-fr-fe/src/content/snapshot",
     "theme:ship": "node --experimental-strip-types scripts/theme-ship.ts",
     "storybook": "npm --prefix ../ui-kit run storybook",
     "storybook:build": "npm --prefix ../ui-kit run storybook:build"

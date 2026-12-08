@@ -1,11 +1,14 @@
 import type { Pen } from "@/components/Plot";
+import { MUTED } from "@/lib/draw";
 import { ramp, sText, withAlpha } from "@/scenes/kit";
 import type { Stage } from "@/scenes/kit";
-import { TEXT_SIZE, clearance, fit, plateBox } from "@/scenes/stage/place";
+import { clearance, fit, plateBox } from "@/scenes/stage/place";
 import type { Mark, Spot } from "@/scenes/stage/place";
+import { sizeOf } from "@/scenes/stage/type";
+import type { Role } from "@/scenes/stage/type";
 
-/** a label of the frame, the share it is planned to show at, and the marks it keeps clear of with their own shares */
-export type Label = { s: string; spot: Spot; alpha: number; colour: string; marks: { m: Mark; a: number }[]; first?: boolean };
+/** a label of the frame, the share it is planned to show at, the kind of text it is set in, and the marks it keeps clear of with their own shares */
+export type Label = { s: string; spot: Spot; alpha: number; colour: string; role: Role; marks: { m: Mark; a: number }[]; first?: boolean };
 
 // a label fades out over this clear space before its plate would touch another label or mark, and counts as there from this share on
 export const CLEAR = 3;
@@ -19,7 +22,7 @@ const SEEN = 0.1;
  */
 export function drawLabels(pen: Pen, st: Stage, labels: Label[]) {
   const clear = fit(st, CLEAR, CLEAR_PX);
-  const boxes = labels.map((l) => plateBox(pen, st, l.s, l.spot, TEXT_SIZE));
+  const boxes = labels.map((l) => plateBox(pen, st, l.s, l.spot, sizeOf(st, l.role)));
   const gateOf = (c: number, a: number) => Math.max(ramp(c, 0, clear), 1 - ramp(a, 0, SEEN));
   labels.forEach((l, i) => {
     if (l.alpha < 0.01) return;
@@ -28,6 +31,6 @@ export function drawLabels(pen: Pen, st: Stage, labels: Label[]) {
       if (j !== i && !l.first) gate = Math.min(gate, gateOf(clearance(boxes[i], { box: boxes[j] }), o.alpha));
     });
     for (const { m, a } of l.marks) gate = Math.min(gate, gateOf(clearance(boxes[i], m), a));
-    withAlpha(pen, l.alpha * gate, () => sText(pen, st, l.s, l.spot.x, l.spot.y, l.colour, l.spot.align, TEXT_SIZE));
+    withAlpha(pen, l.alpha * gate, () => sText(pen, st, l.s, l.spot.x, l.spot.y, st.camera ? MUTED : l.colour, l.spot.align, sizeOf(st, l.role)));
   });
 }

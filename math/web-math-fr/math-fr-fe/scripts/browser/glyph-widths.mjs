@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const PORT = 9390;
 const SIZE = 100;
-const FONT = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const FONT = '"Geist Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
 // the ranges of code points measured: basic and extended latin, greek, cyrillic, punctuation, arrows, maths, shapes
 const RANGES = [[0x20, 0x7e], [0xa0, 0x24f], [0x370, 0x3ff], [0x400, 0x4ff], [0x2010, 0x206f], [0x2190, 0x21ff], [0x2200, 0x22ff], [0x25a0, 0x25ff]];
 const OUT = fileURLToPath(new URL("../../src/test/glyphWidths.json", import.meta.url));

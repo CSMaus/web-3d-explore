@@ -1,6 +1,7 @@
 import type { Pen } from "@/components/Plot";
 import { GROUND } from "@/lib/draw";
 import { toned } from "@/lib/panes";
+import { PLAIN_FONT } from "@/scenes/kit";
 import type { Stage } from "@/scenes/kit";
 import { layoutOf, narrowOn, stageFor } from "@/scenes/stage/draw";
 import { actValues, settle, valuesOf } from "@/scenes/stage/engine";
@@ -10,7 +11,7 @@ import { clearance, plateBox } from "@/scenes/stage/place";
 import type { Box, Mark } from "@/scenes/stage/place";
 import type { Items, Scene, State } from "@/scenes/stage/types";
 import { widthOf } from "@/test/glyphs";
-import { SIZES, runsAt } from "@/test/stageCheck";
+import { picked, runsAt, sizesOf } from "@/test/stageCheck";
 import type { Run } from "@/test/stageCheck";
 
 /**
@@ -42,10 +43,10 @@ const MOST_VERTICES = 60;
 const TOL = 1e-6;
 
 // a box filled with the colour of the page's ground, which hides what is behind it and shows nothing itself
-type Geometry = { kind: "text"; s: string; box: Box } | { kind: "box"; box: Box; ground: boolean } | { kind: "line"; pts: Point[]; r: number };
+export type Geometry = { kind: "text"; s: string; px: number; box: Box } |{ kind: "box"; box: Box; ground: boolean } | { kind: "line"; pts: Point[]; r: number };
 type Matrix = [number, number, number, number, number, number];
 type Px = [number, number];
-type Raw = { kind: "text"; s: string; at: Px; size: number; align: string; baseline: string } | { kind: "box"; a: Px; b: Px; ground: boolean } | { kind: "line"; pts: Px[]; weight: number } | { kind: "dot"; at: Px; r: number };
+type Raw = { kind: "text"; s: string; at: Px; size: number; font: string; align: string; baseline: string } | { kind: "box"; a: Px; b: Px; ground: boolean } | { kind: "line"; pts: Px[]; weight: number } | { kind: "dot"; at: Px; r: number };
 
 /** a pen that draws nothing and records what is drawn on it, in pixels, with the canvas transforms applied */
 function recordingPen(width: number, height: number) {
@@ -98,7 +99,7 @@ function recordingPen(width: number, height: number) {
     fill: () => put(0),
     fillRect: (x: number, y: number, w: number, h: number) => raw.push({ kind: "box", a: at(x, y), b: at(x + w, y + h), ground: [GROUND, toned(GROUND)].includes(String(own.fillStyle)) }),
     strokeRect: (x: number, y: number, w: number, h: number) => raw.push({ kind: "box", a: at(x, y), b: at(x + w, y + h), ground: false }),
-    fillText: (s: string, x: number, y: number) => raw.push({ kind: "text", s, at: at(x, y), size: sizeOf(), align: String(own.textAlign), baseline: String(own.textBaseline) }),
+    fillText: (s: string, x: number, y: number) => raw.push({ kind: "text", s, at: at(x, y), size: sizeOf(), font: String(own.font), align: String(own.textAlign), baseline: String(own.textBaseline) }),
   });
   own.strokeText = own.fillText;
   const ctx = new Proxy(own, {
@@ -118,7 +119,7 @@ function recordingPen(width: number, height: number) {
     ring: (x: number, y: number, r: number) => raw.push({ kind: "dot", at: unit([x, y]), r }),
     arrow: () => {},
     axes: () => {},
-    text: (s: string, x: number, y: number, _colour: string, align = "left") => raw.push({ kind: "text", s, at: unit([x, y]), size: 12, align, baseline: "middle" }),
+    text: (s: string, x: number, y: number, _colour: string, align = "left") => raw.push({ kind: "text", s, at: unit([x, y]), size: 12, font: `12px ${PLAIN_FONT}`, align, baseline: "middle" }),
   } as unknown as Pen;
   return { pen, raw };
 }
@@ -131,36 +132,36 @@ function stagedOf(raw: Raw[], st: Stage): Geometry[] {
     if (r.kind === "line") return { kind: "line", pts: r.pts.map((p): Point => [x(p), y(p)]), r: r.weight / 2 / st.unit };
     if (r.kind === "box") return { kind: "box", ground: r.ground, box: { x0: Math.min(x(r.a), x(r.b)), y0: Math.min(y(r.a), y(r.b)), x1: Math.max(x(r.a), x(r.b)), y1: Math.max(y(r.a), y(r.b)) } };
     if (r.kind === "dot") return { kind: "box", ground: false, box: { x0: x(r.at) - r.r / st.unit, y0: y(r.at) - r.r / st.unit, x1: x(r.at) + r.r / st.unit, y1: y(r.at) + r.r / st.unit } };
-    return { kind: "text", s: r.s, box: textBox(r, st, x(r.at), y(r.at)) };
+    return { kind: "text", s: r.s, px: r.size, box: textBox(r, st, x(r.at), y(r.at)) };
   });
 }
 
 function textBox(r: Extract<Raw, { kind: "text" }>, st: Stage, cx: number, cy: number): Box {
-  const w = widthOf(`${r.size}px monospace`, r.s) / st.unit;
+  const w = widthOf(r.font, r.s) / st.unit;
   const h = r.size / st.unit;
   const left = r.align === "right" || r.align === "end" ? cx - w : r.align === "center" ? cx - w / 2 : cx;
   const mid = r.baseline === "middle" ? cy : r.baseline === "top" ? cy - h / 2 : cy + h / 2;
   return { x0: left, y0: mid - h / 2, x1: left + w, y1: mid + h / 2 };
 }
 
-const boxOfMark = (m: Mark): Box =>
+export const boxOfMark = (m: Mark): Box =>
   "box" in m
     ? m.box
     : { x0: Math.min(...m.pts.map((p) => p[0])) - m.r, y0: Math.min(...m.pts.map((p) => p[1])) - m.r, x1: Math.max(...m.pts.map((p) => p[0])) + m.r, y1: Math.max(...m.pts.map((p) => p[1])) + m.r };
 
-const boxOfGeometry = (g: Geometry): Box =>
+export const boxOfGeometry = (g: Geometry): Box =>
   g.kind === "line" ? boxOfMark({ pts: g.pts, r: g.r }) : g.box;
 
-const union = (boxes: Box[]): Box | null =>
+export const union = (boxes: Box[]): Box | null =>
   boxes.length ? { x0: Math.min(...boxes.map((b) => b.x0)), y0: Math.min(...boxes.map((b) => b.y0)), x1: Math.max(...boxes.map((b) => b.x1)), y1: Math.max(...boxes.map((b) => b.y1)) } : null;
 
 /** an item as the picture shows it: what it draws, what it declares, and the frame around both */
 export type Extent = { item: string; kind: string; alpha: number; threw: boolean; geometry: Geometry[]; marks: Mark[]; frame: Box | null };
 
 /** the shown items of a state, each with what it draws and what it declares; and the plates of the labels */
-function extentsOf<Is extends Items>(scene: Scene<Is>, state: State, w: number, h: number, kept?: Map<string, number>): { st: Stage; items: Extent[]; labels: { s: string; alpha: number; box: Box }[] } {
+export function extentsOf<Is extends Items>(scene: Scene<Is>, state: State, w: number, h: number, kept?: Map<string, number>): { st: Stage; items: Extent[]; labels: { s: string; alpha: number; box: Box }[] } {
   const { pen: base } = recordingPen(w, h);
-  const st = stageFor(base, scene);
+  const st = stageFor(base, scene, state);
   const { shown, labels } = layoutOf({ pen: base, st }, scene, state, kept);
   const items = shown.map((s): Extent => {
     const def = scene.items[s.item];
@@ -184,7 +185,7 @@ const sideOf = (b: Box, st: { w: number; h: number }, tol: number) => (b.x0 < -t
  * the first rule of composition: nothing is cut off. every item, with the text and lines it really draws, lies
  * inside the field on the settled picture of each step and every 50 ms of each transition, on both widths
  */
-export function edgeProblems<Is extends Items>(scene: Scene<Is>, runs: Run[]): string[] {
+export function edgeProblems<Is extends Items>(scene: Scene<Is>, runs: Run[], only?: number): string[] {
   const found = new Map<string, string>();
   const look = (where: string, win: number, w: number, state: State, h: number, ms: string, kept?: Map<string, number>) => {
     const { st, items, labels } = extentsOf(scene, state, w, h, kept);
@@ -201,16 +202,18 @@ export function edgeProblems<Is extends Items>(scene: Scene<Is>, runs: Run[]): s
     }
   };
   const values = actValues(scene);
-  for (const { win, w, h } of SIZES) {
-    const narrow = narrowOn(scene, w);
-    scene.steps.forEach((step, i) => look(`${step.id} settled`, win, w, settle(scene, { step: i, values, t: 0, narrow }), h, ""));
+  for (const { win, w, h } of sizesOf(scene)) {
+    const narrow = narrowOn(scene, w, h);
+    scene.steps.forEach((step, i) => {
+      if ((only === undefined || i === only) && picked(step.id)) look(`${step.id} settled`, win, w, settle(scene, { step: i, values, t: 0, narrow }), h, "");
+    });
     const pen = recordingPen(w, h).pen;
     const ctx = { pen, st: stageFor(pen, scene) };
     for (const run of runsAt(runs, narrow)) {
       // the page keeps the spot each label stood at from frame to frame, so the frames are laid out the same way
       const kept = new Map<string, number>();
-      if (run.from) layoutOf(ctx, scene, run.from, kept);
-      run.frames.forEach((state, k) => {
+      run.play((state, k, prev) => {
+        if (k === 0 && prev) layoutOf(ctx, scene, prev, kept);
         if ((k + 1) % SAMPLE_EVERY === 0) look(run.name, win, w, state, h, ` at ${Math.round((k + 1) * FRAME * 1000)} ms`, kept);
         else layoutOf(ctx, scene, state, kept);
       });
@@ -223,12 +226,12 @@ const percent = (v: number) => `${Math.round(v * 100)}%`;
 
 /**
  * the box of what an item shows to the eye: what it draws, as against what it declares. nothing when it is nearly
- * transparent, when its text is blank, or when it draws only boxes of the colour of the ground; a layer, which
- * draws nothing on the canvas, shows what its marks declare
+ * transparent, when its text is blank, or when it draws only boxes of the colour of the ground; a layer, a formula
+ * and a tie, which draw nothing on the canvas of their own, show what their marks declare
  */
 export function inkOf(e: Extent, st: { w: number; h: number }): Box | null {
   if (e.alpha < VISIBLE) return null;
-  if (e.kind === "layer" || e.threw) return union(e.marks.map(boxOfMark));
+  if (e.kind === "layer" || e.kind === "formula" || e.kind === "tie" || e.threw) return union(e.marks.map(boxOfMark));
   // a frame or a box about as big as the stage holds the picture and is not part of it: what stands inside it counts
   const encloses = (g: Geometry) => {
     const b = boxOfGeometry(g);
@@ -239,7 +242,7 @@ export function inkOf(e: Extent, st: { w: number; h: number }): Box | null {
 }
 
 /** the frame around everything a settled step shows to the eye: the items as they draw, and the plates of the labels */
-function pictureFrame(items: Extent[], labels: { s: string; box: Box; alpha: number }[], st: { w: number; h: number }): { frame: Box; sides: string } | null {
+export function pictureFrame(items: Extent[], labels: { s: string; box: Box; alpha: number }[], st: { w: number; h: number }): { frame: Box; sides: string } | null {
   const parts = [
     ...items.flatMap((e) => {
       const box = inkOf(e, st);
@@ -261,10 +264,11 @@ function pictureFrame(items: Extent[], labels: { s: string; box: Box; alpha: num
 export function fillProblems<Is extends Items>(scene: Scene<Is>): string[] {
   const out: string[] = [];
   const values = actValues(scene);
-  for (const { win, w, h } of SIZES) {
-    const narrow = narrowOn(scene, w);
-    if (w < 600 && !scene.narrow) out.push(`fill scene w${win}: the scene has no narrow stage and no narrow poses`);
+  for (const { win, w, h } of sizesOf(scene)) {
+    const narrow = narrowOn(scene, w, h);
+    if (win < 600 && !scene.narrow) out.push(`fill scene w${win}: the scene has no narrow stage and no narrow poses`);
     scene.steps.forEach((step, i) => {
+      if (!picked(step.id)) return;
       const { st, items, labels } = extentsOf(scene, settle(scene, { step: i, values, t: 0, narrow }), w, h);
       const picture = pictureFrame(items, labels, st);
       const [fw, fh] = picture ? [((picture.frame.x1 - picture.frame.x0) * st.unit) / w, ((picture.frame.y1 - picture.frame.y0) * st.unit) / h] : [0, 0];
@@ -286,11 +290,14 @@ const overlap = (a: Box, b: Box) => area({ x0: Math.max(a.x0, b.x0), y0: Math.ma
 export function shiftProblems<Is extends Items>(scene: Scene<Is>): string[] {
   const out: string[] = [];
   const values = actValues(scene);
-  for (const { win, w, h } of SIZES) {
-    const narrow = narrowOn(scene, w);
-    const looks =scene.steps.map((_, i) => extentsOf(scene, settle(scene, { step: i, values, t: 0, narrow }), w, h));
+  for (const { win, w, h } of sizesOf(scene)) {
+    const narrow = narrowOn(scene, w, h);
+    const near = (i: number) => picked(scene.steps[i].id) || picked(scene.steps[Math.max(0, i - 1)].id) || picked(scene.steps[Math.min(scene.steps.length - 1, i + 1)].id);
+    const looks = scene.steps.map((_, i) => (near(i) ? extentsOf(scene, settle(scene, { step: i, values, t: 0, narrow }), w, h) : null));
     const pair = (from: number, to: number) => {
+      if (!picked(scene.steps[from].id) && !picked(scene.steps[to].id)) return;
       const [a, b] = [looks[from], looks[to]];
+      if (!a || !b) return;
       const middle: Point = [a.st.w / 2, a.st.h / 2];
       for (const was of a.items) {
         const now = b.items.find((e) => e.item === was.item);
@@ -331,9 +338,10 @@ const holds = (outer: Box, inner: Box) => outer.x0 <= inner.x0 && outer.y0 <= in
 export function inkOverlapProblems<Is extends Items>(scene: Scene<Is>): string[] {
   const out: string[] = [];
   const values = actValues(scene);
-  for (const { win, w, h } of SIZES) {
-    const narrow = narrowOn(scene, w);
+  for (const { win, w, h } of sizesOf(scene)) {
+    const narrow = narrowOn(scene, w, h);
     scene.steps.forEach((step, i) => {
+      if (!picked(step.id)) return;
       const { st, items } = extentsOf(scene, settle(scene, { step: i, values, t: 0, narrow }), w, h);
       const tol = 1 / st.unit;
       const seen = items.filter((e) => e.alpha >= VISIBLE);
@@ -362,11 +370,13 @@ export function inkOverlapProblems<Is extends Items>(scene: Scene<Is>): string[]
  * the layout check sees everything: a custom item must declare, in its marks, the box of every text it draws and
  * the line of every line it draws. a drawn thing that no mark of the item comes near is one the layout cannot see
  */
-export function declaredProblems<Is extends Items>(scene: Scene<Is>): string[] {  const out: string[] = [];
+export function declaredProblems<Is extends Items>(scene: Scene<Is>): string[] {
+  const out: string[] = [];
   const values = actValues(scene);
-  for (const { win, w, h } of SIZES) {
-    const narrow = narrowOn(scene, w);
+  for (const { win, w, h } of sizesOf(scene)) {
+    const narrow = narrowOn(scene, w, h);
     scene.steps.forEach((step, i) => {
+      if (!picked(step.id)) return;
       const { st, items } = extentsOf(scene, settle(scene, { step: i, values, t: 0, narrow }), w, h);
       const tol = Math.max(DECLARED_LEAST, DECLARED_PX / st.unit);
       const near = ([x, y]: Point, marks: Mark[]) => marks.some((m) => clearance({ x0: x, y0: y, x1: x, y1: y }, m) <= tol);
