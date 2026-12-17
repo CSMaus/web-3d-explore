@@ -54,7 +54,7 @@ export const propsOf = (item: Item, camera = false): string[] => ["alpha", ...Ob
 const shaded = (cells: State["cells"], item: string, camera: boolean): number => cells[cellOf(item, "alpha")].v * (camera ? 1 - (1 - SIDE_ALPHA) * (cells[cellOf(item, "side")]?.v ?? 0) : 1);
 
 // only the items give the scene its type; the steps, acts and links are checked against it
-type Spec<Is extends Items> = { items: Is; steps: Step<NoInfer<Is>>[]; acts?: Record<string, Act<NoInfer<Is>>>; links?: Link<NoInfer<Is>>[]; narrow?: StageSize; wide?: StageSize; camera?: boolean };
+type Spec<Is extends Items> = { items: Is; steps: Step<NoInfer<Is>>[]; acts?: Record<string, Act<NoInfer<Is>>>; links?: Link<NoInfer<Is>>[]; narrow?: StageSize; wide?: StageSize; camera?: boolean; oldType?: boolean };
 
 /** a scene checked once, when it is made: every name a step, cue, act, group or label uses is an item of the scene */
 export function defineScene<Is extends Items>(spec: Spec<Is>): Scene<Is> {
@@ -92,7 +92,7 @@ export function defineScene<Is extends Items>(spec: Spec<Is>): Scene<Is> {
     const byTime = (cues: Cue<Is>[]) => [...cues].sort((a, b) => a.at - b.at);
     return { ...step, cues: byTime(step.cues ?? []), ...(step.narrowCues ? { narrowCues: byTime(step.narrowCues) } : {}) };
   });
-  const scene = { items: spec.items, steps, acts, links: spec.links ?? [], ...(spec.narrow ? { narrow: spec.narrow } : {}), ...(spec.wide ? { wide: spec.wide } : {}), ...(spec.camera ? { camera: true } : {}) };
+  const scene = { items: spec.items, steps, acts, links: spec.links ?? [], ...(spec.narrow ? { narrow: spec.narrow } : {}), ...(spec.wide ? { wide: spec.wide } : {}), ...(spec.camera ? { camera: true } : {}), ...(spec.oldType ? { oldType: true } : {}) };
   if (scene.camera) valued(scene);
   return scene;
 }
@@ -205,7 +205,8 @@ function aimsOf<Is extends Items>(scene: Scene<Is>, step: number, values: Record
     const start = startOf(def, scene.camera);
     for (const prop of Object.keys(start)) aim(name, prop, Number(given[prop] ?? start[prop]));
     aim(name, "alpha", Number(given.alpha ?? 1));
-    if (def.kind === "label" || def.kind === "formula") texts[name] = String(given.text ?? "");
+    // the tex of a record with a number in it comes from its number, in `linked`
+    if (def.kind === "label" || (def.kind === "formula" && !def.of)) texts[name] = String(given.text ?? "");
   }
   if (scene.camera && view) for (const prop of VIEW_PROPS) aim(CAMERA, prop, view[prop]);
   for (const cue of cuesOf(scene.steps[step], narrow)) {
@@ -289,8 +290,19 @@ export function valuesOf(state: Pick<State, "cells">, item: string): Props {
 // the values of every item of a set of cells, grouped once: a set of cells is not changed after a frame is made from it
 const BY_ITEM = new WeakMap<State["cells"], Map<string, Props>>();
 
+/** the formulas whose tex is made from their number, found once for a scene */
+const LIVE = new WeakMap<object, [string, (value: number) => string][]>();
+function recordsOf<Is extends Items>(scene: Scene<Is>): [string, (value: number) => string][] {
+  const known = LIVE.get(scene);
+  if (known) return known;
+  const found = Object.entries(scene.items).flatMap(([name, def]): [string, (value: number) => string][] => (def.kind === "formula" && def.of ? [[name, def.of]] : []));
+  LIVE.set(scene, found);
+  return found;
+}
+
 function linked<Is extends Items>(scene: Scene<Is>, state: State): State {
-  if (!scene.links.length) return state;
+  const records = recordsOf(scene);
+  if (!scene.links.length && !records.length) return state;
   const cells = { ...state.cells };
   const next = { ...state, cells };
   const read = readOf(scene, next);
@@ -298,6 +310,8 @@ function linked<Is extends Items>(scene: Scene<Is>, state: State): State {
     const v = link.of(read);
     cells[cellOf(link.item, link.prop)] = { v, to: v, rate: 0 };
   }
+  // a record with a number in it is written from the number its cell holds, so it says what the picture says in the same frame
+  if (records.length) next.texts = { ...state.texts, ...Object.fromEntries(records.map(([name, tex]) => [name, tex(cells[cellOf(name, "value")].v)])) };
   return next;
 }
 

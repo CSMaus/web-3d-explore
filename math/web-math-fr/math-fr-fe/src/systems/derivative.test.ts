@@ -6,25 +6,37 @@ import {
   BRAKE_START,
   BRAKE_STOP,
   CALC,
+  CHAPTER_IDS,
   FAST_RATE,
   GAPS_METRES,
   GAPS_SECONDS,
+  GAP_ORDERS,
+  MOMENT,
   PIECES,
+  SIDE_AFTER,
+  SIDE_BEFORE,
   STEADY_RATE,
   STEP_IDS,
   added,
   brakeSpeed,
   brakeWay,
   climbSlope,
+  gapOf,
   hillBack,
   hillForward,
   hillHeight,
+  hillPercent,
+  hillSlope,
   meanAfter,
   meanBefore,
+  meanOn,
   speedupSpeed,
   steadyWay,
   sumEnd,
   sumStart,
+  sumTerms,
+  throwHeight,
+  throwSpeed,
 } from "./derivative";
 
 /** a value rounded to the digits the table shows */
@@ -99,6 +111,40 @@ describe("The data of the chapter on the derivative", () => {
     for (const piece of ACCEL_PIECES) {
       expect(round((brakeSpeed(piece) - brakeSpeed(0)) / piece, 3)).toBe(-5);
     }
+  });
+});
+
+describe("The numbers of the rebuilt chapter on the derivative", () => {
+  it("names the 12 steps of the chapter, each once, in the order of the chapter", () => {
+    expect([...CHAPTER_IDS]).toEqual(["ask", "average", "squeeze", "limit", "derivative", "tangent", "function", "sign", "slope", "second", "back", "next"]);
+  });
+
+  it("the thrown ball is 20 metres high at the moment 2 and comes down at 4, and its derivative is 20 - 10 t", () => {
+    expect([0, 1, 2, 3, 4].map(throwHeight)).toEqual([0, 15, 20, 15, 0]);
+    expect([0, 1, 2, 3, 4].map(throwSpeed)).toEqual([20, 10, 0, -10, -20]);
+    // the derivative is the slope of the height: the difference quotient over a tiny gap comes to it
+    for (const t of [0.5, 1, 2, 3.5]) expect(meanAfter(throwHeight, t, 1e-6)).toBeCloseTo(throwSpeed(t), 4);
+  });
+
+  it("the slope of the hill is the distance over 1000, and the road sign says it in percent", () => {
+    expect([0, 100, 200].map(hillSlope)).toEqual([0, 0.1, 0.2]);
+    expect([0, 100, 200].map(hillPercent)).toEqual([0, 10, 20]);
+    for (const x of [20, 100, 180]) expect(meanAfter(hillHeight, x, 1e-6)).toBeCloseTo(hillSlope(x), 4);
+  });
+
+  it("the gap of the slider runs by orders, and the mean speed on it is the one of the table, on both sides", () => {
+    expect([GAP_ORDERS.min, 1, GAP_ORDERS.max].map(gapOf)).toEqual([1, 0.1, 0.01]);
+    expect([1, 0.1, 0.01].map((g) => round(meanOn(SIDE_AFTER, g), 4))).toEqual([7.5, 9.75, 9.975]);
+    expect([1, 0.1, 0.01].map((g) => round(meanOn(SIDE_BEFORE, g), 4))).toEqual([12.5, 10.25, 10.025]);
+    expect(meanOn(SIDE_AFTER, 0.01)).toBeLessThan(brakeSpeed(MOMENT));
+    expect(meanOn(SIDE_BEFORE, 0.01)).toBeGreaterThan(brakeSpeed(MOMENT));
+  });
+
+  it("the terms of the sums add up to the sums of the table", () => {
+    expect(sumTerms(1)).toEqual([20, 15, 10, 5]);
+    expect(sumTerms(0.5)).toEqual([10, 8.75, 7.5, 6.25, 5, 3.75, 2.5, 1.25]);
+    expect(sumTerms(0.25)).toHaveLength(16);
+    expect(PIECES.map((p) => sumTerms(p).reduce((a, b) => a + b, 0))).toEqual([50, 45, 42.5]);
   });
 });
 

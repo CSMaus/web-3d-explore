@@ -1,7 +1,7 @@
 SYSTEMS = [
     {
         "id": "field",
-        "name": "One equation for change, drawn as strokes",
+        "name": "Differential equation",
         "summary": (
             "An equation that gives, for every value and every moment, how fast a quantity changes. "
             "Drawn as short strokes, it shows the shape of every possible answer before anything "
@@ -74,7 +74,7 @@ SYSTEMS = [
     },
     {
         "id": "solvers",
-        "name": "Solving an equation step by step",
+        "name": "Numerical solution",
         "summary": (
             "When no formula gives the answer, it is built in small steps: read the rate of "
             "change, move a little, repeat. The size of the step decides how close the result "
@@ -145,7 +145,7 @@ SYSTEMS = [
     },
     {
         "id": "phase",
-        "name": "Two quantities at once: the phase plane",
+        "name": "Phase plane",
         "summary": (
             "Two quantities that change together, such as the position and the speed of a swing. "
             "Their pair of values is drawn as one point, and its history as one curve"
@@ -236,7 +236,7 @@ SYSTEMS = [
     },
     {
         "id": "lorenz",
-        "name": "The Lorenz system",
+        "name": "Chaos",
         "summary": (
             "Three equations written by Edward Lorenz in 1963 as a much simplified model of a "
             "layer of fluid heated from below. Two starts that differ by a tiny amount soon move "
@@ -311,7 +311,7 @@ SYSTEMS = [
     },
     {
         "id": "rossler",
-        "name": "The Rossler system",
+        "name": "Stretching and folding",
         "summary": (
             "Three equations built by Rossler in 1976 to be the simplest system with the same "
             "unpredictable behaviour. Two of the equations only add and scale the quantities, "
@@ -439,7 +439,7 @@ SYSTEMS = [
     },
     {
         "id": "bifurcation",
-        "name": "The bifurcation diagram",
+        "name": "Bifurcations",
         "summary": (
             "The rule x → r x (1 - x) turns one number into the next. Its setting r runs along "
             "the bottom of one picture, and above each r are all the numbers the sequence keeps "

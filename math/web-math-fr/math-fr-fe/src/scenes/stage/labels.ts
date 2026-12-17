@@ -1,8 +1,8 @@
 import type { Pen } from "@/components/Plot";
 import { MUTED } from "@/lib/draw";
-import { ramp, sText, withAlpha } from "@/scenes/kit";
+import { ramp, withAlpha } from "@/scenes/kit";
 import type { Stage } from "@/scenes/kit";
-import { clearance, fit, plateBox } from "@/scenes/stage/place";
+import { clearance, drawText, fit, plateBox } from "@/scenes/stage/place";
 import type { Mark, Spot } from "@/scenes/stage/place";
 import { sizeOf } from "@/scenes/stage/type";
 import type { Role } from "@/scenes/stage/type";
@@ -31,6 +31,6 @@ export function drawLabels(pen: Pen, st: Stage, labels: Label[]) {
       if (j !== i && !l.first) gate = Math.min(gate, gateOf(clearance(boxes[i], { box: boxes[j] }), o.alpha));
     });
     for (const { m, a } of l.marks) gate = Math.min(gate, gateOf(clearance(boxes[i], m), a));
-    withAlpha(pen, l.alpha * gate, () => sText(pen, st, l.s, l.spot.x, l.spot.y, st.camera ? MUTED : l.colour, l.spot.align, sizeOf(st, l.role)));
+    withAlpha(pen, l.alpha * gate, () => drawText(pen, st, l.s, l.spot.x, l.spot.y, st.camera ? MUTED : l.colour, l.spot.align, sizeOf(st, l.role)));
   });
 }

@@ -3,7 +3,13 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 import { SYSTEMS } from "@/lib/chaos";
-import { pageWord, wordWith } from "@/scenes/chaos/speedText";
+import { labelText, pageText, textsOf } from "@/explain/texts";
+import { language } from "@/lib/lang";
+
+// the approved texts of the speed page, read through the shared loader of the texts
+const pageWord = (key: "title" | "question" | "leads" | "where") => pageText("chaos/speed", key);
+const wordWith = (id: string, values: Record<string, string>) =>
+  (labelText(textsOf("chaos/speed", language()), id) ?? `[${id}]`).replace(/\{\{(\w+)\}\}/g, (whole, name: string) => values[name] ?? whole);
 
 async function siteAt(path: string) {
   const router = createRouter({
@@ -29,11 +35,11 @@ describe("Topic 2, with the backend down", () => {
 
   const drawn = [
     ["/topics/chaos/play/speed", pageWord("title")],
-    ["/topics/chaos/play/field", "One equation for change, drawn as strokes"],
-    ["/topics/chaos/play/phase", "Two quantities at once: the phase plane"],
-    ["/topics/chaos/play/solvers", "Solving an equation step by step"],
-    ["/topics/chaos/play/logistic", "The logistic map"],
-    ["/topics/chaos/play/bifurcation", "The bifurcation diagram"],
+    ["/topics/chaos/play/field", pageText("chaos/field", "title")],
+    ["/topics/chaos/play/phase", "Phase plane"],
+    ["/topics/chaos/play/solvers", pageText("chaos/solvers", "title")],
+    ["/topics/chaos/play/logistic", pageText("chaos/logistic", "title")],
+    ["/topics/chaos/play/bifurcation", pageText("chaos/bifurcation", "title")],
   ] as const;
 
   for (const [path, title] of drawn) {
@@ -74,8 +80,8 @@ describe("Topic 2, with the backend down", () => {
 
   it("The play index names each system even with nothing served", async () => {
     await siteAt("/topics/chaos/play");
-    await waitFor(() => expect(screen.getByText("The Lorenz system")).toBeTruthy());
-    for (const name of ["The logistic map", "The bifurcation diagram", "The Rossler system"]) {
+    await waitFor(() => expect(screen.getAllByText("Stretching and folding").length).toBeGreaterThan(0));
+    for (const name of ["The logistic map", "Bifurcations", "Chaos"]) {
       expect(screen.getAllByText(name).length).toBeGreaterThan(0);
     }
   });
@@ -173,11 +179,13 @@ describe("Topic 2, with the backend down", () => {
 
   it("The bifurcation page shows the cascade it located and the constant", async () => {
     await siteAt("/topics/chaos/play/bifurcation");
-    await waitFor(() => expect(screen.getByText("WHERE THE DOUBLINGS HAPPEN")).toBeTruthy());
+    // the texts of the page are those of its approved file in the language of the test, or their ids in square brackets
+    const bifurcationWord = (id: string) => labelText(textsOf("chaos/bifurcation", language()), id) ?? `[${id}]`;
+    await waitFor(() => expect(screen.getByText(bifurcationWord("exp.table.head"))).toBeTruthy());
     expect(screen.getByText("2.000000")).toBeTruthy();
     expect(screen.getByText("3.236068")).toBeTruthy();
     expect(screen.getByText("4.6692")).toBeTruthy();
-    expect(screen.getByText("Feigenbaum's constant, known value")).toBeTruthy();
+    expect(screen.getByText(bifurcationWord("exp.read.known"))).toBeTruthy();
   });
 
   it("Run after a few steps carries on from them", async () => {

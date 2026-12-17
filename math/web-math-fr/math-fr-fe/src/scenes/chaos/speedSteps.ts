@@ -22,7 +22,14 @@ const WIDE_LAY: Lay = {
   side: { x0: 92, y0: 8, x1: 126, y1: 68 },
   chartT: { x0: 13, y0: 14, x1: 68, y1: 60 },
   sideT: { x0: 78, y0: 6, x1: 127, y1: 68 },
+  chartS: { x0: 13, y0: 14, x1: 84, y1: 60 },
+  sideS: { x0: 92, y0: 8, x1: 126, y1: 68 },
+  chartL: { x0: 13, y0: 14, x1: 84, y1: 60 },
+  sideL: { x0: 92, y0: 8, x1: 126, y1: 68 },
+  chartF: { x0: 13, y0: 14, x1: 84, y1: 60 },
+  note: { x0: 92, y0: 8, x1: 126, y1: 68 },
   bands: (n) => bandsOf(n, 14, 116, 12, 62, 11),
+  stack: (n) => bandsOf(n, 14, 116, 12, 62, 11),
 };
 const NARROW_LAY: Lay = {
   narrow: true,
@@ -31,7 +38,14 @@ const NARROW_LAY: Lay = {
   side: { x0: 4, y0: 6, x1: 96, y1: 40 },
   chartT: { x0: 18, y0: 58, x1: 94, y1: 86 },
   sideT: { x0: 4, y0: 4, x1: 96, y1: 40.5 },
+  chartS: { x0: 18, y0: 52, x1: 94, y1: 86 },
+  sideS: { x0: 4, y0: 6, x1: 96, y1: 40 },
+  chartL: { x0: 18, y0: 52, x1: 94, y1: 86 },
+  sideL: { x0: 4, y0: 6, x1: 96, y1: 40 },
+  chartF: { x0: 18, y0: 52, x1: 94, y1: 86 },
+  note: { x0: 4, y0: 6, x1: 96, y1: 40 },
   bands: (n) => (n > 2 ? bandsOf(n, 18, 94, 22, 88, 16) : bandsOf(n, 18, 94, 24, 88, 22)),
+  stack: (n) => (n > 2 ? bandsOf(n, 18, 94, 22, 88, 16) : bandsOf(n, 18, 94, 24, 88, 22)),
 };
 
 const MAKERS: Record<(typeof STEP_IDS)[number], StepFn> = {

@@ -411,8 +411,8 @@ describe("The checks of the visual language", () => {
     expect(plain.some((line) => line.startsWith("type one settled w390") && line.includes("is 10 pixels, the least is 11"))).toBe(true);
     expect(plain.some((line) => line.includes("w1200"))).toBe(false);
     const camera = typeProblems(tiny(true));
-    expect(camera.some((line) => line.startsWith("type one settled w390") && line.includes("is 10 pixels, the least is 13"))).toBe(true);
-    expect(camera.some((line) => line.startsWith("type one settled w1200") && line.includes("is 10 pixels, the least is 13"))).toBe(true);
+    expect(camera.some((line) => line.startsWith("type one settled w390") && line.includes("is 10 pixels, the least is 14"))).toBe(true);
+    expect(camera.some((line) => line.startsWith("type one settled w1200") && line.includes("is 10 pixels, the least is 14"))).toBe(true);
     expect(typeProblems(laid(BIG, 1))).toEqual([]);
     expect(typeProblems(laid(BIG, 1, 30, true))).toEqual([]);
   });

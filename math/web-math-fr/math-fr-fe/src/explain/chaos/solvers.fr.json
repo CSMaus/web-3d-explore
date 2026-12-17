@@ -1,0 +1,151 @@
+{
+  "page": {
+    "title": "Résolution numérique",
+    "question": "Un ordinateur résout une équation par de courts pas droits, et chaque pas est un peu faux. À quelle vitesse l'erreur diminue-t-elle quand les pas raccourcissent ?",
+    "leads": "Cela dépend de la façon dont la méthode regarde en avant : l'erreur diminue d'un facteur 2, 4 ou 16 à chaque fois que le pas est divisé par deux.",
+    "where": "Les deux premiers chapitres comptaient par courts morceaux, à la main. Ici ce calcul reçoit un nom, une formule et une vérification."
+  },
+  "steps": {
+    "why": {
+      "lines": [
+        "Seules quelques équations ont une formule pour leur solution.",
+        "Les jeux, les dessins animés et les prévisions météo résolvent leurs équations numériquement : par courts pas, comme les chapitres précédents comptaient à la main.",
+        "Avant de se fier à une méthode, on la vérifie là où la réponse est connue."
+      ]
+    },
+    "spring": {
+      "lines": [
+        "Un poids au bout d'un ressort, sans frottement, oscille de la même façon pour toujours.",
+        "Sur le plan de phase, son état parcourt une boucle fermée et revient exactement au début.",
+        "Donc la bonne réponse est connue d'avance."
+      ]
+    },
+    "euler": {
+      "lines": [
+        "La méthode la plus simple a été décrite par Leonhard Euler en 1768.",
+        "La dérivée à l'endroit où se trouve l'état donne la direction.",
+        "On fait le long d'elle un court pas droit : la nouvelle valeur est égale à l'ancienne plus le pas multiplié par la dérivée.",
+        "Puis on prend la dérivée à nouveau."
+      ]
+    },
+    "outward": {
+      "lines": [
+        "Sur la boucle, chaque pas droit finit un peu à l'extérieur.",
+        "Avec 16 pas par tour, le chemin ne se ferme pas.",
+        "Il se déroule en spirale."
+      ]
+    },
+    "cause": {
+      "lines": [
+        "La cause se voit sur un seul pas.",
+        "Tant que le poids bouge, la traction du ressort change sans cesse.",
+        "La méthode prend la traction au début du pas et s'en sert jusqu'à la fin."
+      ]
+    },
+    "energy": {
+      "lines": [
+        "Sur le ressort lui-même, cela veut dire que chaque oscillation est plus large que la précédente.",
+        "L'erreur de la méthode crée de l'énergie à partir de rien."
+      ]
+    },
+    "midpoint": {
+      "lines": [
+        "La méthode du point milieu fait d'abord un demi-pas en reconnaissance, prend la direction de là et la suit pendant tout le pas.",
+        "Son chemin est beaucoup plus proche de la boucle."
+      ]
+    },
+    "four": {
+      "lines": [
+        "Vers 1900, Carl Runge et Wilhelm Kutta sont allés plus loin : prendre la direction en 4 endroits du pas et en faire la moyenne.",
+        "On calcule encore avec leur méthode aujourd'hui.",
+        "À cette échelle, son chemin ne se distingue pas de la boucle."
+      ]
+    },
+    "halve": {
+      "lines": [
+        "Divisez le pas par deux et suivez les trois erreurs.",
+        "L'erreur d'Euler diminue de moitié.",
+        "L'erreur du point milieu diminue d'un facteur 4.",
+        "L'erreur de Runge-Kutta diminue d'un facteur 16."
+      ]
+    },
+    "order": {
+      "lines": [
+        "Les facteurs 2, 4 et 16 s'obtiennent en multipliant 2 par lui-même 1, 2 et 4 fois.",
+        "Ce nombre de fois s'appelle l'ordre de la méthode."
+      ]
+    },
+    "cost": {
+      "lines": [
+        "Runge-Kutta appelle la dérivée 4 fois par pas, Euler une fois.",
+        "Mais pour une grande précision, Euler a quand même besoin de beaucoup plus de travail."
+      ]
+    },
+    "tiny": {
+      "lines": [
+        "Pourquoi ne pas prendre des pas minuscules ?",
+        "Chaque pas coûte du temps, et une prévision doit être prête avant la météo.",
+        "Une bonne méthode donne la même précision avec bien moins de pas."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Une bonne méthode reste sur la boucle.",
+        "Avec elle, on peut calculer trois grandeurs à la fois, et avec trois grandeurs l'interdit du chapitre précédent est levé : un chemin dans l'espace peut s'enrouler sur lui-même sans se croiser."
+      ]
+    }
+  },
+  "labels": {
+    "axis.place": "Position",
+    "axis.speed": "Vitesse",
+    "euler.name": "Euler",
+    "mid.name": "Point milieu",
+    "rk.name": "Runge-Kutta",
+    "true.loop": "La vraie boucle",
+    "step.button": "Un pas de plus",
+    "halve.button": "Pas divisé par deux",
+    "error.name": "Erreur",
+    "order.name": "Ordre de méthode",
+    "aim.slider": "Précision voulue",
+    "work.name": "Appels de la dérivée",
+    "why.game": "Jeux et dessins animés",
+    "why.weather": "Prévision météo",
+    "why.spring": "Poids sur ressort",
+    "state.name": "État",
+    "steps.name": "Pas par tour",
+    "pull.start": "Traction au début",
+    "pull.end": "Traction à la fin",
+    "swing.name": "Amplitude",
+    "mid.scout": "Reconnaissance",
+    "rk.reads": "Moyenne",
+    "third.name": "Troisième grandeur",
+    "euler.step": "Pas",
+    "euler.derivative": "Dérivée",
+    "inset.name": "Un pas agrandi",
+    "exp.intro": "Un essai sur un poids au bout d'un ressort, sans frottement. Il oscille d'avant en arrière, et après chaque tour complet il revient exactement au début. La bonne réponse est donc connue, et l'erreur de chaque méthode peut être mesurée. La page calcule l'oscillation avec trois méthodes. La méthode d'Euler avance en ligne droite dans la direction lue au début du pas. La méthode du point milieu regarde d'abord un demi-pas plus loin. La méthode de Runge-Kutta regarde en quatre endroits du pas. La page commence avec 16 pas par tour, puis divise le pas par deux encore et encore et note chaque fois à quelle distance du départ chaque méthode s'arrête.",
+    "exp.turns": "Tours complets dans un calcul",
+    "exp.coarse": "Pas par tour au début",
+    "exp.perturn": "{{n}} par tour",
+    "exp.levels": "Combien de longueurs de pas essayer",
+    "exp.stops": "Chaque calcul s'arrête exactement à la fin d'un tour complet. Si on l'arrêtait un peu plus tôt ou plus tard, ce bout ajouterait sa propre erreur, et elle cacherait l'erreur de la méthode.",
+    "exp.what": "longueurs de pas essayées",
+    "exp.cap.loop": "À l'horizontale la position du poids, à la verticale sa vitesse. Le cercle : le vrai chemin. Après chaque tour, le poids revient au point de droite.",
+    "exp.cap.paths": "À l'horizontale la position du poids, à la verticale sa vitesse. Le cercle : le vrai chemin. Les autres lignes : le chemin de chaque méthode avec {{steps}} pas par tour, nombre de tours {{turns}}. La ligne la plus épaisse : la méthode d'Euler. Points : où chaque méthode s'est arrêtée.",
+    "exp.cap.errors": "Chaque ligne est une méthode, son nom est à son extrémité. À l'horizontale la longueur du pas h, à la verticale l'erreur à la fin du calcul. Les deux axes comptent en puissances de dix : 1e-3 veut dire 0,001. Plus la ligne est raide, plus vite l'erreur diminue quand le pas raccourcit. La ligne plate marquée de la limite d'arrondi est la plus petite erreur qu'un ordinateur atteigne, environ 2e-16.",
+    "exp.round": "Limite d'arrondi",
+    "exp.v.start": "Le premier essai prend {{coarsest}} pas par tour. Puis le pas est divisé par deux {{halvings}} fois. Appuyez sur lancer : chaque longueur de pas est essayée avec trois méthodes, et chaque erreur devient un point sur le graphique des erreurs.",
+    "exp.v.first": "{{steps}} pas par tour. La méthode d'Euler finit à une distance de {{euler}} du départ, et son chemin se déroule en spirale. Chaque pas droit sort un peu de la boucle, et cet écart n'est jamais rattrapé. La méthode du point milieu manque de {{midpoint}}, celle de Runge-Kutta de {{rk4}}.",
+    "exp.v.next": "{{steps}} pas par tour, c'est-à-dire que chaque pas est deux fois plus court que le précédent. L'erreur de la méthode d'Euler est devenue {{euler}} fois plus petite, celle du point milieu {{midpoint}} fois plus petite. Méthode de Runge-Kutta : {{rk4}}. Diviser le pas par deux rend donc les erreurs environ 2, 4 et 16 fois plus petites. Voilà ce que sont les ordres 1, 2 ou 4 d'une méthode : quand le pas est divisé par deux, son erreur est divisée par 2 multiplié par lui-même autant de fois.",
+    "exp.v.times": "l'erreur est devenue {{n}} fois plus petite",
+    "exp.v.limit": "son erreur a atteint la limite d'arrondi de l'ordinateur et ne peut plus diminuer",
+    "exp.r.turns": "Tours complets dans un calcul",
+    "exp.r.tried": "Longueurs de pas essayées",
+    "exp.r.of": "{{n}} sur {{total}}",
+    "exp.r.order": "{{how}} : ordre, pente de sa ligne sur le graphique",
+    "exp.r.slope": "{{slope}} (selon la théorie {{order}})",
+    "exp.r.error": "{{how}} : erreur à la longueur de pas actuelle",
+    "exp.r.energy": "Énergie à la fin : (position² + vitesse²) / 2, valeur juste 0,5",
+    "exp.note": "La spirale extérieure de la méthode d'Euler ne vient pas de l'arrondi. Un pas droit à partir d'un point du cercle sort toujours du cercle, donc l'énergie grandit à chaque pas. Les deux autres méthodes regardent à l'intérieur du pas avant d'avancer. Un ordinateur garde environ 16 chiffres d'un nombre, donc l'erreur ne peut pas descendre sous 2e-16. Quand l'erreur de la méthode de Runge-Kutta s'approche de cette limite, elle cesse de diminuer d'un facteur 16, et de telles longueurs de pas ne sont pas retenues pour mesurer l'ordre."
+  },
+  "explanations": {}
+}

@@ -1,0 +1,174 @@
+{
+  "page": {
+    "title": "Le plan de phase",
+    "question": "On pousse une balançoire une fois et on la laisse. Comment cela finit-il ?",
+    "leads": "La réponse se lit sur une seule image : tout l'état de la balançoire est un point du plan, et toute son histoire est un chemin.",
+    "where": "Jusqu'ici, une seule grandeur changeait. Maintenant deux grandeurs changent ensemble, et chacune a sa propre équation."
+  },
+  "steps": {
+    "two": {
+      "lines": [
+        "Pour savoir ce que la balançoire fera ensuite, la position ne suffit pas.",
+        "En bas, elle peut être à l'arrêt, ou la traverser en pleine course.",
+        "Il faut deux nombres : où est la balançoire et à quelle vitesse elle bouge.",
+        "Ensemble, on les appelle l'état."
+      ]
+    },
+    "rule": {
+      "lines": [
+        "Appelons la position x et la vitesse v.",
+        "La vitesse change la position : dx/dt = v.",
+        "La pesanteur tire la balançoire en arrière d'autant plus fort qu'elle s'est éloignée, et change la vitesse : dv/dt = −x.",
+        "C'est l'accélération du premier chapitre.",
+        "Deux équations, et dans chacune entre une grandeur de l'autre."
+      ]
+    },
+    "graphs": {
+      "lines": [
+        "Une oscillation sur deux graphiques en fonction du temps : la position en haut, la vitesse en bas.",
+        "Là où la position est la plus éloignée, la vitesse est égale à zéro.",
+        "Là où la balançoire passe en bas, la vitesse est la plus grande."
+      ]
+    },
+    "point": {
+      "lines": [
+        "Maintenant la position est portée à l'horizontale et la vitesse à la verticale.",
+        "Les deux graphiques se réunissent en un seul point mobile.",
+        "Il n'y a pas d'axe du temps ici : le temps, c'est le mouvement du point.",
+        "Un tel plan s'appelle le plan de phase."
+      ]
+    },
+    "loop": {
+      "lines": [
+        "Sans frottement, la balançoire répète son mouvement pour toujours, et le point parcourt une boucle fermée.",
+        "Un tour est égal à une oscillation complète."
+      ]
+    },
+    "friction": {
+      "lines": [
+        "Ajoutez du frottement.",
+        "Dans l'équation de la vitesse apparaît le terme −k·v.",
+        "Chaque oscillation est plus petite que la précédente, et le point s'enroule en spirale vers le centre : la balançoire s'est arrêtée."
+      ]
+    },
+    "pieces": {
+      "lines": [
+        "Chaque endroit du plan a son court morceau, comme dans le champ de directions du chapitre précédent : les deux équations disent où l'état ira à partir de là."
+      ]
+    },
+    "click": {
+      "lines": [
+        "Cliquez n'importe où pour poser un départ, et regardez où il arrive.",
+        "Avec du frottement, tous les départs finissent au même point.",
+        "Un endroit qui attire les états voisins s'appelle un attracteur."
+      ]
+    },
+    "pumped": {
+      "lines": [
+        "Un enfant qui se balance en bougeant les jambes agrandit les petites oscillations, et la résistance de l'air diminue les grandes.",
+        "À partir de n'importe quel départ, le mouvement arrive à la même boucle.",
+        "Une boucle peut aussi être un attracteur.",
+        "C'est ainsi que se comporte le balancier d'une horloge."
+      ]
+    },
+    "furs": {
+      "lines": [
+        "Pendant environ 90 ans, la Compagnie de la Baie d'Hudson, au Canada, a noté combien de peaux de lièvres et de lynx les chasseurs apportaient.",
+        "Les deux nombres montent et descendent en vagues d'environ 10 ans, et la vague des lynx vient un peu après celle des lièvres."
+      ]
+    },
+    "hares": {
+      "lines": [
+        "La cause est une règle de même nature que pour la balançoire.",
+        "Plus de lièvres nourrissent plus de lynx.",
+        "Plus de lynx mangent plus de lièvres.",
+        "Moins de lièvres affament les lynx, et les lièvres reviennent.",
+        "Sur le plan de phase, avec les lièvres à l'horizontale et les lynx à la verticale, les deux nombres parcourent une boucle."
+      ]
+    },
+    "nocross": {
+      "lines": [
+        "Deux chemins du plan de phase ne se croisent pas : au point de croisement, les équations donneraient deux directions différentes, et elles n'en donnent qu'une.",
+        "Donc un chemin ne peut pas errer sans fin.",
+        "Il ne lui reste qu'à arriver au repos ou à une boucle."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Sur un plan, tout finit par le repos ou par une boucle.",
+        "Pour aller plus loin, vers trois grandeurs, il faut un moyen de calculer le chemin à partir des équations sans se tromper.",
+        "C'est le chapitre suivant."
+      ]
+    }
+  },
+  "labels": {
+    "axis.time": "Temps",
+    "axis.place": "Position",
+    "axis.speed": "Vitesse",
+    "plane.name": "Plan de phase",
+    "units.note": "Les unités sont choisies pour que le facteur soit égal à 1",
+    "friction.slider": "Frottement",
+    "attractor.name": "Attracteur",
+    "axis.hares": "Lièvres",
+    "axis.lynx": "Lynx",
+    "axis.year": "Année",
+    "one.way": "D'un même point, les équations mènent dans une seule direction",
+    "end.rest": "Repos",
+    "end.loop": "Boucle",
+    "click.button": "Poser un départ",
+    "hares.swing": "Balançoire entretenue",
+    "hares.hunt": "Prédateurs et proies",
+    "exp.kind.swing": "Balançoire",
+    "exp.kind.driven": "Balançoire entretenue",
+    "exp.kind.hunt": "Prédateurs et proies",
+    "exp.knob.friction": "Frottement",
+    "exp.knob.hunt": "À quelle vitesse les prédateurs meurent",
+    "exp.note.swing": "À l'horizontale est porté l'endroit où se trouve la balançoire, à la verticale la vitesse à laquelle elle bouge. Le curseur règle le frottement. Sans frottement, chaque état parcourt une boucle fermée, et la balançoire ne s'arrête jamais. Avec un frottement quelconque supérieur à zéro, chaque état s'enroule en spirale jusqu'au milieu : la balançoire s'arrête. Une valeur négative signifie que la balançoire reçoit une légère poussée à chaque passage, et qu'elle oscille de plus en plus fort.",
+    "exp.note.driven": "Une balançoire qu'on pousse tant que ses oscillations sont petites et qu'on freine quand elles sont grandes. L'équation porte le nom de van der Pol. Le curseur mu règle la force des poussées et du freinage. Il y a un seul point de repos, au milieu, et il repousse les états. Autour de lui se trouve une boucle fermée. Chaque état arrive à cette boucle, d'où qu'il parte : de l'intérieur ou de l'extérieur.",
+    "exp.note.hunt": "À l'horizontale, le nombre de proies, par exemple des lapins. À la verticale, le nombre de prédateurs, par exemple des renards. Les deux nombres sont mesurés dans les unités propres au modèle. Quand les proies sont nombreuses, les prédateurs deviennent plus nombreux. Quand les prédateurs sont nombreux, ils mangent les proies. Alors les prédateurs ont faim et meurent, et les proies se multiplient de nouveau. Les deux nombres parcourent une boucle et ne se calment jamais. La boucle qu'ils suivent dépend seulement des nombres de départ. Le curseur règle à quelle vitesse les prédateurs meurent sans nourriture.",
+    "exp.node.stable": "nœud stable",
+    "exp.node.unstable": "nœud instable",
+    "exp.node.saddle": "col",
+    "exp.spiral.stable": "foyer stable",
+    "exp.spiral.unstable": "foyer instable",
+    "exp.centre": "centre",
+    "exp.borderline": "cas limite",
+    "exp.intro": "Avec le temps, le point se déplace et laisse une courbe derrière lui. Il n'y a pas d'axe pour le temps lui-même sur cette image. Les petits traits montrent où l'état se déplacera à partir de chaque endroit. Une image de ce genre s'appelle un plan de phase. Un clic pose un état initial, et le bouton « Lancer » met tous les états en mouvement.",
+    "exp.span": "Combien de temps calculer",
+    "exp.span.value": "{{n}} unités de temps",
+    "exp.clear": "Retirer tous les états",
+    "exp.click": "Un clic n'importe où sur l'image y pose un état initial. Jusqu'à douze états peuvent bouger en même temps. Le treizième remplace le plus ancien.",
+    "exp.units": "unités de temps",
+    "exp.rest.head": "POINTS DE REPOS",
+    "exp.rest.none": "Aucun point de repos dans l'image.",
+    "exp.rest.at": "Au point ({{x}}, {{y}}). Deux vitesses (valeurs propres) : {{eigen}}",
+    "exp.rest.note": "Un point de repos est un état où rien ne change : un état posé exactement là y reste pour toujours. La page trouve ces points par la méthode de Newton : prendre un point au hasard, le corriger, recommencer. Près d'un point de repos, le mouvement se décompose en deux mouvements simples, dont chacun croît ou décroît à sa propre vitesse constante. Ces deux vitesses s'appellent les valeurs propres, et le point en tire son nom. Les deux négatives : un nœud stable, les états arrivent tout droit dans le point. Les deux positives : un nœud instable, les états en partent tout droit. De signes différents : un col, les états arrivent le long d'une droite et repartent le long d'une autre. Une paire de la forme -0.5 + 1.2i, -0.5 - 1.2i signifie que les états tournent autour du point : le premier nombre est la vitesse de croissance, le nombre devant i est la vitesse de rotation. Si la croissance est négative, c'est un foyer stable : les états s'enroulent vers l'intérieur. Si elle est positive, c'est un foyer instable : les états se déroulent vers l'extérieur. Si la croissance est nulle, c'est un centre : les états tournent autour du point en cercle. Si l'une des deux vitesses ordinaires est nulle, ce test ne décide rien, et la page écrit « cas limite » au lieu de deviner.",
+    "exp.caption": "Petits traits : où l'état se déplace en chaque endroit.  Petits anneaux : d'où chaque état est parti.  Points pleins : où chaque état se trouve maintenant.  Anneaux plus grands avec un point à l'intérieur : points de repos",
+    "exp.v.none": "Il n'y a pas encore d'états initiaux. Un clic sur l'image pose un état à cet endroit. Puis le bouton « Lancer » le met en mouvement.",
+    "exp.v.wait.one": "États en attente de départ : {{n}}. Le trait sous lui montre où il se déplacera d'abord. Le bouton « Lancer » le met en mouvement.",
+    "exp.v.wait.many": "États en attente de départ : {{n}}. Le trait sous chacun montre où il se déplacera d'abord. Le bouton « Lancer » les met tous en mouvement à la fois.",
+    "exp.v.closing": "{{t}} unités de temps se sont écoulées. Tous les états sont arrivés au point ({{x}}, {{y}}) et s'y sont arrêtés. Ils sont partis d'endroits différents et ont fini au même. Un endroit qui attire ainsi les états de tous côtés s'appelle un attracteur. Type de ce point de repos : {{kind}}.",
+    "exp.v.loop": "{{t}} unités de temps se sont écoulées. Chaque état parcourt toujours sa propre boucle fermée et la parcourra pour toujours. Rien n'attire les états et rien ne les repousse. Sans frottement, la balançoire ne perd pas d'énergie, donc chaque boucle garde sa taille initiale.",
+    "exp.v.after": "{{t}} unités de temps se sont écoulées.",
+    "exp.v.driven.late": "Les états posés à l'intérieur de la boucle et à l'extérieur suivent maintenant la même boucle. Chaque départ finit sur ce chemin fermé. Un endroit qui attire ainsi les états s'appelle un attracteur, et celui-ci est une boucle, pas un point.",
+    "exp.v.driven.early": "Les états de l'intérieur sont poussés vers l'extérieur, et les états de l'extérieur sont attirés vers l'intérieur. Les uns et les autres vont vers la même boucle, qui se trouve entre eux.",
+    "exp.v.hunt": "Les deux populations se poursuivent le long d'une boucle : plus de proies, puis plus de prédateurs, puis moins de proies, puis moins de prédateurs, et tout recommence. La taille de la boucle est fixée par les nombres de départ.",
+    "exp.v.centre": "Le point de repos du milieu est un centre : les états tournent autour, et il ne les attire ni ne les repousse.",
+    "exp.v.spread": "{{t}} unités de temps se sont écoulées. Les états se déroulent en spirale vers l'extérieur, et leurs tours ne cessent de grandir. Le point de repos repousse tout. C'est une balançoire poussée à chaque passage, que rien n'arrête.",
+    "exp.v.spiral": "Les états s'approchent en spirale du point ({{x}}, {{y}}). À chaque tour, le frottement leur retire un peu d'énergie.",
+    "exp.v.follow": "Les états suivent les traits. Le point de repos le plus proche du premier état est de ce type : {{kind}}.",
+    "exp.v.nonefound": "introuvable",
+    "exp.r.placed": "États initiaux posés",
+    "exp.r.rests": "Points de repos dans l'image et leur type",
+    "exp.r.none": "aucun",
+    "exp.r.div": "Divergence au point (0, 0) : à quelle vitesse une petite tache d'états grandit ou rétrécit",
+    "exp.r.patch": "Ce qui arrive à une petite tache d'états initiaux",
+    "exp.r.shrink": "Elle rétrécit, donc beaucoup de départs peuvent arriver au même endroit",
+    "exp.r.grow": "Elle grandit",
+    "exp.r.keep": "Elle garde son aire, donc rien ne peut attirer les états vers soi",
+    "exp.r.time": "Temps écoulé",
+    "exp.r.time.value": "{{t}} sur {{span}} unités de temps, calcul avec le pas {{dt}}",
+    "exp.div.note": "La divergence est la vitesse à laquelle une petite tache d'états initiaux grandit ou rétrécit en aire pendant que tous ses états avancent. Une divergence négative veut dire que la tache rétrécit. C'est pourquoi beaucoup de départs différents peuvent arriver à un même objet, un attracteur. Sur une image plane, quand l'état n'est donné que par deux nombres, cet objet ne peut être qu'un point ou une boucle fermée. Quand il y a trois nombres, il y a place pour une troisième sorte : celle qui ne se stabilise jamais et ne se répète jamais. Les deux autres pages de ce sujet la montrent, chacune avec trois équations dessinées dans l'espace."
+  },
+  "explanations": {}
+}

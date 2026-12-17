@@ -1,0 +1,206 @@
+{
+  "page": {
+    "title": "Bifurcations",
+    "question": "What happens to the rule when its setting r is slowly increased?",
+    "leads": "One picture shows the whole road: one value splits into 2, 4, 8, then chaos. A quite different system goes along the same road.",
+    "where": "The last chapter tried four settings one at a time. This chapter draws them all at once."
+  },
+  "steps": {
+    "map": {
+      "lines": [
+        "The last chapter tried four settings by hand.",
+        "What lies between them?",
+        "A map answers this: across, the setting r; up, the shares the pond ends up at."
+      ]
+    },
+    "column": {
+      "lines": [
+        "At r = 2.8 the rule is run.",
+        "The first years are the approach: the share is still on its way.",
+        "They are skipped, and only where the share lands afterwards is marked: one point at 0.643."
+      ]
+    },
+    "sweep": {
+      "lines": [
+        "The same is done for the next r, and the next.",
+        "Each r has its own column.",
+        "For small r the points form one line."
+      ]
+    },
+    "split": {
+      "lines": [
+        "At r = 3 the line splits in 2: the share alternates between a high year and a low year.",
+        "A change of behaviour when a setting is turned is called a bifurcation.",
+        "This bifurcation is a doubling."
+      ]
+    },
+    "again": {
+      "lines": [
+        "At r = 3.449 each branch splits again: 4 values.",
+        "At r = 3.544 there are 8.",
+        "The bifurcations come ever more often."
+      ]
+    },
+    "feigenbaum": {
+      "lines": [
+        "In 1975 the physicist Mitchell Feigenbaum measured these gaps on a programmable calculator.",
+        "He noticed that each gap is shorter than the one before by almost the same number of times."
+      ]
+    },
+    "ratio": {
+      "lines": [
+        "The first gap is 0.449, the second 0.095: about 4.7 times smaller.",
+        "Each next one is smaller than the one before by almost as much, and the farther along, the closer this number gets to 4.669."
+      ]
+    },
+    "chaos": {
+      "lines": [
+        "At r = 3.57 the doublings end: infinitely many have happened.",
+        "Beyond it the points are scattered over whole bands.",
+        "This is chaos."
+      ]
+    },
+    "window": {
+      "lines": [
+        "Inside the chaos there are light bands.",
+        "Near r = 3.83 the rule suddenly returns to a cycle of 3 values."
+      ]
+    },
+    "other": {
+      "lines": [
+        "Then he took a quite different rule and got the same number.",
+        "Here is such a test: the point in space from the chapter on stretching and folding, whose setting c is turned slowly.",
+        "The same picture appears: 1, 2, 4, 8, chaos.",
+        "The first gaps shrink by about 4 times, and then the factor comes to the same 4.669.",
+        "It is called the Feigenbaum constant."
+      ]
+    },
+    "real": {
+      "lines": [
+        "Later the same factor was measured in real experiments, one of them with a fluid heated from below.",
+        "It does not belong to any one formula.",
+        "It belongs to the road itself."
+      ]
+    },
+    "zoom": {
+      "lines": [
+        "Zoom in on one branch of the first map.",
+        "A small piece repeats the whole picture: bifurcations, chaos, windows.",
+        "A figure that holds small copies of itself is called a fractal."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Order breaks down along one road, the same for the number of fish and for a point in space.",
+        "The map of this road is a fractal, and the next topic is about fractals."
+      ]
+    }
+  },
+  "labels": {
+    "axis.r": "Setting r",
+    "axis.c": "Setting c",
+    "axis.share": "Share x",
+    "axis.peak": "Peak height",
+    "axis.year": "Year",
+    "approach.name": "Run-up",
+    "split.name": "Bifurcation",
+    "gap.first": "0.449",
+    "gap.second": "0.095",
+    "const.name": "Feigenbaum constant: 4.669",
+    "chaos.name": "Chaos",
+    "window.name": "Window: a cycle of 3 values",
+    "other.switch": "Another system",
+    "zoom.button": "Zoom in",
+    "exp.lorenz": "The Lorenz system",
+    "exp.lorenz.reads": "the value of z at each of its peaks",
+    "exp.rossler": "The Rössler system",
+    "exp.rossler.reads": "the value of x each time y, while increasing, passes through 0",
+    "exp.pick.logistic": "Logistic map: x is replaced by r x (1 - x)",
+    "exp.pick.sine": "Sine map: x is replaced by r sin(pi x)",
+    "exp.pick.lorenz": "Lorenz system, rho is varied",
+    "exp.pick.rossler": "Rössler system, c is varied",
+    "exp.logistic": "Logistic map",
+    "exp.intro": "What happens to a rule applied again and again if one of its numbers is slowly increased? The rule takes a number x from 0 to 1 and gives the next one: x is replaced by r x (1 - x). Here r is a constant number, from about 2 to 4. Applied over and over, the rule makes x behave in one of three ways. Either it comes to one value. Or it jumps in turn between 2, 4, 8 or more values: this is called a cycle. Or it never repeats at all: this is called chaos. The picture is called a bifurcation diagram (bifurcation means splitting in two). Across is r. Above each r are marked the values that x keeps taking after the first 1200 steps are thrown away. The Run button draws the columns from left to right, one value of r at a time. What to look for: at r = 3 one line splits in two, then there are four lines, then eight, and ever faster. Near r = 3.57 the lines turn into a band of scattered points. Each such splitting is called a period doubling.",
+    "exp.choice": "Four buttons choose the rule the diagram is built from. The first two rules turn one number into the next: x is replaced by r x (1 - x) or by r sin(pi x). The graphs of both rules look like a hill. For them the number r is increased. The other two buttons give the Lorenz and Rössler systems. Each describes a point that moves in space. Its position is given by three numbers x, y and z, and three equations say how fast each of them changes. The point goes round loops again and again. For these systems one number in the equations is varied and the others stay constant. Above each of its values the diagram puts one point for each loop.",
+    "exp.flow.note": "{{label}}: the number {{knob}} is increased, from {{from}} to {{to}}, while {{held}} stay constant. Each point is {{reads}}. A click on a column of the diagram shows its values in order in the picture below it.",
+    "exp.from": "Smallest r shown",
+    "exp.to": "Largest r shown",
+    "exp.columns": "Columns: how many values of r",
+    "exp.keep": "Points in each column",
+    "exp.lyapunov.toggle": "Show or hide the Lyapunov exponent",
+    "exp.zoom.doublings": "Zoom in on the doublings",
+    "exp.range.full": "Show the whole range of r",
+    "exp.pick.note": "A click on a column of the diagram picks that value of r. The lower picture then shows its cobweb: the steps of the rule drawn as a staircase. The two sliders above set which stretch of values of r is shown.",
+    "exp.run.what": "columns, {{knob}} = {{value}}",
+    "exp.table.head": "WHERE THE DOUBLINGS HAPPEN",
+    "exp.table.cycle": "Cycle",
+    "exp.table.at": "At r",
+    "exp.table.gap": "Gap",
+    "exp.table.ratio": "Ratio of gaps",
+    "exp.table.note": "Each row is one cycle length: 1, 2, 4, 8 and so on. Its r is the value at which x = 0.5, the top of the hill, comes back to itself after exactly that many steps. The page finds that r by halving an interval again and again until it is pinned down. The gap is the distance from the r of the row above. The ratio of gaps is the gap of the row above divided by the gap of this row. The ratios approach {{delta}}. This number is called the Feigenbaum constant. The sine rule gives the same number.",
+    "exp.flow.caption": "{{label}}, {{held}} constant. Across: {{knob}}, the number that is increased. Above each value: {{reads}}, after the start of the motion is thrown away. One point means the same value on every loop. Several points mean a cycle that repeats after several loops. A band of scattered points means chaos: the motion never repeats. Inside the band there are gaps where a cycle returns for a while. A click on a column shows its values below.",
+    "exp.flow.pick": "At {{knob}} = {{value}}: {{reads}}, loop after loop. Across: the number of the loop, {{n}} loops in all.",
+    "exp.flow.one": "The same value on every loop: the motion repeats after one loop, and the points lie on one line.",
+    "exp.flow.many": "The same values repeat in turn, {{k}} of them. Loops before a repeat: {{k}}.",
+    "exp.flow.none": "In 64 loops no value repeated: the motion is chaotic.",
+    "exp.flow.hint": "A click on a column in the upper picture will show its values here.",
+    "exp.range": "{{from}} - {{to}}",
+    "exp.map.caption": "Across: r. Above each r: the values that x keeps taking after the first 1200 steps are thrown away. Thin upright lines mark the doublings found, with the number of values before and after. A click on a column shows its cobweb in the lower picture.",
+    "exp.lyap.zero": "zero",
+    "exp.lyap.ln2": "ln 2, the largest, at r = 4",
+    "exp.lyap.caption": "The Lyapunov exponent for each r. It shows how fast two starting values that differ very slightly move apart. At each step the distance between them is multiplied, on average, by e (about 2.718) to the power of this exponent. Below zero the starting values come together, and x comes to a cycle. At zero a doubling happens. Above zero the starting values move apart, and x never settles: this is chaos. A dip inside the part above zero marks a window where a cycle returns. A dip down to the lowest edge marks an r at which the cycle is as stable as it can possibly be.",
+    "exp.cobweb.caption": "The cobweb at r = {{r}}. The hill is the rule itself: its height above the point x is the next x. The straight line from corner to corner is the diagonal, where the next x equals the current x. From the start, a step vertically to the hill gives the next x. A step across to the diagonal makes it the new start. Sixty such steps draw a staircase. Here {{settles}}, the Lyapunov exponent is {{lambda}}. Points on the diagonal: the values in that column of the diagram.",
+    "exp.cobweb.repeat": "x repeats, the number of steps in the cycle: {{k}}",
+    "exp.cobweb.none": "x does not repeat in 64 steps",
+    "exp.flow.start": "{{label}}: {{knob}} is increased from {{from}} to {{to}}, {{columns}} columns. The Run button builds the diagram from left to right, one value of {{knob}} at a time. Each column is a full calculation of the motion at that value.",
+    "exp.flow.drawn": "Columns drawn: {{shown}} of {{columns}}, up to {{knob}} = {{value}}.",
+    "exp.flow.settle.one": "At this value every loop gives the same number: the motion repeats after one loop.",
+    "exp.flow.settle.many": "At this value the motion repeats, with {{k}} loops in the cycle.",
+    "exp.flow.settle.none": "At this value the motion never repeats: it is chaotic, and the column looks like a band of scattered points.",
+    "exp.flow.chosen": "Chosen column: {{knob}} = {{value}}, {{settles}}.",
+    "exp.flow.chosen.one": "the motion repeats after one loop",
+    "exp.flow.chosen.many": "the motion repeats, with {{k}} loops in the cycle",
+    "exp.flow.chosen.none": "the motion never repeats",
+    "exp.flow.same": "The picture reads in the same way as for the rules with one number: one line, several lines or a band of scattered points. Only here it comes from three equations of the motion of a point, not from one line of arithmetic.",
+    "exp.map.start": "r goes from {{from}} to {{to}}, {{columns}} columns. The Run button builds the diagram from left to right, one value of r at a time.",
+    "exp.map.settles.one": "At this r the number x comes to one value: the diagram shows one line.",
+    "exp.map.settles.last": "At this r the number x jumps in turn between {{n}} values. The last doubling, from {{from}} to {{to}} values, happened at r = {{r}}.",
+    "exp.map.settles.many": "At this r the number x jumps in turn between {{n}} values.",
+    "exp.map.chaos.windows": "At this r the number x does not repeat in 64 steps: the column looks like a band of scattered points, and this is chaos. Before this r there were {{n}} doublings, each closer to the next. In addition, inside windows, that is short stretches of r where a cycle returns, there were {{k}} doublings.",
+    "exp.map.chaos": "At this r the number x does not repeat in 64 steps: the column looks like a band of scattered points, and this is chaos. Before this r there were {{n}} doublings, each closer to the next.",
+    "exp.map.lyapunov": "The Lyapunov exponent at this r is {{lambda}}: {{meaning}}.",
+    "exp.map.lyapunov.up": "it is positive, so two very close starting values move apart, and x never settles",
+    "exp.map.lyapunov.down": "it is negative, so two close starting values are drawn together to the same cycle",
+    "exp.map.lyapunov.zero": "it is close to zero, which is just how the exponent behaves at a doubling",
+    "exp.cobweb.for": "The cobweb in the lower picture is built for r = {{r}}.",
+    "exp.read.rule": "The rule the diagram is built from",
+    "exp.read.rule.flow": "{{label}}, {{held}} constant",
+    "exp.read.knob": "The number that is increased",
+    "exp.read.knob.range": "{{knob}}, from {{from}} to {{to}}, {{columns}} columns",
+    "exp.read.plotted": "What is marked on each loop",
+    "exp.read.chosen": "Chosen column",
+    "exp.read.chosen.value": "{{knob}} = {{value}}, loops recorded: {{n}}",
+    "exp.read.behaviour": "How the motion behaves in the chosen column",
+    "exp.read.behaviour.one": "repeats after one loop",
+    "exp.read.behaviour.none": "no repeat in 64 loops: chaos",
+    "exp.read.cost": "Calculation for each column",
+    "exp.read.cost.lorenz": "time steps of 0.01: the first 3,000 thrown away, the next 6,000 used",
+    "exp.read.cost.rossler": "time steps of 0.01: the first 4,000 thrown away, the next 8,000 used",
+    "exp.read.map": "Rule",
+    "exp.read.shown": "Stretch of r shown",
+    "exp.read.found": "The r of each doubling found",
+    "exp.read.none": "None yet",
+    "exp.read.ratios": "Each gap between doublings divided by the next",
+    "exp.read.needs": "Three doublings are needed",
+    "exp.read.lyapunov.now": "Lyapunov exponent at the current r",
+    "exp.read.lyapunov.four": "Lyapunov exponent at r = 4, exactly ln 2",
+    "exp.read.known": "Feigenbaum constant, the known value",
+    "exp.read.measured": "Feigenbaum constant, as measured on this page",
+    "exp.read.difference": "Difference between these two values",
+    "exp.read.pile": "The r around which the doublings pile up",
+    "exp.read.computed": "What was computed",
+    "exp.read.computed.value": "{{columns}} columns, {{keep}} points in each, after 1200 steps thrown away",
+    "exp.note.end": "The doublings follow each other ever more closely. Each gap between two doublings is about 4.669 times longer than the next. This number, the Feigenbaum constant, does not depend on the rule: the sine rule gives the same. Past the point where the doublings pile up, x does not settle, except in windows where a cycle returns for a while. The Lorenz and Rössler buttons draw the same kind of diagram for a point that moves in space."
+  },
+  "explanations": {}
+}

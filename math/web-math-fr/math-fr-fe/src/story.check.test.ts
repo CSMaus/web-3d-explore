@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
 import type { ApprovedTexts, Tasks } from "@/explain/types";
-import { readingOrder } from "@/lib/lang";
+import i18n from "@/i18n";
+import { language, readingOrder } from "@/lib/lang";
 import type { Items, Scene } from "@/scenes/stage/types";
 import { JOBS } from "@/storylines/list";
 import { kindOf } from "../scripts/story-lines.ts";
@@ -23,8 +24,8 @@ import { centreProblems, fieldProblems, fitProblems, groupProblems, heroProblems
 const PAGE = process.env.STORY_PAGE ?? "";
 const [TOPIC, NAME] = PAGE.split("/");
 
-const sceneFiles = import.meta.glob<{ scene?: Scene<Items> }>("./scenes/*/*.ts");
-const storyFiles = import.meta.glob<{ STEPS?: { id: string; say: string }[] }>("./storylines/*/*.ts");
+const sceneFiles = import.meta.glob<{ scene?: Scene<Items>; LABELS?: string[] }>("./scenes/*/*.ts");
+const storyFiles = import.meta.glob<{ STEPS?: { id: string; say: string }[]; LANGUAGES?: string[] }>("./storylines/*/*.ts");
 const dictionaries = import.meta.glob<{ default: Record<string, string> }>("./locales/*/text/*.json", { eager: true });
 const LANGUAGES = ["ru", "ko", "fr"];
 const words = Object.fromEntries(LANGUAGES.map((code) => [code, Object.assign({}, ...readingOrder(Object.entries(dictionaries).filter(([p]) => p.split("/")[2] === code)).map(([, m]) => m.default)) as Record<string, string>]));
@@ -33,7 +34,8 @@ const words = Object.fromEntries(LANGUAGES.map((code) => [code, Object.assign({}
 const approvedFiles = import.meta.glob<{ default: Partial<ApprovedTexts> }>("./explain/*/*.json", { eager: true });
 const taskFiles = import.meta.glob<{ tasks?: Tasks }>("./explain/*/*.tasks.ts", { eager: true });
 const approved: Approved = Object.fromEntries(APPROVED_LANGUAGES.map((code) => [code, approvedFiles[`./explain/${PAGE}.${code}.json`]?.default]));
-const labelIds = (taskFiles[`./explain/${PAGE}.tasks.ts`]?.tasks?.labels ?? []).map((l) => l.id);
+// the labels a page holds its approved files to: the ones its scene asked its book for (`LABELS`), else the ones of its tasks file
+const taskLabelIds = (taskFiles[`./explain/${PAGE}.tasks.ts`]?.tasks?.labels ?? []).map((l) => l.id);
 
 const LOOKS = { field: fieldProblems, type: typeProblems, fit: fitProblems, centre: centreProblems, hero: heroProblems, void: voidProblems, group: groupProblems, tied: tiedProblems, seen: seenProblems, width: widthProblems };
 const LOOK_TITLES: Record<keyof typeof LOOKS, string> = {
@@ -67,15 +69,26 @@ function literalFiles(): [string, string][] {
 }
 
 async function loaded() {
-  const scene = (await sceneFiles[`./scenes/${PAGE}.ts`]?.())?.scene;
+  const made = await sceneFiles[`./scenes/${PAGE}.ts`]?.();
   const steps = (await storyFiles[`./storylines/${PAGE}.ts`]?.())?.STEPS;
-  if (!scene) throw new Error(`no scene: scenes/${PAGE}.ts must export scene`);
+  if (!made?.scene) throw new Error(`no scene: scenes/${PAGE}.ts must export scene`);
   if (!steps) throw new Error(`no steps: storylines/${PAGE}.ts must export STEPS`);
-  return { scene, steps };
+  return { scene: made.scene, steps, labels: made.LABELS ?? taskLabelIds };
 }
 
 // the scene is read once, before the tests are listed, so that the checks that play frames can be one test for each step: a
 // scene of 28 steps is 28 tests of the same limit, not one test of 28 steps' work. the runs of a step are shared by its checks
+/**
+ * a page is read in the language of the test (English) unless its story names the languages its approved files are written for (`LANGUAGES`, until the
+ * translations of a page that was rebuilt are made): it is then read in the first of them, since the scene takes the words of its labels when it is loaded
+ */
+const storyLanguages = (await storyFiles[`./storylines/${PAGE}.ts`]?.())?.LANGUAGES;
+const checked = (): string[] => storyLanguages ?? APPROVED_LANGUAGES;
+async function settleLanguage(): Promise<void> {
+  const current = checked();
+  if (current.length && !current.includes(language())) await i18n.changeLanguage(current[0]);
+}
+if (PAGE) await settleLanguage();
 const found = PAGE ? await loaded().then((l) => l.scene, () => null) : null;
 const runsCache = new Map<number, ReturnType<typeof runsOf>>();
 // a run limited to named steps looks at their settled pictures only: no transition is played
@@ -100,7 +113,7 @@ describe.skipIf(!PAGE)(`check ${PAGE}`, () => {
   it("check texts: the question, the lines and every step are the table's, word for word", async () => {
     const { scene, steps } = await loaded();
     if (hasApproved(approved)) {
-      green([...approvedTextProblems(approved, steps.map((s) => s.id), scene.steps.map((s) => s.id)), ...literalFiles().flatMap(([file, text]) => literalProblems(file, text))]);
+      green([...approvedTextProblems(approved, steps.map((s) => s.id), scene.steps.map((s) => s.id), checked()), ...literalFiles().flatMap(([file, text]) => literalProblems(file, text))]);
       return;
     }
     const table = tableOf(NAME);
@@ -109,9 +122,9 @@ describe.skipIf(!PAGE)(`check ${PAGE}`, () => {
   });
 
   it("check keys: every text has a Russian, Korean and French form", async () => {
-    const { steps } = await loaded();
+    const { steps, labels } = await loaded();
     if (hasApproved(approved)) {
-      green(approvedKeyProblems(approved, steps.map((s) => s.id), labelIds));
+      green(approvedKeyProblems(approved, steps.map((s) => s.id), labels, checked()));
       return;
     }
     const table = tableOf(NAME);

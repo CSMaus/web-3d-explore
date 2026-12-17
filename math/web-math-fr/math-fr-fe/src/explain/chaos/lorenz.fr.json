@@ -1,0 +1,211 @@
+{
+  "page": {
+    "title": "Le chaos",
+    "question": "Une règle exacte, sans aucun hasard, peut-elle être imprévisible ?",
+    "leads": "Oui. Deux départs qu'aucun instrument ne distingue finissent, avec le temps, complètement séparés. C'est ce qu'on appelle le chaos.",
+    "where": "Dans un plan, un chemin ne pouvait que se poser au repos ou parcourir une boucle. Ici, il y a trois quantités, et le chemin traverse l'espace."
+  },
+  "steps": {
+    "coffee": {
+      "lines": [
+        "En 1961, le météorologue Edward Lorenz calculait sur ordinateur un petit modèle de météo.",
+        "Pour refaire un calcul, il a saisi les nombres du milieu d'un ancien listing et il est parti prendre un café.",
+        "Une heure plus tard, la nouvelle météo n'avait rien de commun avec l'ancienne."
+      ]
+    },
+    "rounding": {
+      "lines": [
+        "La cause était dans le listing.",
+        "La machine gardait le nombre 0,506127, mais imprimait 0,506.",
+        "Il a saisi le nombre arrondi.",
+        "Une différence à la quatrième décimale a tout changé."
+      ]
+    },
+    "pot": {
+      "lines": [
+        "Pour comprendre la cause, Lorenz a réduit le modèle au cas le plus simple : une casserole d'eau sur une plaque.",
+        "Trois nombres la décrivent."
+      ]
+    },
+    "still": {
+      "lines": [
+        "Sur un feu doux, la chaleur traverse l'eau vers le haut, et l'eau reste immobile."
+      ]
+    },
+    "roll": {
+      "lines": [
+        "Le feu est plus fort.",
+        "L'eau chaude près du fond est plus légère et monte.",
+        "En haut, elle refroidit, devient plus lourde et descend.",
+        "L'eau tourne en un rouleau régulier."
+      ]
+    },
+    "wild": {
+      "lines": [
+        "Le feu est encore plus fort.",
+        "Le rouleau accélère, ralentit, s'arrête et se met à tourner dans l'autre sens, sans aucun ordre."
+      ]
+    },
+    "model": {
+      "lines": [
+        "Les trois nombres sont la vitesse du rouleau et deux mesures de la répartition de la chaleur.",
+        "Ensemble, ils forment l'état de la casserole, et un état est un point, désormais non pas dans un plan mais dans l'espace.",
+        "L'eau bouge, et le point bouge."
+      ]
+    },
+    "equations": {
+      "lines": [
+        "La règle de Lorenz est faite de trois équations différentielles, une pour chaque nombre.",
+        "La lettre ρ y désigne la force du feu.",
+        "Les membres de droite ne contiennent que des additions et des multiplications : la règle n'a rien d'aléatoire."
+      ]
+    },
+    "wings": {
+      "lines": [
+        "Le chemin du point a deux ailes.",
+        "Sur l'une, le rouleau tourne dans un sens, sur l'autre dans le sens opposé ; passer d'une aile à l'autre, c'est le retournement du rouleau.",
+        "Tous les départs arrivent à cette figure, c'est donc un attracteur.",
+        "Mais ce n'est ni un point ni une boucle, et on l'appelle un attracteur étrange."
+      ]
+    },
+    "question": {
+      "lines": [
+        "Ici, la prévision se ramène à une question : dans quel sens le rouleau tournera-t-il à un moment donné ?",
+        "La règle n'a rien d'aléatoire, donc un même départ donne toujours la même réponse."
+      ]
+    },
+    "twin": {
+      "lines": [
+        "Voici maintenant son cas, répété exprès.",
+        "Deux casseroles identiques.",
+        "Dans la seconde, l'eau est plus chaude d'un cent-millionième de degré.",
+        "Aucun thermomètre ne les distingue."
+      ]
+    },
+    "digits": {
+      "lines": [
+        "Les deux plaques sont allumées.",
+        "Au début, les deux rouleaux tournent exactement ensemble.",
+        "Mais l'écart entre les casseroles grandit : environ 10 fois tous les 3 tours du rouleau."
+      ]
+    },
+    "gone": {
+      "lines": [
+        "Après environ 24 tours, l'écart devient aussi grand que le mouvement lui-même.",
+        "Un rouleau tourne vers la gauche pendant que l'autre tourne vers la droite.",
+        "Ensuite, les deux casseroles n'ont plus rien de commun."
+      ]
+    },
+    "price": {
+      "lines": [
+        "Un thermomètre 1000 fois plus précis.",
+        "Les casseroles restent ensemble seulement environ 8 tours de plus.",
+        "Chaque gain de précision d'un facteur 10 donne les mêmes 3 tours."
+      ]
+    },
+    "meaning": {
+      "lines": [
+        "C'est ce que l'on appelle le chaos en mathématiques : une règle exacte dans laquelle une petite différence grandit d'un facteur constant.",
+        "C'est pourquoi on ne peut pas prévoir la météo bien au-delà de deux semaines."
+      ]
+    },
+    "butterfly": {
+      "lines": [
+        "En 1972, Lorenz en a fait une question : le battement d'ailes d'un papillon au Brésil peut-il provoquer une tornade au Texas ?",
+        "Le nom est resté : l'effet papillon."
+      ]
+    },
+    "calm": {
+      "lines": [
+        "De nouveau un feu moyen.",
+        "L'eau arrive à un rouleau régulier, et les deux casseroles restent ensemble pour toujours.",
+        "Le chaos demande un feu assez fort."
+      ]
+    },
+    "next": {
+      "lines": [
+        "L'attracteur étrange n'est que l'endroit où vit le point.",
+        "Le chaos est un écart qui grandit.",
+        "Le chapitre suivant montre comment un chemin peut écarter ses voisins tout en restant au même endroit."
+      ]
+    }
+  },
+  "labels": {
+    "heat.name": "Force du feu",
+    "heat.low": "Feu doux",
+    "heat.mid": "Feu moyen",
+    "heat.high": "Feu fort",
+    "axis.roll": "Vitesse du rouleau",
+    "axis.y": "Différence de température",
+    "axis.z": "Courbure de la température",
+    "fluid.note": "Fluide et couche",
+    "attractor.strange": "Attracteur étrange",
+    "run.button": "Allumer les deux plaques",
+    "gap.name": "Écart entre les casseroles",
+    "turns.name": "Tours du rouleau",
+    "digits.slider": "Précision du thermomètre",
+    "chaos.name": "Chaos",
+    "run.first": "Premier lancement",
+    "run.second": "Second lancement",
+    "paper.parted": "Séparés",
+    "round.kept": "Dans la machine",
+    "round.printed": "Imprimé, saisi",
+    "water.warm": "Eau chaude",
+    "water.cool": "Eau refroidie",
+    "wing.right": "Sens antihoraire",
+    "wing.left": "Sens horaire",
+    "start.first": "Premier départ",
+    "start.second": "Second départ",
+    "pot.first": "Première casserole",
+    "pot.second": "Seconde casserole",
+    "scale.turns": "Tours ensemble",
+    "scale.digits": "Chiffres mesurés",
+    "unit.digits": "chiffres",
+    "unit.turns": "tours",
+    "butterfly.name": "Effet papillon",
+    "exp.sigma": "Sigma",
+    "exp.rho": "Rho",
+    "exp.beta": "Bêta",
+    "exp.rest": "Chauffage faible : le fluide est immobile",
+    "exp.steady": "Chauffage moyen : rotation régulière",
+    "exp.chaos": "Chauffage fort : chaos",
+    "exp.intro": "Les trois inconnues x, y et z décrivent la vitesse à laquelle le fluide tourne et la façon dont la température y est répartie. Cette page suit deux départs qui diffèrent au début de 0,00000001, et trace les deux chemins dans l'espace. Le bouton Lancer les met en marche.",
+    "exp.sliders": "Les trois curseurs sont les trois nombres fixes des équations : sigma, rho et bêta. Rho est la force du chauffage de la couche. Pour rho inférieur à 1, le fluide reste immobile. Pour rho supérieur à 1, il tourne régulièrement dans un sens ou dans l'autre. Après environ 24,7, aucune rotation régulière ne peut durer, et l'état ne se fixe jamais. Sigma dépend du fluide, et bêta de la forme de la couche. On choisit d'ordinaire sigma = 10, rho = 28 et bêta = 8/3.",
+    "exp.two": "Suivre deux départs",
+    "exp.one": "Suivre un seul départ",
+    "exp.gap": "Distance initiale entre les deux",
+    "exp.units": "unités de temps",
+    "exp.sweep": "Graphique du milieu : ce que fait le mouvement pour chaque force de chauffage. En bas : rho, de 0,5 à 60. Sur le côté : la hauteur de chaque sommet atteint par z pendant que l'état tourne. Un seul point au-dessus d'une valeur de rho : le fluide se stabilise dans un rouleau régulier. Quelques points : le mouvement répète le même cycle. Une colonne brouillée : le chaos, avec d'étroites trouées là où un cycle revient. La ligne verticale marque le rho actuel, et un clic sur le graphique en choisit un nouveau. Un graphique de ce genre s'appelle un diagramme de bifurcation.",
+    "exp.needTwo": "Ce graphique demande deux départs, pas un seul",
+    "exp.apart": "Graphique du bas : la distance entre les deux états en fonction du temps. Les étiquettes de la grille sont des puissances de dix : 1e-8 signifie 0,00000001, 1e0 signifie 1, 1e1 signifie 10. Trait épais : la distance mesurée, pâle après l'instant présent. Ligne horizontale : la distance 5, au-delà de laquelle les deux états sont séparés pour de bon. Droite fine inclinée : une croissance à la vitesse constante mesurée",
+    "exp.v.two": "Deux états de départ à une distance de {{gap}}. Aucun instrument ne mesure une différence aussi petite. Le bouton Lancer met les deux en marche. Les deux points qui bougent dans l'image montrent où ils sont.",
+    "exp.v.one": "Un seul état de départ. Le bouton Lancer le met en marche. Il fait le tour d'une aile de la figure, passe à l'autre, en fait le tour et revient. Son chemin ne se croise jamais lui-même et ne se répète jamais.",
+    "exp.v.after": "{{t}} unités de temps se sont écoulées.",
+    "exp.v.attractor": "L'état passe sans cesse d'une aile à l'autre, sans aucune règle dans le moment où il passe, et son chemin ne se referme jamais. Le chemin se trouve sur une figure appelée attracteur. L'état ne quitte jamais cette figure et n'y répète jamais une seule boucle. La figure n'a aucun volume : elle est plus mince que n'importe quel solide.",
+    "exp.v.settled": "L'état arrive en spirale à l'un des deux rouleaux réguliers et y reste. Le fluide se retourne à vitesse constante.",
+    "exp.v.fallen": "L'état tombe au point (0, 0, 0) et y reste : le fluide ne bouge pas.",
+    "exp.v.parted": "{{t}} unités de temps se sont écoulées. Les états sont à {{distance}} l'un de l'autre. C'est la largeur de toute la figure, et ils sont souvent sur des ailes différentes. Ils se sont séparés pour de bon après environ {{parted}} unités de temps. À partir de ce moment, connaître le premier départ à {{gap}} près ne dit rien de l'endroit où se trouve le second état.",
+    "exp.v.growing": "{{t}} unités de temps se sont écoulées. La distance est passée de {{gap}} à {{distance}}. Elle est multipliée par dix toutes les {{tenfold}} unités de temps, et sur le graphique du bas cela se voit comme une montée droite. Les deux points ressemblent encore à un seul, mais plus pour longtemps.",
+    "exp.v.growingShort": "{{t}} unités de temps se sont écoulées. La distance est passée de {{gap}} à {{distance}}. Les deux points ressemblent encore à un seul, mais plus pour longtemps.",
+    "exp.v.near": "{{t}} unités de temps se sont écoulées. Les points sont à {{distance}} l'un de l'autre et ressemblent encore à un seul. Dans tout système, deux départs proches restent d'abord l'un près de l'autre. Ce système se distingue par ce qui arrive ensuite.",
+    "exp.r.lyapunov": "Plus grand exposant de Lyapunov : vitesse de croissance d'une distance minuscule",
+    "exp.r.tenfold": "Temps que met une distance minuscule à être multipliée par dix",
+    "exp.r.time": "{{n}} unités de temps",
+    "exp.r.never": "Jamais : ici les distances minuscules diminuent",
+    "exp.r.horizon": "Horizon de prévision : durée pendant laquelle une prévision reste utile",
+    "exp.r.horizonTime": "{{n}} unités de temps, si le départ est connu à {{gap}} près",
+    "exp.r.noLimit": "Pas de limite : des départs proches restent proches",
+    "exp.r.extra": "Prévision que gagne un départ mesuré 10 fois plus précisément",
+    "exp.r.extraTime": "{{n}} unités de temps de plus",
+    "exp.r.divergence": "Divergence moyenne : vitesse à laquelle une petite boule d'états perd du volume",
+    "exp.r.exact": "Valeur exacte tirée des équations",
+    "exp.r.third": "Troisième exposant de Lyapunov : vitesse à laquelle rétrécit la direction la plus écrasée",
+    "exp.r.ky": "Dimension de Kaplan-Yorke : calculée à partir des trois exposants",
+    "exp.r.box": "Dimension par comptage de boîtes du chemin calculé",
+    "exp.r.boxValue": "{{dimension}}, pour des boîtes de taille {{from}} à {{to}}",
+    "exp.r.path": "Chemin calculé",
+    "exp.r.pathValue": "{{steps}} états, un toutes les {{dt}} unités de temps ; {{drawn}} tracés pour l'instant",
+    "exp.r.how": "Comment les nombres sont mesurés. L'exposant de Lyapunov est la pente de la montée sur le graphique du bas : le taux auquel grandit une distance minuscule. La page le mesure en suivant un second état très proche du premier et en le ramenant tout près chaque fois qu'il s'éloigne. La divergence est le taux auquel une petite boule d'états perd du volume. Pour ces équations, elle est la même partout, donc la figure sur laquelle finit l'état n'a aucun volume. La dimension dit combien de place occupe une figure : une ligne est de dimension 1, une surface 2, un solide 3. Le comptage de boîtes couvre le chemin de petites boîtes et regarde à quelle vitesse leur nombre augmente quand elles rapetissent. Mesurée de deux façons, cette figure donne un peu plus de 2 : plus qu'une surface, bien moins qu'un solide."
+  },
+  "explanations": {}
+}

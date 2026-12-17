@@ -44,14 +44,17 @@ export type LayerItem<P extends string = string> = { kind: "layer"; props: reado
 /**
  * a formula the page sets with its formula component over the canvas: its tex is the `text` of its pose, `x` and `y`
  * are its centre, `w` and `h` the box it takes on the stage, `scale` its size as a multiple of the main text size.
- * nothing is drawn on the canvas; the box is what the layout and the labels see
+ * nothing is drawn on the canvas; the box is what the layout and the labels see. with `of`, its tex is made from its held `value` on every frame
+ * (a record with a number in it that follows the picture), and the `text` of its pose is not used
  */
-export type FormulaItem = { kind: "formula"; colour: string };
+export type FormulaItem = { kind: "formula"; colour: string; of?: (value: number) => string };
 /**
  * a line between two items, that follows them as they move: it runs from the anchor of `from`, moved by `dx0` and
- * `dy0`, to the anchor of `to`, moved by `dx1` and `dy1`, as far as the share `draw`; the offsets tie it to a part of an item
+ * `dy0`, to the item `to`, as far as the share `draw`; `dx1` and `dy1` move the anchor of `to` to the place on it that the line would like to end at. the
+ * engine finds its way (`route.ts`): the shortest free one, which ends on `to` and crosses nothing; `within` names an item the line may lie over, such as the
+ * formula that both of its ends are parts of
  */
-export type TieItem = { kind: "tie"; from: string; to: string; colour: string; weight: number };
+export type TieItem = { kind: "tie"; from: string; to: string; colour: string; weight: number; within?: string };
 
 export type Item = DotItem | SegmentItem | PathItem | BarItem | FrameItem | LabelItem | NumberItem | ScaleItem | GroupItem | CustomItem | LayerItem | FormulaItem | TieItem;
 export type Items = Record<string, Item>;
@@ -68,7 +71,7 @@ type OwnProps = {
   number: "x" | "y" | "value";
   scale: "x0" | "y0" | "x1" | "y1" | "draw";
   group: never;
-  formula: "x" | "y" | "w" | "h" | "scale";
+  formula: "x" | "y" | "w" | "h" | "scale" | "value";
   tie: "dx0" | "dy0" | "dx1" | "dy1" | "draw";
 };
 
@@ -130,6 +133,8 @@ export type Scene<Is extends Items> = {
   wide?: StageSize;
   /** a scene with a camera fits the stage to what is shown on each step: the page gives the view, the engine moves to it */
   camera?: boolean;
+  /** a scene with a camera keeps the sizes of text from before pack 7 until its page is rebuilt on the sizes of the agreement */
+  oldType?: boolean;
 };
 
 export type Props = Record<string, number>;

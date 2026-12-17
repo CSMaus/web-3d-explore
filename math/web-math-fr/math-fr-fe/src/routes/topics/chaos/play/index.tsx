@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Text, Heading } from "@kit/index";
 import { api } from "@/lib/api";
-import { TOPIC, routeOf, type ChaosRoute, SYSTEMS } from "@/lib/chaos";
+import { TOPIC, routeOf, titleOf, type ChaosRoute, SYSTEMS } from "@/lib/chaos";
 import { PlayTile } from "@/components/PlayTile";
 import { useRise } from "@/lib/reveal";
 import { L } from "@/lib/lang";
@@ -77,7 +77,7 @@ function ChaosIndex() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((s, i) => (
-          <Tile key={s.id} to={routeOf(s.id)} number={i + 1} name={s.name} summary={s.summary} delay={i * 60} />
+          <Tile key={s.id} to={routeOf(s.id)} number={i + 1} name={titleOf(s.id, s.name)} summary={s.summary} delay={i * 60} />
         ))}
       </div>
     </div>

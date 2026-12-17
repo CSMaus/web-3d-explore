@@ -12,12 +12,13 @@ export function hasApproved(files: Approved): boolean {
 /**
  * every place the code differs from the approved files: the ids of the steps of the scene and of the code in the
  * same order, no step in a file that the code does not have, the steps of a file in the order of the code, no
- * explanation under a step the code does not have, and a text for each line of the page that a file holds
+ * explanation under a step the code does not have, and a text for each line of the page that a file holds.
+ * `languages` are the ones the files are held to: a page that was rebuilt is held to the language it was written in until its translations are made
  */
-export function approvedTextProblems(files: Approved, code: string[], scene: string[]): string[] {
+export function approvedTextProblems(files: Approved, code: string[], scene: string[], languages: string[] = APPROVED_LANGUAGES): string[] {
   const out: string[] = [];
   if (code.join() !== scene.join()) out.push(`steps: the code has ${code.join(",")} and the scene has ${scene.join(",")}`);
-  for (const lang of APPROVED_LANGUAGES) {
+  for (const lang of languages) {
     const file = files[lang];
     if (!file) continue;
     for (const key of ["title", "question", "leads", "where"] as const) {
@@ -34,10 +35,10 @@ export function approvedTextProblems(files: Approved, code: string[], scene: str
   return out;
 }
 
-/** every step and every label with no approved text in some language of the site */
-export function approvedKeyProblems(files: Approved, code: string[], labels: string[]): string[] {
+/** every step and every label with no approved text in some language of the site (or of `languages`) */
+export function approvedKeyProblems(files: Approved, code: string[], labels: string[], languages: string[] = APPROVED_LANGUAGES): string[] {
   const out: string[] = [];
-  for (const lang of APPROVED_LANGUAGES) {
+  for (const lang of languages) {
     const file = files[lang];
     if (!file) {
       out.push(`${lang}: no approved file`);

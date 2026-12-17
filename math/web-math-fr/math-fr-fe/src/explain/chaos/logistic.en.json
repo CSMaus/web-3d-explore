@@ -1,0 +1,159 @@
+{
+  "page": {
+    "title": "The logistic map",
+    "question": "A number is put into one rule again and again. Where does it come to?",
+    "leads": "Depending on one setting, it settles, goes round in a cycle, or never repeats, and the rule is a single multiplication.",
+    "where": "The last chapter reduced motion in space to a curve with one hump. Here is the simplest such curve."
+  },
+  "steps": {
+    "may": {
+      "lines": [
+        "In 1976 the biologist Robert May studied how the number of fish or insects in one pond changes from year to year.",
+        "His rule was simple enough for a pocket calculator.",
+        "What it did was not simple."
+      ]
+    },
+    "fish": {
+      "lines": [
+        "A pond can feed 1000 fish.",
+        "Let x be the share of this number living there now: x = 0.2 means 200 fish.",
+        "Time here goes not smoothly but in steps of a year, so in place of a derivative there will be a rule for the next year."
+      ]
+    },
+    "rule": {
+      "lines": [
+        "The share of next year equals r times x times 1 − x.",
+        "Here r shows how fast the fish multiply when there is plenty of room.",
+        "And 1 − x is the room that is left: in a crowded pond there is not enough food.",
+        "At r = 2.8 this gives 2.8 × 0.2 × 0.8 = 0.448: that is 448 fish."
+      ]
+    },
+    "repeat": {
+      "lines": [
+        "The result is put in again: 0.448 gives 0.692, then 0.596, then 0.674.",
+        "A rule that turns a number into the next one in this way is called a map, and this one is the logistic map.",
+        "The numbers come to one value, 0.643."
+      ]
+    },
+    "hump": {
+      "lines": [
+        "The share of next year is plotted against the share of this year.",
+        "This is a curve with one hump, the shape from the last chapter.",
+        "A small share grows.",
+        "A share near 1 collapses, because no room is left."
+      ]
+    },
+    "mirror": {
+      "lines": [
+        "The same steps as a picture.",
+        "From this year's x go up to the curve: this height is next year's share.",
+        "Then go sideways to the diagonal.",
+        "On the diagonal the height equals the distance across, so next year's share becomes the new x."
+      ]
+    },
+    "two": {
+      "lines": [
+        "Set r = 3.2.",
+        "The share no longer settles.",
+        "It takes 2 values in turn: 0.513 and 0.799.",
+        "One year a rise, the next a fall."
+      ]
+    },
+    "four": {
+      "lines": [
+        "At r = 3.5 it takes 4 values in turn."
+      ]
+    },
+    "chaos": {
+      "lines": [
+        "At r = 3.7 the share never repeats.",
+        "There is nothing random in the rule, and yet the sequence looks like noise.",
+        "This is the chaos of the chapter on Lorenz, in a rule with one multiplication."
+      ]
+    },
+    "nature": {
+      "lines": [
+        "May's conclusion: if a population in nature jumps from year to year, the cause need not be chance.",
+        "A simple exact rule is enough."
+      ]
+    },
+    "twin": {
+      "lines": [
+        "Two ponds.",
+        "In the second the share is larger by 0.000001.",
+        "For about 30 years the two ponds go the same way, and then they have nothing in common.",
+        "These are Lorenz's two pots, in a rule with one multiplication."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Rest, cycle, chaos: the setting r decides.",
+        "The next chapter turns r slowly and draws everything that happens on one map."
+      ]
+    }
+  },
+  "labels": {
+    "unit.fish": "fish",
+    "axis.year": "Year",
+    "axis.share": "Share x",
+    "axis.this": "Share of this year",
+    "axis.following": "Share of next year",
+    "map.name": "Map",
+    "year.button": "One more year",
+    "r.slider": "Setting r",
+    "rest.level": "0.643",
+    "twin.button": "Start the two ponds",
+    "gap.name": "Gap between ponds",
+    "year.mark": "year",
+    "hump.grows": "Grows",
+    "hump.falls": "Falls",
+    "map.diagonal": "Diagonal",
+    "nature.fish": "Fish in the pond",
+    "nature.rule": "Numbers from the rule",
+    "exp.preset.2.8": "r = 2.8: settles on one value",
+    "exp.preset.3.2": "r = 3.2: two values in turn",
+    "exp.preset.3.5": "r = 3.5: four values in turn",
+    "exp.preset.3.56995": "r = 3.56995: where the doublings end",
+    "exp.preset.3.7": "r = 3.7: chaos",
+    "exp.preset.3.83": "r = 3.83: a cycle inside chaos",
+    "exp.preset.4": "r = 4: chaos over the whole interval",
+    "exp.note.formula": "In a formula: x becomes r x (1 - x), where x is a number from 0 to 1. The left picture shows each step: from the current number up or down to the curve, then sideways to the diagonal, and so round and round. The right picture shows the same numbers in order, one for each step.",
+    "exp.r": "r: how fast the population grows when there is plenty of room",
+    "exp.x0": "Start x0: the first number",
+    "exp.iterate": "How many times the rule is applied in one step (left picture)",
+    "exp.note.click": "A click on the left picture picks the start x0. The slider for how many times in a step redraws the left curve as the rule applied two or more times in a row. Two values that the rule swaps with each other become, under the rule applied twice, two values that stay in place: the curve crosses the diagonal there. On the right a second start, one millionth higher than the first, is drawn dashed beside the first.",
+    "exp.steps": "steps",
+    "exp.cap.one": "Thick curve: the rule f(x) = r x (1 - x); its height above x is the number that comes after x. Thin straight line: the diagonal, where the height equals x",
+    "exp.cap.many": "Thick curve: the rule applied {{n}} times in a row. Thin straight line: the diagonal, where the height equals x",
+    "exp.cap.step": ". One step: from the number up or down to the curve, then sideways to the diagonal, and this makes the next number the new x",
+    "exp.legend.solid": "Solid line: the numbers step by step from the start x0",
+    "exp.legend.dashed": "Dashed line: the same rule from a start one millionth higher",
+    "exp.cap.series": "Across: the number of the step. Up: the number after that many steps. The dashed line starts one millionth higher. While the number settles, the solid and dashed lines lie on top of each other. In chaos they part.",
+    "exp.cap.levels": "Thin horizontal lines: the values the number repeats once it has settled. How many values: {{period}} (0 means the number does not settle).",
+    "exp.verdict.before.run": "Start x0 = {{x0}}, r = {{r}}. Press Run or One step and follow the number: up or down to the curve, then sideways to the diagonal.",
+    "exp.verdict.one.reached": "After {{n}} steps the number is {{x}}. It sits on the value 1 - 1/r = {{fixed}}, which the rule leaves unchanged: the curve crosses the diagonal there. Such a value is called a fixed point. The steepness of the curve at that point is {{slope}}. That is between -1 and 1, so each step lands closer to the point than the one before, and the number stays.",
+    "exp.verdict.one.near": "After {{n}} steps the number is {{x}}. It is getting closer to the value 1 - 1/r = {{fixed}}, which the rule leaves unchanged: the curve crosses the diagonal there. Such a value is called a fixed point. The steepness of the curve at that point is {{slope}}. That is between -1 and 1, so each step lands closer to the point than the one before, and the number will stay there.",
+    "exp.verdict.cycle.reached": "After {{n}} steps the number is {{x}}. It now repeats a cycle of {{cycle}} values: {{values}}. The value that the rule leaves unchanged, 1 - 1/r = {{fixed}}, is still there. But the steepness of the curve there is {{slope}}, outside the interval from -1 to 1. So each step near that value lands farther from it than the one before, and the number is pushed away.",
+    "exp.verdict.cycle.near": "After {{n}} steps the number is {{x}}. It is entering a cycle of {{cycle}} values: {{values}}. The value that the rule leaves unchanged, 1 - 1/r = {{fixed}}, is still there. But the steepness of the curve there is {{slope}}, outside the interval from -1 to 1. So each step near that value lands farther from it than the one before, and the number is pushed away.",
+    "exp.verdict.chaos.apart": "After {{n}} steps the number is {{x}}, and it has not settled on any value or cycle. The second start began one millionth higher and is now {{gap}} away: the two numbers have nothing in common any more. No step of the rule involved chance. The Lyapunov exponent, the average rate at which close starts move apart, is {{lambda}}. It is above zero, so close starts move apart.",
+    "exp.verdict.chaos.growing": "After {{n}} steps the number is {{x}}, and it has not settled on any value or cycle. The second start began one millionth higher and is now {{gap}} away, and the gap is growing. The Lyapunov exponent, the average rate at which close starts move apart, is {{lambda}}. It is above zero, so close starts move apart.",
+    "exp.read.r": "r, the growth rate",
+    "exp.read.settles": "What the number settles on",
+    "exp.read.cycle": "A cycle of period {{period}}: the number repeats after that many steps",
+    "exp.read.nothing": "Nothing: no repeat with a period of up to 64 steps was found",
+    "exp.read.lyapunov": "Lyapunov exponent: the average rate at which close starts move apart, per step",
+    "exp.read.says": "What this number says",
+    "exp.read.above": "Above zero: close starts move apart, so the number is chaotic",
+    "exp.read.below": "Below zero: close starts come together, so the number settles",
+    "exp.read.zero": "Near zero: at this r the behaviour is about to change",
+    "exp.read.fixed": "The value the rule leaves unchanged, 1 - 1/r",
+    "exp.read.none": "None between 0 and 1",
+    "exp.read.slope": "Steepness of the curve at that value, 2 - r",
+    "exp.read.stays": "Does the number stay there? Only while the steepness is between -1 and 1",
+    "exp.read.yes": "Yes",
+    "exp.read.no": "No, so the number goes into a cycle of two or more values",
+    "exp.read.gap": "Distance now between the two starts (solid and dashed lines)",
+    "exp.why": "Why does the number settle or not? Near the value that the rule leaves unchanged, each step multiplies the distance to that value by the steepness of the curve there. If the steepness is between -1 and 1, the distance shrinks, and the number is drawn in. Beyond -1 the distance grows, and the number is pushed away. Then a cycle of two values takes its place and holds for a while, until it too splits into four. Another page of this topic turns r up slowly and draws, for each r, the values the number settles on."
+  },
+  "explanations": {}
+}

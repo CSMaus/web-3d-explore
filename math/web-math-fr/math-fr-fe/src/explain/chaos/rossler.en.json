@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Stretching and folding",
+    "question": "How can a path pull neighbours apart and still not leave a small region?",
+    "leads": "By stretching and folding. And all the motion in space turns out to follow a rule for one number.",
+    "where": "The last chapter showed that close starts move apart. This chapter shows the mechanism."
+  },
+  "steps": {
+    "taffy": {
+      "lines": [
+        "After Lorenz a question remained: what is the simplest rule that does the same?",
+        "In 1976 Otto Rössler looked for it.",
+        "The hint was a fairground machine that pulls taffy: it stretches the mass and folds it, again and again."
+      ]
+    },
+    "raisins": {
+      "lines": [
+        "Two raisins are put side by side in the mass.",
+        "After a few turns they are far apart.",
+        "And the mass never leaves the machine.",
+        "Neighbours move apart without going anywhere."
+      ]
+    },
+    "rule": {
+      "lines": [
+        "Rössler's rule: three differential equations.",
+        "Almost everything in them is addition.",
+        "Only in one place are two quantities multiplied by each other, z by x, and this multiplication makes the folding."
+      ]
+    },
+    "path": {
+      "lines": [
+        "The rule does to a point in space what the machine does to the taffy.",
+        "Most of the time the point winds outward on a flat spiral: this is the stretching.",
+        "When it gets far out, it is thrown upward and comes down near the middle: this is the folding."
+      ]
+    },
+    "stretch": {
+      "lines": [
+        "A short row of neighbouring starts.",
+        "Along the spiral the row is stretched.",
+        "On the way back it is folded onto itself."
+      ]
+    },
+    "dough": {
+      "lines": [
+        "Stretch and fold, again and again.",
+        "Neighbours are pulled apart like raisins, and yet the point never leaves a small region.",
+        "This is the mechanism of chaos, and every strange attractor is built this way."
+      ]
+    },
+    "peaks": {
+      "lines": [
+        "The height of each throw upward is marked.",
+        "The path in space turns into a simple list of numbers: peak after peak."
+      ]
+    },
+    "knob": {
+      "lines": [
+        "The rule has one setting, written c.",
+        "It decides how far the point is allowed to go before it is thrown up.",
+        "For small c the circles are short and tame."
+      ]
+    },
+    "one": {
+      "lines": [
+        "At the setting c = 2.5 all the peaks have the same height.",
+        "The path closes after 1 loop."
+      ]
+    },
+    "double": {
+      "lines": [
+        "At c = 3.5 the peaks alternate between 2 heights.",
+        "At c = 4.1 they take 4 heights in turn."
+      ]
+    },
+    "chaos": {
+      "lines": [
+        "At c = 5.7 no height repeats."
+      ]
+    },
+    "hump": {
+      "lines": [
+        "Now each peak is plotted against the one before.",
+        "All the points lie on one curve with a single hump.",
+        "So the height of one peak sets the next.",
+        "Motion in space follows a rule for one number."
+      ]
+    },
+    "next": {
+      "lines": [
+        "A curve with one hump, applied again and again.",
+        "The next chapter takes the simplest such rule and studies it on its own."
+      ]
+    }
+  },
+  "labels": {
+    "pull.button": "One more turn",
+    "gap.name": "Distance between the raisins",
+    "one.product": "The only product of two quantities",
+    "knob.name": "Setting",
+    "stretch.name": "Stretching",
+    "fold.name": "Folding",
+    "length.now": "Row length now",
+    "length.first": "Row length at start",
+    "view.top": "Top view",
+    "peak.name": "Peak height",
+    "knob.slider": "Setting c",
+    "axis.this": "This peak",
+    "axis.following": "Next peak"
+  },
+  "explanations": {}
+}

@@ -4,7 +4,7 @@
  *   npm run story:check -- chaos/rossler
  *   npm run story:check -- chaos/rossler --browser
  *   npm run story:check -- chaos/rossler --list     every line of every check, none cut off
- *   npm run story:check -- chaos/speed -s derivative,zero   only these steps, only their settled pictures
+ *   npm run story:check -- chaos/speed -s derivative,limit   only these steps, only their settled pictures
  *
  * without the browser: the texts, the keys, the numbers test of the page, neighbouring steps, layout, smoothness,
  * replay, the time of a frame and the rules of code (src/story.check.test.ts), all computed without a canvas.
@@ -44,7 +44,7 @@ const listing = flags.includes("--list");
 const cut = flags.indexOf("-s");
 const only = cut >= 0 ? (flags[cut + 1] ?? "") : "";
 if (cut >= 0 && (!only || only.startsWith("-"))) {
-  console.error("usage: -s needs the step ids, separated by commas: -s derivative,zero");
+  console.error("usage: -s needs the step ids, separated by commas: -s derivative,limit");
   process.exit(2);
 }
 const root = path.resolve(import.meta.dirname, "..");
@@ -102,6 +102,8 @@ function browser(): string[] {
       out.push(`RED sheet w${width}: ${shots.error ? `gave up after ${SHOTS_LIMIT / 1000} s, the step is named above` : (shots.stdout ?? "").trim().split("\n").pop() || "the shots failed, the reason is named above"}`);
       continue;
     }
+    // an error of the console on any step and any width is a red line of its own
+    for (const line of (shots.stdout ?? "").split("\n").filter((l) => l.startsWith("console "))) out.push(`RED console w${width}: ${line.slice("console ".length).trim()}`);
     // the pictures of this run only: the folder may hold one of a step that has since been renamed
     const pics = (shots.stdout ?? "").split("\n").filter((l) => l.startsWith("shot ")).map((l) => l.slice(5).trim()).filter((f) => existsSync(path.join(dir, f)));
     // six steps to a sheet; the sheets have fixed names, so each run overwrites the last and nothing is removed

@@ -1,0 +1,211 @@
+{
+  "page": {
+    "title": "Chaos",
+    "question": "Can an exact rule with no chance in it at all be unpredictable?",
+    "leads": "Yes. Two starts that no instrument can tell apart end up, in time, completely apart. This is called chaos.",
+    "where": "On a plane a path could only come to rest or go round a loop. Here there are three quantities, and the path goes through space."
+  },
+  "steps": {
+    "coffee": {
+      "lines": [
+        "In 1961 the meteorologist Edward Lorenz ran a small model of the weather on a computer.",
+        "To repeat one calculation, he typed in the numbers from the middle of an old printout and went to drink coffee.",
+        "An hour later the new weather had nothing in common with the old."
+      ]
+    },
+    "rounding": {
+      "lines": [
+        "The cause was in the printout.",
+        "The machine kept the number 0.506127 but printed 0.506.",
+        "He typed in the rounded one.",
+        "The difference in the fourth decimal place changed everything."
+      ]
+    },
+    "pot": {
+      "lines": [
+        "To understand the cause, Lorenz cut the model down to the simplest case: a pot of water on a stove.",
+        "Three numbers describe it."
+      ]
+    },
+    "still": {
+      "lines": [
+        "Over a low flame, heat passes up through the water while the water stays still."
+      ]
+    },
+    "roll": {
+      "lines": [
+        "The flame is stronger.",
+        "Warm water near the bottom is lighter and rises.",
+        "At the top it cools, grows heavier and sinks.",
+        "The water goes round in a steady roll."
+      ]
+    },
+    "wild": {
+      "lines": [
+        "The flame is stronger still.",
+        "The roll speeds up, slows down, stops and starts turning the other way, with no order at all."
+      ]
+    },
+    "model": {
+      "lines": [
+        "The three numbers are the speed of the roll and two measures of how the heat is spread.",
+        "Together they make up the state of the pot, and a state is a point, now not on a plane but in space.",
+        "The water moves, and the point moves."
+      ]
+    },
+    "equations": {
+      "lines": [
+        "Lorenz's rule is three differential equations, one for each number.",
+        "The letter ρ in them is the strength of the flame.",
+        "The right-hand sides have only addition and multiplication: there is nothing random in the rule."
+      ]
+    },
+    "wings": {
+      "lines": [
+        "The path of the point has two wings.",
+        "On one the roll turns one way, on the other the opposite way; passing from wing to wing is a flip of the roll.",
+        "Every start comes to this figure, so it is an attractor.",
+        "But it is neither a point nor a loop, and it is called a strange attractor."
+      ]
+    },
+    "question": {
+      "lines": [
+        "A forecast here comes down to one question: which way will the roll turn at a given time?",
+        "There is nothing random in the rule, so the same start always gives the same answer."
+      ]
+    },
+    "twin": {
+      "lines": [
+        "Now his case, repeated on purpose.",
+        "Two identical pots.",
+        "In the second the water is warmer by one hundred-millionth of a degree.",
+        "No thermometer can tell them apart."
+      ]
+    },
+    "digits": {
+      "lines": [
+        "Both burners are lit.",
+        "At first the two rolls turn exactly together.",
+        "But the difference between the pots grows: about 10 times for every 3 turns of the roll."
+      ]
+    },
+    "gone": {
+      "lines": [
+        "After about 24 turns the difference is as large as the motion itself.",
+        "One roll turns left while the other turns right.",
+        "From then on the two pots have nothing in common."
+      ]
+    },
+    "price": {
+      "lines": [
+        "A thermometer 1000 times more accurate.",
+        "The pots stay together only about 8 turns longer.",
+        "Each tenfold gain in accuracy gives the same 3 turns."
+      ]
+    },
+    "meaning": {
+      "lines": [
+        "This is what is called chaos in mathematics: an exact rule in which a small difference grows by a constant factor.",
+        "That is why the weather cannot be predicted much further ahead than two weeks."
+      ]
+    },
+    "butterfly": {
+      "lines": [
+        "In 1972 Lorenz put it as a question: can the flap of a butterfly's wings in Brazil cause a tornado in Texas?",
+        "The name stuck: the butterfly effect."
+      ]
+    },
+    "calm": {
+      "lines": [
+        "A medium flame again.",
+        "The water settles into a steady roll, and the two pots stay together for ever.",
+        "Chaos needs a strong enough flame."
+      ]
+    },
+    "next": {
+      "lines": [
+        "The strange attractor is only the place where the point lives.",
+        "Chaos is a growing difference.",
+        "The next chapter shows how a path can pull neighbours apart and still stay in one place."
+      ]
+    }
+  },
+  "labels": {
+    "heat.name": "Flame",
+    "heat.low": "Low flame",
+    "heat.mid": "Medium flame",
+    "heat.high": "High flame",
+    "axis.roll": "Roll speed",
+    "axis.y": "Temperature difference",
+    "axis.z": "Temperature bend",
+    "fluid.note": "Fluid and layer",
+    "attractor.strange": "Strange attractor",
+    "run.button": "Light both burners",
+    "gap.name": "Difference between the pots",
+    "turns.name": "Turns of the roll",
+    "digits.slider": "Thermometer accuracy",
+    "chaos.name": "Chaos",
+    "run.first": "First run",
+    "run.second": "Second run",
+    "paper.parted": "Parted",
+    "round.kept": "In the machine",
+    "round.printed": "Printed, typed in",
+    "water.warm": "Warm water",
+    "water.cool": "Cooled water",
+    "wing.right": "Anticlockwise",
+    "wing.left": "Clockwise",
+    "start.first": "First start",
+    "start.second": "Second start",
+    "pot.first": "First pot",
+    "pot.second": "Second pot",
+    "scale.turns": "Turns together",
+    "scale.digits": "Digits measured",
+    "unit.digits": "digits",
+    "unit.turns": "turns",
+    "butterfly.name": "Butterfly effect",
+    "exp.sigma": "Sigma",
+    "exp.rho": "Rho",
+    "exp.beta": "Beta",
+    "exp.rest": "Weak heating: the fluid is still",
+    "exp.steady": "Medium heating: steady rolling",
+    "exp.chaos": "Strong heating: chaos",
+    "exp.intro": "The three unknowns x, y and z describe how fast the fluid turns and how the temperature is spread in it. This page follows two starts that begin 0.00000001 apart, and draws both paths in space. The Run button sets them going.",
+    "exp.sliders": "The three sliders are the three fixed numbers in the equations: sigma, rho and beta. Rho is the strength of the heating of the layer. For rho below 1 the fluid stays still. For rho above 1 it turns steadily one way or the other. After about 24.7 no steady turning can last, and the state never settles. Sigma depends on the fluid, and beta on the shape of the layer. The usual choice is sigma = 10, rho = 28 and beta = 8/3.",
+    "exp.two": "Follow two starts",
+    "exp.one": "Follow one start",
+    "exp.gap": "Starting distance between them",
+    "exp.units": "time units",
+    "exp.sweep": "Middle chart: what the motion does at each strength of heating. Along the bottom: rho, from 0.5 to 60. Up the side: the height of each peak that z reaches as the state goes round. One dot above a value of rho: the fluid settles into one steady roll. A few dots: the motion repeats the same cycle. A smeared column: chaos, with narrow gaps where a cycle returns. The vertical line marks the current rho, and a click on the chart sets a new one. A chart of this kind is called a bifurcation diagram.",
+    "exp.needTwo": "This chart needs two starts, not one",
+    "exp.apart": "Bottom chart: the distance between the two states against time. The grid labels are powers of ten: 1e-8 means 0.00000001, 1e0 means 1, 1e1 means 10. Thick line: the measured distance, pale after the present moment. Horizontal line: the distance 5, beyond which the two states have parted for good. Thin straight sloping line: growth at the constant measured rate",
+    "exp.v.two": "Two starting states at a distance of {{gap}}. No instrument can measure a difference so small. The Run button sets both going. The two moving points in the picture show where they are.",
+    "exp.v.one": "One starting state. The Run button sets it going. It goes round one wing of the figure, crosses to the other, goes round it and comes back. Its path never crosses itself and never repeats.",
+    "exp.v.after": "{{t}} time units have passed.",
+    "exp.v.attractor": "The state keeps jumping from one wing to the other, and there is no pattern in when it jumps. Its path never closes. The path lies on a figure called an attractor. The state never leaves this figure and never repeats a single loop on it. The figure has no volume at all: it is thinner than any solid.",
+    "exp.v.settled": "The state spirals in to one of the two steady rolls and stays there. The fluid turns over at a constant speed.",
+    "exp.v.fallen": "The state falls to the point (0, 0, 0) and stays there: the fluid does not move.",
+    "exp.v.parted": "{{t}} time units have passed. The states are {{distance}} apart. This is the width of the whole figure, and they are often on different wings. They parted for good after about {{parted}} time units. From that moment, knowing the first start to within {{gap}} says nothing about where the second state is.",
+    "exp.v.growing": "{{t}} time units have passed. The distance has grown from {{gap}} to {{distance}}. It grows tenfold every {{tenfold}} time units, and on the bottom chart this shows as a straight climb. The two points still look like one, but not for long.",
+    "exp.v.growingShort": "{{t}} time units have passed. The distance has grown from {{gap}} to {{distance}}. The two points still look like one, but not for long.",
+    "exp.v.near": "{{t}} time units have passed. The points are {{distance}} apart and still look like one. In any system two close starts stay near each other at first. What sets this system apart is what happens next.",
+    "exp.r.lyapunov": "Largest Lyapunov exponent: how fast a tiny gap grows",
+    "exp.r.tenfold": "How long a tiny gap takes to grow tenfold",
+    "exp.r.time": "{{n}} time units",
+    "exp.r.never": "Never: here tiny distances shrink",
+    "exp.r.horizon": "Prediction horizon: how long a forecast stays useful",
+    "exp.r.horizonTime": "{{n}} time units, if the start is known to within {{gap}}",
+    "exp.r.noLimit": "No limit: close starts stay close",
+    "exp.r.extra": "How much forecast a start measured 10 times more accurately adds",
+    "exp.r.extraTime": "{{n}} time units more",
+    "exp.r.divergence": "Mean divergence: how fast a small blob of states loses volume",
+    "exp.r.exact": "Exact value from the equations",
+    "exp.r.third": "Third Lyapunov exponent: how fast the most squeezed direction shrinks",
+    "exp.r.ky": "Kaplan-Yorke dimension: computed from the three exponents",
+    "exp.r.box": "Box-counting dimension of the computed path",
+    "exp.r.boxValue": "{{dimension}}, for boxes from {{from}} to {{to}} in size",
+    "exp.r.path": "Computed path",
+    "exp.r.pathValue": "{{steps}} states, one every {{dt}} time units; {{drawn}} drawn so far",
+    "exp.r.how": "How the numbers are measured. The Lyapunov exponent is the slope of the climb on the bottom chart: the rate at which a tiny gap grows. The page measures it by following a second state very close to the first and moving it back close each time it drifts away. The divergence is the rate at which a small blob of states loses volume. For these equations it is the same everywhere, so the figure the state ends on has no volume at all. Dimension says how much room a figure fills: a line has dimension 1, a surface 2, a solid 3. Box counting covers the path with small boxes and sees how fast their number grows as the boxes shrink. Measured in two ways, this figure comes out a little above 2: more than a surface, much less than a solid."
+  },
+  "explanations": {}
+}

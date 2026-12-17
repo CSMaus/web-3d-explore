@@ -1,6 +1,5 @@
-import { GROUND } from "@/lib/draw";
 import { toned } from "@/lib/panes";
-import { lerp, sBox, sDot, sLine, sText } from "@/scenes/kit";
+import { lerp, sDot, sLine, sText } from "@/scenes/kit";
 import type { Point } from "@/scenes/stage/geometry";
 import { half, roomOf } from "@/scenes/stage/place";
 import type { Lazy } from "@/scenes/stage/prepare";
@@ -44,12 +43,21 @@ export function dotsOf(columns: Column[], lo: number, hi: number): Dots {
 /** the box a diagram stands in, and how many of its columns are drawn (a column past the last is not; below 0 none is) */
 export type Box = "x0" | "y0" | "x1" | "y1";
 type Reach = Box | "reach" | "lines";
+type Area = Record<Box, number>;
 
 /**
  * the dots come from `dots`, worked out when first needed. `lines` above 0 draws a faint upright line at every
  * GUIDE_EVERY-th column drawn, so the columns can be told apart
  */
 export function diagramOf(dots: Lazy<Dots>, colour: () => string, guide: () => string): CustomItem<Reach> {
+  // the part of the box the columns drawn so far take: from the left side to the last column drawn; a diagram with no column drawn yet holds its whole box
+  const drawn = (p: Record<Reach, number>): Area | null => {
+    if (p.x1 <= p.x0 || p.y1 <= p.y0) return null;
+    if (p.reach < 0) return { x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1 };
+    const data = dots();
+    const last = Math.min(data.columns - 1, Math.floor(p.reach));
+    return { x0: p.x0, y0: p.y0, x1: p.x0 + (last / (data.columns - 1)) * (p.x1 - p.x0), y1: p.y1 };
+  };
   return {
     kind: "custom",
     props: ["x0", "y0", "x1", "y1", "reach", "lines"],
@@ -57,7 +65,6 @@ export function diagramOf(dots: Lazy<Dots>, colour: () => string, guide: () => s
       const width = p.x1 - p.x0;
       const height = p.y1 - p.y0;
       if (width <= 0 || height <= 0) return;
-      sBox(pen, st, p.x0, p.y0, p.x1, p.y1, GROUND);
       if (p.reach < 0) return;
       const data = dots();
       const last = Math.min(data.columns - 1, Math.floor(p.reach));
@@ -75,7 +82,11 @@ export function diagramOf(dots: Lazy<Dots>, colour: () => string, guide: () => s
       const n = data.ends[last];
       for (let i = 0; i < n; i += 1) pen.ctx.fillRect(left + data.across[i] * across, bottom - data.level[i] * up, DOT_PIXELS, DOT_PIXELS);
     },
-    marks: (_ctx, p) => (p.x1 > p.x0 && p.y1 > p.y0 ? [{ box: { x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1 } }] : []),
+    marks: ({ st }, p) => {
+      const area = drawn(p);
+      const slack = DOT_PIXELS / st.unit;
+      return area ? [{ box: { x0: area.x0, y0: area.y0, x1: area.x1 + slack, y1: area.y1 } }] : [];
+    },
   };
 }
 

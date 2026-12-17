@@ -1,6 +1,6 @@
 import type { Pen } from "@/components/Plot";
 import { GROUND, INK } from "@/lib/draw";
-import { STAGE_H, STAGE_W, sBox, sText } from "@/scenes/kit";
+import { PLAIN_FONT, STAGE_H, STAGE_W, canvasFont, sBox, sText } from "@/scenes/kit";
 import type { Stage } from "@/scenes/kit";
 import { sizeOf } from "@/scenes/stage/type";
 
@@ -15,10 +15,30 @@ const GAP = 1;
 export const GAP_PX = 3;
 const PAD_PX = 2;
 
-/** the width and height of a text on the stage, in stage units, in the font sText draws it with; the least size of text is the stage's, which makes labels taller than their size on a phone */
+// a text of several lines is one text with a line break in it; the lines stand this many heights of the text apart, the usual step of lines of text
+export const LINE_STEP = 1.25;
+
+/** the height of one line of a text on the stage and the distance between two of its lines, in stage units; the least size of text is the stage's, which makes labels taller than their size on a phone */
+export function lineOf(st: Stage, size: number): { h: number; step: number } {
+  const h = Math.max(st.least, Math.round(size * st.unit)) / st.unit;
+  return { h, step: h * LINE_STEP };
+}
+
+/** the width and height of a text on the stage, in stage units, in the font sText draws it with; a text with line breaks is as wide as its widest line and as tall as its lines at the usual step of lines */
 export function roomOf(pen: Pen, st: Stage, s: string, size: number): Room {
-  sText(pen, st, "", 0, 0, INK, "left", size);
-  return { w: pen.ctx.measureText(s).width / st.unit, h: Math.max(st.least, Math.round(size * st.unit)) / st.unit };
+  // the font is set as `sText` sets it, but nothing is drawn, so measuring a text draws no empty text on the canvas
+  const px = Math.max(st.least, Math.round(size * st.unit));
+  pen.ctx.font = st.camera ? canvasFont(px) : `${px}px ${PLAIN_FONT}`;
+  const lines = s.split("\n");
+  const { h, step } = lineOf(st, size);
+  return { w: Math.max(...lines.map((line) => pen.ctx.measureText(line).width)) / st.unit, h: h + (lines.length - 1) * step };
+}
+
+/** a text drawn at its place: the lines of a text with line breaks stand at the usual step of lines, the whole text centred at `y` */
+export function drawText(pen: Pen, st: Stage, s: string, x: number, y: number, colour: string, align: CanvasTextAlign, size: number): void {
+  const lines = s.split("\n");
+  const { step } = lineOf(st, size);
+  lines.forEach((line, i) => sText(pen, st, line, x, y + ((lines.length - 1) / 2 - i) * step, colour, align, size));
 }
 
 /** a length on the stage that never falls below a size in pixels */
@@ -33,7 +53,7 @@ export function plate(pen: Pen, st: Stage, s: string, x: number, y: number, alig
   const { pad } = spaceOf(st);
   const left = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
   sBox(pen, st, left - pad, y - h / 2 - pad, left + w + pad, y + h / 2 + pad, GROUND);
-  sText(pen, st, s, x, y, colour, align, size);
+  drawText(pen, st, s, x, y, colour, align, size);
 }
 
 /** the centre height of a plate whose top stays a gap below a line, so the plate never covers it */
@@ -42,8 +62,8 @@ export const under = (line: number, h: number, sp: Space) => line - sp.gap - sp.
 export const over = (line: number, h: number, sp: Space) => line + sp.gap + sp.pad + h / 2;
 
 export type Box = { x0: number; y0: number; x1: number; y1: number };
-/** what a label keeps clear of: a point or a line through points, r stage units thick on each side, or a box */
-export type Mark = { pts: Point[]; r: number } | { box: Box };
+/** what a label keeps clear of: a point or a line through points, r stage units thick on each side, or a box; a line with `through` is one a tie may cross, such as an axis */
+export type Mark = { pts: Point[]; r: number; through?: boolean } | { box: Box };
 /** where a label may stand: the point its text is drawn at and how it is aligned there */
 export type Spot = { x: number; y: number; align: CanvasTextAlign };
 export type Side = "right" | "left" | "above" | "below" | "right above" | "right below" | "left above" | "left below";

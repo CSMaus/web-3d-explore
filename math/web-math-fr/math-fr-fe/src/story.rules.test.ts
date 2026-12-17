@@ -11,7 +11,7 @@ import { PAGES, STORIES } from "@/storylines/list";
  */
 type Step = { id: string; say: string; fade: Record<string, number>; set: Record<string, number | string>; top: string | null; act: string | null };
 
-const storylines = import.meta.glob<{ STEPS: Step[] }>("./storylines/*/*.ts", { eager: true });
+const storylines = import.meta.glob<{ STEPS: Step[]; LANGUAGES?: string[] }>("./storylines/*/*.ts", { eager: true });
 const russian = import.meta.glob<{ default: Record<string, string> }>("./locales/ru/text/story*.json", { eager: true });
 const ru: Record<string, string> = Object.assign({}, ...readingOrder(Object.entries(russian)).map(([, m]) => m.default));
 
@@ -76,9 +76,11 @@ describe("The story texts", () => {
     const problems: string[] = [];
     for (const [path, mod] of Object.entries(storylines)) {
       const limits = limitsOf(path);
+      // a story that names the languages its texts are written for (a chapter rebuilt, its translations not yet made) is held to the English wording only when English is one
+      const english = !mod.LANGUAGES || mod.LANGUAGES.includes("en");
       for (const s of mod.STEPS) {
-        problems.push(...check(`${path} ${s.id} en`, s.say, limits.en, limits));
-        problems.push(...check(`${path} ${s.id} ru`, ru[s.say] ?? "", limits.ru, limits));
+        if (english) problems.push(...check(`${path} ${s.id} en`, s.say, limits.en, limits));
+        problems.push(...check(`${path} ${s.id} ru`, approvedOf(path)?.steps[s.id]?.lines.join(" ") ?? ru[s.say] ?? "", limits.ru, limits));
       }
     }
     expect(problems).toEqual([]);

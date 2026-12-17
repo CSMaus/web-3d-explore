@@ -1,0 +1,206 @@
+{
+  "page": {
+    "title": "Les bifurcations",
+    "question": "Que devient la règle quand on augmente lentement son réglage r ?",
+    "leads": "Une seule image montre toute la route : une valeur se sépare en 2, 4, 8, puis c'est le chaos. Un système tout à fait différent suit la même route.",
+    "where": "Le chapitre précédent a essayé quatre réglages un par un. Ce chapitre les dessine tous à la fois."
+  },
+  "steps": {
+    "map": {
+      "lines": [
+        "Le chapitre précédent a essayé quatre réglages à la main.",
+        "Et entre eux ?",
+        "Une carte y répond : en abscisse, le réglage r ; en ordonnée, les parts sur lesquelles l'étang finit par arriver."
+      ]
+    },
+    "column": {
+      "lines": [
+        "Pour r = 2,8, on lance la règle.",
+        "Les premières années sont l'approche : la part est encore en chemin.",
+        "On les saute, et on marque seulement l'endroit où la part tombe ensuite : un point à 0,643."
+      ]
+    },
+    "sweep": {
+      "lines": [
+        "On fait de même pour le r suivant, et pour le suivant.",
+        "Chaque r a sa colonne.",
+        "Pour de petits r, les points forment une seule ligne."
+      ]
+    },
+    "split": {
+      "lines": [
+        "Pour r = 3, la ligne se sépare en 2 : la part alterne entre une année haute et une année basse.",
+        "Un changement de comportement quand on tourne un réglage s'appelle une bifurcation.",
+        "Cette bifurcation est un doublement."
+      ]
+    },
+    "again": {
+      "lines": [
+        "Pour r = 3,449, chaque branche se sépare de nouveau : 4 valeurs.",
+        "Pour r = 3,544, il y en a 8.",
+        "Les bifurcations se suivent de plus en plus vite."
+      ]
+    },
+    "feigenbaum": {
+      "lines": [
+        "En 1975, le physicien Mitchell Feigenbaum a mesuré ces intervalles sur une calculatrice programmable.",
+        "Il a remarqué que chaque intervalle est plus court que le précédent presque du même nombre de fois."
+      ]
+    },
+    "ratio": {
+      "lines": [
+        "Le premier intervalle vaut 0,449, le deuxième 0,095 : environ 4,7 fois plus petit.",
+        "Chacun des suivants est plus petit que le précédent presque dans le même rapport, et plus on avance, plus ce nombre se rapproche de 4,669."
+      ]
+    },
+    "chaos": {
+      "lines": [
+        "Pour r = 3,57, les doublements s'arrêtent : il y en a eu une infinité.",
+        "Au-delà, les points sont dispersés sur des bandes entières.",
+        "C'est le chaos."
+      ]
+    },
+    "window": {
+      "lines": [
+        "À l'intérieur du chaos, il y a des bandes claires.",
+        "Vers r = 3,83, la règle revient soudain à un cycle de 3 valeurs."
+      ]
+    },
+    "other": {
+      "lines": [
+        "Ensuite, il a pris une règle tout à fait différente et il a obtenu le même nombre.",
+        "Voici un tel test : le point dans l'espace du chapitre sur l'étirement et le repliement, dont on tourne lentement le réglage c.",
+        "La même image apparaît : 1, 2, 4, 8, chaos.",
+        "Les premiers intervalles rétrécissent d'environ 4 fois, puis le facteur s'approche du même 4,669.",
+        "On l'appelle la constante de Feigenbaum."
+      ]
+    },
+    "real": {
+      "lines": [
+        "Plus tard, le même facteur a été mesuré dans de vraies expériences, dont une avec un fluide chauffé par le bas.",
+        "Il n'appartient à aucune formule.",
+        "Il appartient à la route elle-même."
+      ]
+    },
+    "zoom": {
+      "lines": [
+        "Agrandissez une branche de la première carte.",
+        "Un petit morceau répète toute l'image : bifurcations, chaos, fenêtres.",
+        "Une figure qui contient de petites copies d'elle-même s'appelle une fractale."
+      ]
+    },
+    "next": {
+      "lines": [
+        "L'ordre se défait le long d'une seule route, la même pour le nombre de poissons et pour un point dans l'espace.",
+        "La carte de cette route est une fractale, et le thème suivant est consacré aux fractales."
+      ]
+    }
+  },
+  "labels": {
+    "axis.r": "Réglage r",
+    "axis.c": "Réglage c",
+    "axis.share": "Part x",
+    "axis.peak": "Hauteur du sommet",
+    "axis.year": "Année",
+    "approach.name": "Approche",
+    "split.name": "Bifurcation",
+    "gap.first": "0,449",
+    "gap.second": "0,095",
+    "const.name": "Constante de Feigenbaum : 4,669",
+    "chaos.name": "Chaos",
+    "window.name": "Fenêtre : un cycle de 3 valeurs",
+    "other.switch": "Un autre système",
+    "zoom.button": "Agrandir",
+    "exp.lorenz": "Système de Lorenz",
+    "exp.lorenz.reads": "la valeur de z à chacun de ses sommets",
+    "exp.rossler": "Système de Rössler",
+    "exp.rossler.reads": "la valeur de x chaque fois que y, en croissant, passe par 0",
+    "exp.pick.logistic": "Application logistique : x devient r x (1 - x)",
+    "exp.pick.sine": "Application sinus : x devient r sin(pi x)",
+    "exp.pick.lorenz": "Système de Lorenz, rho varie",
+    "exp.pick.rossler": "Système de Rössler, c varie",
+    "exp.logistic": "Application logistique",
+    "exp.intro": "Que devient une règle appliquée encore et encore quand un de ses nombres augmente lentement ? La règle prend un nombre x entre 0 et 1 et donne le suivant : x devient r x (1 - x). Ici r est un nombre constant, entre 2 et 4 environ. Appliquée de nombreuses fois, la règle mène x à l'un de trois comportements. Soit x arrive à une seule valeur. Soit il passe à tour de rôle par 2, 4, 8 valeurs ou plus : c'est un cycle. Soit il ne se répète jamais : c'est le chaos. L'image s'appelle un diagramme de bifurcation (bifurcation veut dire séparation en deux). En abscisse se trouve r. Au-dessus de chaque r sont marquées les valeurs que x continue de prendre une fois ses 1200 premiers pas écartés. Le bouton Lancer trace les colonnes de gauche à droite, une valeur de r à la fois. À observer : en r = 3, une ligne se sépare en deux, puis il y a quatre lignes, puis huit, de plus en plus vite. Vers r = 3,57, les lignes deviennent une bande de points dispersés. Chaque séparation de ce genre s'appelle un doublement de période.",
+    "exp.choice": "Quatre boutons choisissent la règle à partir de laquelle le diagramme est construit. Les deux premières règles changent un nombre en le suivant : x devient r x (1 - x) ou r sin(pi x). Les graphiques des deux règles ont la forme d'une colline. Pour elles, on augmente le nombre r. Les deux autres boutons donnent les systèmes de Lorenz et de Rössler. Chacun décrit un point qui se déplace dans l'espace. Sa position est donnée par trois nombres x, y et z, et trois équations disent à quelle vitesse chacun change. Le point parcourt des boucles encore et encore. Pour ces systèmes, on fait varier un nombre des équations et les autres restent constants. Au-dessus de chacune de ses valeurs, le diagramme place un point par boucle.",
+    "exp.flow.note": "{{label}} : on augmente le nombre {{knob}}, de {{from}} à {{to}}, et {{held}} restent constants. Chaque point est {{reads}}. Un clic sur une colonne du diagramme montre ses valeurs dans l'ordre sur l'image placée dessous.",
+    "exp.from": "Plus petit r affiché",
+    "exp.to": "Plus grand r affiché",
+    "exp.columns": "Colonnes : nombre de valeurs de r",
+    "exp.keep": "Points dans chaque colonne",
+    "exp.lyapunov.toggle": "Afficher ou masquer l'exposant de Lyapunov",
+    "exp.zoom.doublings": "Agrandir la zone des doublements",
+    "exp.range.full": "Afficher toute la plage de r",
+    "exp.pick.note": "Un clic sur une colonne du diagramme choisit cette valeur de r. L'image du bas montre alors sa toile d'araignée : les pas de la règle tracés en escalier. Les deux curseurs du haut fixent la partie des valeurs de r affichée.",
+    "exp.run.what": "colonnes, {{knob}} = {{value}}",
+    "exp.table.head": "OÙ ONT LIEU LES DOUBLEMENTS",
+    "exp.table.cycle": "Cycle",
+    "exp.table.at": "En r",
+    "exp.table.gap": "Écart",
+    "exp.table.ratio": "Rapport des écarts",
+    "exp.table.note": "Chaque ligne correspond à une longueur de cycle : 1, 2, 4, 8, et ainsi de suite. Son r est la valeur pour laquelle x = 0,5, le sommet de la colline, revient sur lui-même après exactement ce nombre de pas. La page trouve ce r en coupant un intervalle en deux encore et encore, jusqu'à le connaître précisément. L'écart est la distance au r de la ligne du dessus. Le rapport des écarts est l'écart de la ligne du dessus divisé par celui de cette ligne. Les rapports s'approchent de {{delta}}. Ce nombre s'appelle la constante de Feigenbaum. La règle au sinus donne le même nombre.",
+    "exp.flow.caption": "{{label}}, {{held}} constants. En abscisse : {{knob}}, le nombre qui augmente. Au-dessus de chaque valeur : {{reads}}, une fois le début du mouvement écarté. Un point veut dire la même valeur à chaque boucle. Plusieurs points veulent dire un cycle qui se répète après plusieurs boucles. Une bande de points dispersés veut dire le chaos : le mouvement ne se répète jamais. Dans la bande, il y a des trouées où un cycle revient un moment. Un clic sur une colonne montre ses valeurs en dessous.",
+    "exp.flow.pick": "Pour {{knob}} = {{value}} : {{reads}}, boucle après boucle. En abscisse : le numéro de la boucle, {{n}} boucles en tout.",
+    "exp.flow.one": "La même valeur à chaque boucle : le mouvement se répète après une boucle, et les points se rangent sur une ligne.",
+    "exp.flow.many": "Les mêmes valeurs se répètent à tour de rôle, au nombre de {{k}}. Boucles avant une répétition : {{k}}.",
+    "exp.flow.none": "En 64 boucles, aucune valeur ne s'est répétée : le mouvement est chaotique.",
+    "exp.flow.hint": "Un clic sur une colonne de l'image du haut montrera ici ses valeurs.",
+    "exp.range": "{{from}} - {{to}}",
+    "exp.map.caption": "En abscisse : r. Au-dessus de chaque r : les valeurs que x continue de prendre après ses 1200 premiers pas écartés. De fines lignes verticales marquent les doublements trouvés, avec le nombre de valeurs avant et après. Un clic sur une colonne montre sa toile d'araignée dans l'image du bas.",
+    "exp.lyap.zero": "zéro",
+    "exp.lyap.ln2": "ln 2, le plus grand, en r = 4",
+    "exp.lyap.caption": "L'exposant de Lyapunov pour chaque r. Il montre à quelle vitesse s'écartent deux départs très légèrement différents. À chaque pas, leur distance est multipliée en moyenne par e (environ 2,718) élevé à la puissance de cet exposant. Sous zéro, les départs se rapprochent et x arrive à un cycle. À zéro, un doublement a lieu. Au-dessus de zéro, les départs s'écartent et x ne se fixe jamais : c'est le chaos. Un creux dans la partie au-dessus de zéro marque une fenêtre où un cycle revient. Un creux qui descend jusqu'au bord inférieur marque un r où le cycle est aussi stable que possible.",
+    "exp.cobweb.caption": "La toile d'araignée en r = {{r}}. La colline est la règle elle-même : sa hauteur au-dessus du point x donne le x suivant. La droite qui va d'un coin à l'autre est la diagonale, où le x suivant est égal au x actuel. Depuis le départ, un pas vertical jusqu'à la colline donne le x suivant. Un pas horizontal jusqu'à la diagonale en fait le nouveau départ. Soixante pas de ce genre dessinent un escalier. Ici, {{settles}}, l'exposant de Lyapunov vaut {{lambda}}. Points sur la diagonale : les valeurs de cette colonne du diagramme.",
+    "exp.cobweb.repeat": "x se répète, nombre de pas du cycle : {{k}}",
+    "exp.cobweb.none": "x ne se répète pas en 64 pas",
+    "exp.flow.start": "{{label}} : {{knob}} augmente de {{from}} à {{to}}, {{columns}} colonnes. Le bouton Lancer construit le diagramme de gauche à droite, une valeur de {{knob}} à la fois. Chaque colonne est un calcul complet du mouvement pour cette valeur.",
+    "exp.flow.drawn": "Colonnes tracées : {{shown}} sur {{columns}}, jusqu'à {{knob}} = {{value}}.",
+    "exp.flow.settle.one": "Pour cette valeur, chaque boucle donne le même nombre : le mouvement se répète après une boucle.",
+    "exp.flow.settle.many": "Pour cette valeur, le mouvement se répète, avec {{k}} boucles dans le cycle.",
+    "exp.flow.settle.none": "Pour cette valeur, le mouvement ne se répète jamais : il est chaotique, et la colonne ressemble à une bande de points dispersés.",
+    "exp.flow.chosen": "Colonne choisie : {{knob}} = {{value}}, {{settles}}.",
+    "exp.flow.chosen.one": "le mouvement se répète après une boucle",
+    "exp.flow.chosen.many": "le mouvement se répète, avec {{k}} boucles dans le cycle",
+    "exp.flow.chosen.none": "le mouvement ne se répète jamais",
+    "exp.flow.same": "L'image se lit comme pour les règles à un seul nombre : une ligne, plusieurs lignes ou une bande de points dispersés. Seulement, ici, elle vient de trois équations du mouvement d'un point, et non d'une ligne d'arithmétique.",
+    "exp.map.start": "r va de {{from}} à {{to}}, {{columns}} colonnes. Le bouton Lancer construit le diagramme de gauche à droite, une valeur de r à la fois.",
+    "exp.map.settles.one": "Pour ce r, x arrive à une seule valeur : le diagramme montre une ligne.",
+    "exp.map.settles.last": "Pour ce r, x passe à tour de rôle par {{n}} valeurs. Le dernier doublement, de {{from}} à {{to}} valeurs, a eu lieu en r = {{r}}.",
+    "exp.map.settles.many": "Pour ce r, x passe à tour de rôle par {{n}} valeurs.",
+    "exp.map.chaos.windows": "Pour ce r, x ne se répète pas en 64 pas : la colonne est une bande de points dispersés, c'est le chaos. Avant ce r, il y a eu {{n}} doublements, chacun plus proche du suivant. {{k}} autres doublements ont eu lieu dans des fenêtres, de courts intervalles de r où un cycle revient.",
+    "exp.map.chaos": "Pour ce r, x ne se répète pas en 64 pas : la colonne est une bande de points dispersés, c'est le chaos. Avant ce r, il y a eu {{n}} doublements, chacun plus proche du suivant.",
+    "exp.map.lyapunov": "L'exposant de Lyapunov pour ce r vaut {{lambda}} : {{meaning}}.",
+    "exp.map.lyapunov.up": "il est positif, donc deux départs très proches s'écartent, et x ne se fixe jamais",
+    "exp.map.lyapunov.down": "il est négatif, donc deux départs proches sont ramenés vers le même cycle",
+    "exp.map.lyapunov.zero": "il est proche de zéro, ce que montre l'exposant à un doublement",
+    "exp.cobweb.for": "La toile d'araignée de l'image du bas est celle de r = {{r}}.",
+    "exp.read.rule": "La règle à partir de laquelle le diagramme est construit",
+    "exp.read.rule.flow": "{{label}}, {{held}} constants",
+    "exp.read.knob": "Le nombre qui augmente",
+    "exp.read.knob.range": "{{knob}}, de {{from}} à {{to}}, {{columns}} colonnes",
+    "exp.read.plotted": "Ce qui est marqué à chaque boucle",
+    "exp.read.chosen": "Colonne choisie",
+    "exp.read.chosen.value": "{{knob}} = {{value}}, boucles enregistrées : {{n}}",
+    "exp.read.behaviour": "Comportement du mouvement dans la colonne choisie",
+    "exp.read.behaviour.one": "se répète après une boucle",
+    "exp.read.behaviour.none": "aucune répétition en 64 boucles : chaos",
+    "exp.read.cost": "Calcul pour chaque colonne",
+    "exp.read.cost.lorenz": "pas de temps de 0,01 : les 3 000 premiers écartés, les 6 000 suivants utilisés",
+    "exp.read.cost.rossler": "pas de temps de 0,01 : les 4 000 premiers écartés, les 8 000 suivants utilisés",
+    "exp.read.map": "Règle",
+    "exp.read.shown": "Partie de r affichée",
+    "exp.read.found": "r de chaque doublement trouvé",
+    "exp.read.none": "Pas encore",
+    "exp.read.ratios": "Chaque écart entre doublements divisé par le suivant",
+    "exp.read.needs": "Il faut trois doublements",
+    "exp.read.lyapunov.now": "Exposant de Lyapunov au r actuel",
+    "exp.read.lyapunov.four": "Exposant de Lyapunov en r = 4, exactement ln 2",
+    "exp.read.known": "Constante de Feigenbaum, valeur connue",
+    "exp.read.measured": "Constante de Feigenbaum, mesurée sur cette page",
+    "exp.read.difference": "Différence entre ces deux valeurs",
+    "exp.read.pile": "r autour duquel les doublements s'accumulent",
+    "exp.read.computed": "Ce qui a été calculé",
+    "exp.read.computed.value": "{{columns}} colonnes, {{keep}} points dans chacune, après 1200 pas écartés",
+    "exp.note.end": "Les doublements se suivent de plus en plus près. Chaque écart entre deux doublements est environ 4,669 fois plus long que le suivant. Ce nombre, la constante de Feigenbaum, ne dépend pas de la règle : la règle au sinus donne le même. Au-delà du point où les doublements s'accumulent, x ne se fixe plus, sauf dans des fenêtres où un cycle revient un moment. Les boutons Lorenz et Rössler tracent le même genre de diagramme pour un point qui se déplace dans l'espace."
+  },
+  "explanations": {}
+}

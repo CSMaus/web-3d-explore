@@ -1,0 +1,159 @@
+{
+  "page": {
+    "title": "L'application logistique",
+    "question": "On remet un nombre encore et encore dans une même règle. Où arrive-t-il ?",
+    "leads": "Selon un seul réglage, il se fixe, tourne en cycle ou ne se répète jamais, et la règle se réduit à une seule multiplication.",
+    "where": "Le chapitre précédent a ramené le mouvement dans l'espace à une courbe à une bosse. Voici la plus simple de ces courbes."
+  },
+  "steps": {
+    "may": {
+      "lines": [
+        "En 1976, le biologiste Robert May étudiait comment le nombre de poissons ou d'insectes d'un étang change d'une année à l'autre.",
+        "Sa règle était assez simple pour une calculatrice de poche.",
+        "Ce qu'elle faisait ne l'était pas."
+      ]
+    },
+    "fish": {
+      "lines": [
+        "Un étang peut nourrir 1000 poissons.",
+        "Soit x la part de ce nombre qui y vit maintenant : x = 0,2 veut dire 200 poissons.",
+        "Ici, le temps ne s'écoule pas de façon continue mais par pas d'une année, donc à la place d'une dérivée il y aura une règle pour l'année suivante."
+      ]
+    },
+    "rule": {
+      "lines": [
+        "La part de l'année suivante est égale à r multiplié par x et par 1 − x.",
+        "Ici, r dit à quelle vitesse les poissons se multiplient quand la place ne manque pas.",
+        "Et 1 − x est la place qui reste : dans un étang plein, la nourriture manque.",
+        "Pour r = 2,8, cela donne 2,8 × 0,2 × 0,8 = 0,448 : soit 448 poissons."
+      ]
+    },
+    "repeat": {
+      "lines": [
+        "Le résultat est remis dans la règle : 0,448 donne 0,692, puis 0,596, puis 0,674.",
+        "Une règle qui change ainsi un nombre en le suivant s'appelle une application, et celle-ci est l'application logistique.",
+        "Les nombres convergent vers une seule valeur, 0,643."
+      ]
+    },
+    "hump": {
+      "lines": [
+        "La part de l'année suivante est placée en regard de la part de cette année.",
+        "C'est une courbe à une bosse, la forme du chapitre précédent.",
+        "Une petite part grandit.",
+        "Une part proche de 1 s'effondre, car il ne reste plus de place."
+      ]
+    },
+    "mirror": {
+      "lines": [
+        "Les mêmes pas, en dessin.",
+        "Depuis le x de cette année, on monte jusqu'à la courbe : cette hauteur est la part de l'année suivante.",
+        "Puis on va de côté jusqu'à la diagonale.",
+        "Sur la diagonale, la hauteur est égale à la distance horizontale, donc la part de l'année suivante devient le nouveau x."
+      ]
+    },
+    "two": {
+      "lines": [
+        "Réglez r = 3,2.",
+        "La part ne se fixe plus.",
+        "Elle prend 2 valeurs à tour de rôle : 0,513 et 0,799.",
+        "Une année elle monte, la suivante elle baisse."
+      ]
+    },
+    "four": {
+      "lines": [
+        "Pour r = 3,5, elle prend 4 valeurs à tour de rôle."
+      ]
+    },
+    "chaos": {
+      "lines": [
+        "Pour r = 3,7, la part ne se répète jamais.",
+        "La règle n'a rien d'aléatoire, et pourtant la suite ressemble à du bruit.",
+        "C'est le chaos du chapitre sur Lorenz, dans une règle à une seule multiplication."
+      ]
+    },
+    "nature": {
+      "lines": [
+        "La conclusion de May : si un effectif dans la nature saute d'une année à l'autre, la cause n'est pas forcément le hasard.",
+        "Une règle simple et exacte suffit."
+      ]
+    },
+    "twin": {
+      "lines": [
+        "Deux étangs.",
+        "Dans le second, la part est plus grande de 0,000001.",
+        "Pendant environ 30 ans, les deux étangs évoluent de la même façon, puis ils n'ont plus rien de commun.",
+        "Ce sont les deux casseroles de Lorenz, dans une règle à une seule multiplication."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Repos, cycle, chaos : le réglage r décide.",
+        "Le chapitre suivant tourne r lentement et dessine tout ce qui arrive sur une seule carte."
+      ]
+    }
+  },
+  "labels": {
+    "unit.fish": "poissons",
+    "axis.year": "Année",
+    "axis.share": "Part x",
+    "axis.this": "Part de cette année",
+    "axis.following": "Part de l'année suivante",
+    "map.name": "Application",
+    "year.button": "Une année de plus",
+    "r.slider": "Réglage r",
+    "rest.level": "0,643",
+    "twin.button": "Lancer les deux étangs",
+    "gap.name": "Écart des étangs",
+    "year.mark": "année",
+    "hump.grows": "Croît",
+    "hump.falls": "Baisse",
+    "map.diagonal": "Diagonale",
+    "nature.fish": "Poissons dans l'étang",
+    "nature.rule": "Nombres de la règle",
+    "exp.preset.2.8": "r = 2,8 : se fixe sur une valeur",
+    "exp.preset.3.2": "r = 3,2 : deux valeurs à tour de rôle",
+    "exp.preset.3.5": "r = 3,5 : quatre valeurs à tour de rôle",
+    "exp.preset.3.56995": "r = 3,56995 : là où les doublements s'arrêtent",
+    "exp.preset.3.7": "r = 3,7 : chaos",
+    "exp.preset.3.83": "r = 3,83 : un cycle dans le chaos",
+    "exp.preset.4": "r = 4 : chaos sur tout l'intervalle",
+    "exp.note.formula": "En formule : x devient r x (1 - x), où x est un nombre de 0 à 1. L'image de gauche montre chaque pas : depuis le nombre actuel, on monte ou on descend jusqu'à la courbe, puis on va de côté jusqu'à la diagonale, et ainsi de suite. L'image de droite montre les mêmes nombres dans l'ordre, un par pas.",
+    "exp.r": "r : vitesse de croissance de la population quand la place ne manque pas",
+    "exp.x0": "Départ x0 : le premier nombre",
+    "exp.iterate": "Combien de fois la règle est appliquée en un pas (image de gauche)",
+    "exp.note.click": "Un clic sur l'image de gauche choisit le départ x0. Le curseur du nombre de fois par pas redessine la courbe de gauche comme la règle appliquée deux fois ou plus de suite. Deux valeurs que la règle échange l'une avec l'autre deviennent, avec la règle appliquée deux fois, deux valeurs qui restent en place : la courbe y croise la diagonale. À droite, un second départ, plus haut d'un millionième que le premier, est tracé en pointillés à côté du premier.",
+    "exp.steps": "pas",
+    "exp.cap.one": "Courbe épaisse : la règle f(x) = r x (1 - x) ; sa hauteur au-dessus de x est le nombre qui vient après x. Droite fine : la diagonale, où la hauteur est égale à x",
+    "exp.cap.many": "Courbe épaisse : la règle appliquée {{n}} fois de suite. Droite fine : la diagonale, où la hauteur est égale à x",
+    "exp.cap.step": ". Un pas : du nombre, on monte ou on descend jusqu'à la courbe, puis on va de côté jusqu'à la diagonale, et le nombre suivant devient le nouveau x",
+    "exp.legend.solid": "Ligne pleine : les nombres pas à pas depuis le départ x0",
+    "exp.legend.dashed": "Ligne en pointillés : la même règle depuis un départ plus haut d'un millionième",
+    "exp.cap.series": "Vers la droite : le numéro du pas. Vers le haut : le nombre après ce nombre de pas. La ligne en pointillés commence plus haut d'un millionième. Tant que le nombre se fixe, les lignes pleine et en pointillés sont l'une sur l'autre. Dans le chaos, elles se séparent.",
+    "exp.cap.levels": "Lignes horizontales fines : les valeurs que le nombre répète une fois fixé. Nombre de valeurs : {{period}} (0 veut dire que le nombre ne se fixe pas).",
+    "exp.verdict.before.run": "Départ x0 = {{x0}}, r = {{r}}. Appuyez sur Lancer ou sur Un pas et suivez le nombre : en haut ou en bas jusqu'à la courbe, puis de côté jusqu'à la diagonale.",
+    "exp.verdict.one.reached": "Après {{n}} pas, le nombre vaut {{x}}. Il est posé sur la valeur 1 - 1/r = {{fixed}}, que la règle laisse inchangée : la courbe y croise la diagonale. Une telle valeur s'appelle un point fixe. La pente de la courbe en ce point vaut {{slope}}. Elle est entre -1 et 1, donc chaque pas tombe plus près du point que le précédent, et le nombre y reste.",
+    "exp.verdict.one.near": "Après {{n}} pas, le nombre vaut {{x}}. Il se rapproche de la valeur 1 - 1/r = {{fixed}}, que la règle laisse inchangée : la courbe y croise la diagonale. Une telle valeur s'appelle un point fixe. La pente de la courbe en ce point vaut {{slope}}. Elle est entre -1 et 1, donc chaque pas tombe plus près du point que le précédent, et le nombre finira par y rester.",
+    "exp.verdict.cycle.reached": "Après {{n}} pas, le nombre vaut {{x}}. Il répète maintenant un cycle de {{cycle}} valeurs : {{values}}. La valeur que la règle laisse inchangée, 1 - 1/r = {{fixed}}, existe toujours. Mais la pente de la courbe y vaut {{slope}}, en dehors de l'intervalle de -1 à 1. Donc chaque pas près de cette valeur tombe plus loin d'elle que le précédent, et le nombre est repoussé.",
+    "exp.verdict.cycle.near": "Après {{n}} pas, le nombre vaut {{x}}. Il entre dans un cycle de {{cycle}} valeurs : {{values}}. La valeur que la règle laisse inchangée, 1 - 1/r = {{fixed}}, existe toujours. Mais la pente de la courbe y vaut {{slope}}, en dehors de l'intervalle de -1 à 1. Donc chaque pas près de cette valeur tombe plus loin d'elle que le précédent, et le nombre est repoussé.",
+    "exp.verdict.chaos.apart": "Après {{n}} pas, le nombre vaut {{x}}, et il ne s'est fixé ni sur une valeur ni sur un cycle. Le second départ était plus haut d'un millionième et se trouve maintenant à {{gap}} : les deux nombres n'ont plus rien en commun. Aucun pas de la règle ne faisait appel au hasard. L'exposant de Lyapunov, vitesse moyenne à laquelle des départs proches s'écartent, vaut {{lambda}}. Il est au-dessus de zéro, donc des départs proches s'écartent.",
+    "exp.verdict.chaos.growing": "Après {{n}} pas, le nombre vaut {{x}}, et il ne s'est fixé ni sur une valeur ni sur un cycle. Le second départ était plus haut d'un millionième et se trouve maintenant à {{gap}}, et l'écart grandit. L'exposant de Lyapunov, vitesse moyenne à laquelle des départs proches s'écartent, vaut {{lambda}}. Il est au-dessus de zéro, donc des départs proches s'écartent.",
+    "exp.read.r": "r, vitesse de croissance",
+    "exp.read.settles": "Sur quoi le nombre se fixe",
+    "exp.read.cycle": "Cycle de période {{period}} : le nombre se répète après ce nombre de pas",
+    "exp.read.nothing": "Sur rien : aucune répétition de période jusqu'à 64 pas n'a été trouvée",
+    "exp.read.lyapunov": "Exposant de Lyapunov : vitesse moyenne à laquelle des départs proches s'écartent, par pas",
+    "exp.read.says": "Ce que dit ce nombre",
+    "exp.read.above": "Au-dessus de zéro : des départs proches s'écartent, donc le nombre est chaotique",
+    "exp.read.below": "Sous zéro : des départs proches se rapprochent, donc le nombre se fixe",
+    "exp.read.zero": "Près de zéro : pour ce r, le comportement est sur le point de changer",
+    "exp.read.fixed": "La valeur que la règle laisse inchangée, 1 - 1/r",
+    "exp.read.none": "Aucune entre 0 et 1",
+    "exp.read.slope": "Pente de la courbe en cette valeur, 2 - r",
+    "exp.read.stays": "Le nombre y reste-t-il ? Seulement tant que la pente est entre -1 et 1",
+    "exp.read.yes": "Oui",
+    "exp.read.no": "Non, donc le nombre passe dans un cycle de deux valeurs ou plus",
+    "exp.read.gap": "Distance actuelle entre les deux départs (lignes pleine et en pointillés)",
+    "exp.why": "Pourquoi le nombre se fixe-t-il ou non ? Près de la valeur que la règle laisse inchangée, chaque pas multiplie la distance à cette valeur par la pente de la courbe en ce point. Si la pente est entre -1 et 1, la distance diminue, et le nombre est attiré. Au-delà de -1, la distance grandit, et le nombre est repoussé. Un cycle de deux valeurs prend alors sa place et tient un certain temps, jusqu'à ce qu'il se sépare lui aussi en quatre. Une autre page de ce thème fait monter r lentement et dessine, pour chaque r, les valeurs sur lesquelles le nombre se fixe."
+  },
+  "explanations": {}
+}

@@ -1,8 +1,9 @@
 import type { Pen } from "@/components/Plot";
+import { WIDE_STAGE } from "@/scenes/kit";
 import type { View } from "@/scenes/kit";
 import { fitView } from "@/scenes/stage/camera";
 import { drawScene, narrowOn, stageFor } from "@/scenes/stage/draw";
-import { HIDDEN, actValues, advance, readOf, settle, valuesOf } from "@/scenes/stage/engine";
+import { HIDDEN, actValues, advance, readOf, settle, valuesOf, viewOf } from "@/scenes/stage/engine";
 import { prepareAhead } from "@/scenes/stage/prepare";
 import { pixelsOf } from "@/scenes/stage/type";
 import type { Items, Props, Read, Scene, State } from "@/scenes/stage/types";
@@ -32,6 +33,8 @@ export function connect<Is extends Items, T extends string = never>(scene: Scene
   // the view of the camera for a step on a canvas, worked out once for each step, size and values of the acts
   const views = new Map<string, View>();
   let formulas: Formula[] = [];
+  // the stage the last frame was laid out on
+  let onNarrow = false;
   const viewFor = (pen: Pen, step: number, values: Values, narrow: boolean): View => {
     const key = `${step}|${narrow}|${pen.width}|${pen.height}|${JSON.stringify(values)}`;
     const known = views.get(key);
@@ -52,6 +55,7 @@ export function connect<Is extends Items, T extends string = never>(scene: Scene
     draw(pen: Pen, data: Data, _fade: unknown, set: Sets, t: number, playing?: boolean): void {
       prepareAhead(scene.steps, Number(set.step), prepared);
       const narrow = narrowOn(scene, pen.width, pen.height);
+      onNarrow = narrow;
       const view = scene.camera ? viewFor(pen, Number(set.step), data.values, narrow) : undefined;
       const now = advance(scene, state, { step: Number(set.step), values: data.values, t, playing: playing !== false, narrow, view });
       state = now;
@@ -68,6 +72,16 @@ export function connect<Is extends Items, T extends string = never>(scene: Scene
     },
     /** the formulas of the last frame drawn, for the page to set over the canvas */
     formulas: (): Formula[] => formulas,
+    /**
+     * the stage point under a pointer, and the stage it is on. the page hands out the point as if the camera looked at the whole stage; a scene with a
+     * camera looks at a part of it (the view of the last frame), so the point is mapped through that view
+     */
+    pointOf: (x: number, y: number): { x: number; y: number; narrow: boolean } => {
+      const whole = onNarrow && scene.narrow ? scene.narrow : (scene.wide ?? WIDE_STAGE);
+      if (!scene.camera || !state) return { x, y, narrow: onNarrow };
+      const view = viewOf(state);
+      return { x: view.x0 + (x / whole.w) * (view.x1 - view.x0), y: view.y0 + (y / whole.h) * (view.y1 - view.y0), narrow: onNarrow };
+    },
     topLine: (top: T, data: Data, set: Sets): string => (tops ? tops[top](readOf(scene, settle(scene, { step: Number(set.step), values: data.values, t: 0 }))) : ""),
     applyAct: (set: Sets): Sets => set,
     onStep: (): Values => defaults,

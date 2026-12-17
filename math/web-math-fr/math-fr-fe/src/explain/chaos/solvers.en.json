@@ -1,0 +1,151 @@
+{
+  "page": {
+    "title": "Numerical solution",
+    "question": "A computer solves an equation in short straight steps, and each step is slightly wrong. How fast does the error fall as the steps get shorter?",
+    "leads": "It depends on how the method looks ahead: the error falls by a factor of 2, 4 or 16 each time the step is halved.",
+    "where": "The first two chapters counted in short pieces by hand. Here this counting gets a name, a formula and a check."
+  },
+  "steps": {
+    "why": {
+      "lines": [
+        "Only a few equations have a formula for their solution.",
+        "Games, cartoons and weather forecasts solve their equations numerically: in short steps, as the earlier chapters counted by hand.",
+        "Before a method is trusted, it is checked where the answer is known."
+      ]
+    },
+    "spring": {
+      "lines": [
+        "A weight on a spring without friction swings the same way for ever.",
+        "On the phase plane, its state goes round one closed loop and returns exactly to the start.",
+        "So the correct answer is known in advance."
+      ]
+    },
+    "euler": {
+      "lines": [
+        "The simplest method was described by Leonhard Euler in 1768.",
+        "The derivative at the place where the state stands gives the direction.",
+        "A short straight step is made along it: the new value equals the old one plus the step times the derivative.",
+        "Then the derivative is taken anew."
+      ]
+    },
+    "outward": {
+      "lines": [
+        "On the loop, each straight step ends slightly outside.",
+        "With 16 steps per turn, the path does not close.",
+        "It unwinds in a spiral."
+      ]
+    },
+    "cause": {
+      "lines": [
+        "The cause can be seen in one step.",
+        "While the weight moves, the pull of the spring keeps changing.",
+        "The method takes the pull at the start of the step and uses it to the end."
+      ]
+    },
+    "energy": {
+      "lines": [
+        "On the spring itself, this means that each swing is wider than the last.",
+        "The error of the method creates energy out of nothing."
+      ]
+    },
+    "midpoint": {
+      "lines": [
+        "The midpoint method first goes half a step to scout, takes the direction there, and goes along it for the whole step.",
+        "Its path is much closer to the loop."
+      ]
+    },
+    "four": {
+      "lines": [
+        "Around 1900, Carl Runge and Wilhelm Kutta went further: take the direction in 4 places inside the step and average them.",
+        "Their method is still used today.",
+        "At this scale, its path cannot be told from the loop."
+      ]
+    },
+    "halve": {
+      "lines": [
+        "Halve the step and watch the three errors.",
+        "The error of Euler's method falls by half.",
+        "The error of the midpoint method falls by a factor of 4.",
+        "The error of the Runge-Kutta method falls by a factor of 16."
+      ]
+    },
+    "order": {
+      "lines": [
+        "The factors 2, 4 and 16 come from multiplying 2 by itself 1, 2 and 4 times.",
+        "This number of times is called the order of the method."
+      ]
+    },
+    "cost": {
+      "lines": [
+        "Runge-Kutta calls the derivative 4 times per step, Euler once.",
+        "But for high accuracy, Euler still needs much more work."
+      ]
+    },
+    "tiny": {
+      "lines": [
+        "Why not take tiny steps?",
+        "Each step costs time, and a forecast must be ready before the weather.",
+        "A good method gives the same accuracy with far fewer steps."
+      ]
+    },
+    "next": {
+      "lines": [
+        "A good method stays on the loop.",
+        "With it, three quantities can be counted at once, and the previous chapter's ban is lifted: a path in space can wind round itself without crossing."
+      ]
+    }
+  },
+  "labels": {
+    "axis.place": "Position",
+    "axis.speed": "Speed",
+    "euler.name": "Euler",
+    "mid.name": "Midpoint",
+    "rk.name": "Runge-Kutta",
+    "true.loop": "True loop",
+    "step.button": "One more step",
+    "halve.button": "Halve the step",
+    "error.name": "Error",
+    "order.name": "Method order",
+    "aim.slider": "Needed accuracy",
+    "work.name": "Calls of the derivative",
+    "why.game": "Games and cartoons",
+    "why.weather": "Weather forecast",
+    "why.spring": "Spring weight",
+    "state.name": "State",
+    "steps.name": "Steps per turn",
+    "pull.start": "Pull at step start",
+    "pull.end": "Pull at step end",
+    "swing.name": "Swing width",
+    "mid.scout": "Scouting",
+    "rk.reads": "Average",
+    "third.name": "Third quantity",
+    "euler.step": "Step",
+    "euler.derivative": "Derivative",
+    "inset.name": "Zoomed step",
+    "exp.intro": "A test on a weight on a spring without friction. It swings back and forth, and after each full turn it returns exactly to the start. So the correct answer is known, and the error of each method can be measured. The page runs the swing with three methods. Euler's method goes straight along the direction found at the start of the step. The midpoint method first looks half a step ahead. The Runge-Kutta method looks in four places inside the step. The page starts with 16 steps per turn, then halves the step again and again and records how far each method ends from the start.",
+    "exp.turns": "Full turns in one run",
+    "exp.coarse": "Steps per turn at the start",
+    "exp.perturn": "{{n}} per turn",
+    "exp.levels": "How many step lengths to test",
+    "exp.stops": "Each run stops exactly at the end of a full turn. If it were stopped a little earlier or later, that stretch would add its own error, and it would hide the error of the method.",
+    "exp.what": "step lengths tested",
+    "exp.cap.loop": "Horizontally the position of the weight, vertically its speed. The circle: the true path. After each turn the weight returns to the point on the right.",
+    "exp.cap.paths": "Horizontally the position of the weight, vertically its speed. The circle: the true path. The other lines: the path of each method with {{steps}} steps per turn, number of turns {{turns}}. The thickest line: Euler's method. Points: where each method stopped.",
+    "exp.cap.errors": "Each line is one method, and its name stands at the end. Horizontally the step length h, vertically the error at the end of the run. Both axes count in powers of ten: 1e-3 means 0.001. The steeper the line, the faster the error falls as the step is shortened. The flat line marked with the rounding limit is the smallest error that a computer reaches, about 2e-16.",
+    "exp.round": "Rounding limit",
+    "exp.v.start": "The first trial takes {{coarsest}} steps per turn. Then the step is halved {{halvings}} times. Press run: each step length is tried with three methods, and each error becomes a point on the error graph.",
+    "exp.v.first": "{{steps}} steps per turn. Euler's method ends at a distance of {{euler}} from the start, and its path unwinds in a spiral. Each straight step goes slightly beyond the loop, and this is never given back. The midpoint method misses by {{midpoint}}, the Runge-Kutta method by {{rk4}}.",
+    "exp.v.next": "{{steps}} steps per turn, that is, each step is half as long as the last. The error of Euler's method became {{euler}} times smaller, that of the midpoint method {{midpoint}} times smaller. The Runge-Kutta method: {{rk4}}. So halving the step makes the errors about 2, 4 and 16 times smaller. This is what the order of a method, 1, 2 or 4, looks like: halving the step divides its error by 2 multiplied by itself that many times.",
+    "exp.v.times": "the error became {{n}} times smaller",
+    "exp.v.limit": "its error has reached the computer's rounding limit and cannot fall further",
+    "exp.r.turns": "Full turns in one run",
+    "exp.r.tried": "Step lengths tested",
+    "exp.r.of": "{{n}} of {{total}}",
+    "exp.r.order": "{{how}}: order, the slope of its line on the graph",
+    "exp.r.slope": "{{slope}} (by theory {{order}})",
+    "exp.r.error": "{{how}}: error at the current step length",
+    "exp.r.energy": "Energy at the end: (position² + speed²) / 2, correct value 0.5",
+    "exp.note": "The outward spiral of Euler's method is not from rounding. A straight step from a point of the circle always goes beyond the circle, so the energy grows with each step. The two other methods look inside the step before moving. A computer keeps about 16 digits of a number, so the error cannot fall below 2e-16. When the error of the Runge-Kutta method comes near this limit, it stops falling by a factor of 16, and such step lengths are not used when the order is measured."
+  },
+  "explanations": {}
+}

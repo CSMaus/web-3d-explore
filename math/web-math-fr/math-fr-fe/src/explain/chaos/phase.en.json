@@ -1,0 +1,174 @@
+{
+  "page": {
+    "title": "The phase plane",
+    "question": "A swing is pushed once and left alone. How does it end?",
+    "leads": "The answer can be read from one picture: the whole state of the swing is one point on a plane, and its whole history is one path.",
+    "where": "Until now, one quantity changed. Now two quantities change together, and each has its own equation."
+  },
+  "steps": {
+    "two": {
+      "lines": [
+        "To know what the swing will do next, its position is not enough.",
+        "At the bottom it may be standing still, or it may be rushing through.",
+        "Two numbers are needed: where the swing is and how fast it moves.",
+        "Together they are called the state."
+      ]
+    },
+    "rule": {
+      "lines": [
+        "Call the position x and the speed v.",
+        "The speed changes the position: dx/dt = v.",
+        "Gravity pulls the swing back the harder, the farther it has gone, and changes the speed: dv/dt = −x.",
+        "This is the acceleration from the first chapter.",
+        "Two equations, and each contains a quantity from the other."
+      ]
+    },
+    "graphs": {
+      "lines": [
+        "One swing on two graphs against time: position on top, speed below.",
+        "Where the position is farthest, the speed is zero.",
+        "Where the swing passes the bottom, the speed is greatest."
+      ]
+    },
+    "point": {
+      "lines": [
+        "Now the position is laid out horizontally and the speed vertically.",
+        "The two graphs fold into one moving point.",
+        "There is no time axis here: time is the motion of the point.",
+        "Such a plane is called a phase plane."
+      ]
+    },
+    "loop": {
+      "lines": [
+        "Without friction, the swing repeats its motion for ever, and the point goes round a closed loop.",
+        "One circuit equals one full swing."
+      ]
+    },
+    "friction": {
+      "lines": [
+        "Add friction.",
+        "A term −k·v appears in the equation for the speed.",
+        "Each swing is smaller than the last, and the point spirals in to the centre: the swing has stopped."
+      ]
+    },
+    "pieces": {
+      "lines": [
+        "Each place on the plane has a short piece, as in the previous chapter's direction field: the two equations say where the state goes from there."
+      ]
+    },
+    "click": {
+      "lines": [
+        "Click anywhere to set a start, and watch where it comes to.",
+        "With friction, all starts end at one point.",
+        "A place that attracts the neighbouring states is called an attractor."
+      ]
+    },
+    "pumped": {
+      "lines": [
+        "A child who swings by kicking the legs makes small swings larger, and air resistance makes large swings smaller.",
+        "From any start, the motion comes to the same loop.",
+        "A loop can be an attractor too.",
+        "This is how the pendulum of a clock behaves."
+      ]
+    },
+    "furs": {
+      "lines": [
+        "For about 90 years, the Hudson's Bay Company in Canada recorded how many hare and lynx pelts hunters handed in.",
+        "Both numbers rise and fall in waves about 10 years long, and the lynx wave comes a little after the hare wave."
+      ]
+    },
+    "hares": {
+      "lines": [
+        "The cause is a rule of the same kind as for the swing.",
+        "More hares feed more lynx.",
+        "More lynx eat more hares.",
+        "Fewer hares starve the lynx, and the hares come back.",
+        "On a phase plane with hares horizontally and lynx vertically, the two numbers travel round a loop."
+      ]
+    },
+    "nocross": {
+      "lines": [
+        "Two paths on a phase plane do not cross: at the crossing point, the equations would give two different directions, and they give one.",
+        "So a path cannot wander for ever.",
+        "All that is left to it is to come to rest or to a loop."
+      ]
+    },
+    "next": {
+      "lines": [
+        "On a plane, everything ends in rest or in a loop.",
+        "To go further, to three quantities, a way is needed to compute the path from the equations without going astray.",
+        "This is the next chapter."
+      ]
+    }
+  },
+  "labels": {
+    "axis.time": "Time",
+    "axis.place": "Position",
+    "axis.speed": "Speed",
+    "plane.name": "Phase plane",
+    "units.note": "The units are chosen so that the factor equals 1",
+    "friction.slider": "Friction",
+    "attractor.name": "Attractor",
+    "axis.hares": "Hares",
+    "axis.lynx": "Lynx",
+    "axis.year": "Year",
+    "one.way": "From one point the equations lead in one direction",
+    "end.rest": "Rest",
+    "end.loop": "Loop",
+    "click.button": "Set a start",
+    "hares.swing": "Pumped swing",
+    "hares.hunt": "Predators and prey",
+    "exp.kind.swing": "Swing",
+    "exp.kind.driven": "Pumped swing",
+    "exp.kind.hunt": "Predators and prey",
+    "exp.knob.friction": "Friction",
+    "exp.knob.hunt": "How fast the predators die out",
+    "exp.note.swing": "Horizontally is laid out where the swing is, vertically how fast it moves. The slider sets the friction. Without friction, every state travels round a closed loop, and the swing never stops. With any friction above zero, every state spirals in to the middle: the swing stops. A negative value means that the swing is pushed slightly on each pass, and it swings ever harder.",
+    "exp.note.driven": "A swing that is pushed while its swing is small and braked when it is large. The equation bears the name of van der Pol. The slider mu sets how strong the pushes and the braking are. There is one rest point, in the middle, and it repels states. Around it lies one closed loop. Every state comes to this loop, wherever it starts: inside or outside.",
+    "exp.note.hunt": "Horizontally is the number of prey, for example rabbits. Vertically is the number of predators, for example foxes. Both numbers are measured in the model's own units. When prey are many, predators become more numerous. When predators are many, they eat the prey. Then the predators starve and die out, and the prey multiply again. The two numbers travel round a loop and never settle. Which loop they follow depends only on the starting numbers. The slider sets how fast the predators die without food.",
+    "exp.node.stable": "stable node",
+    "exp.node.unstable": "unstable node",
+    "exp.node.saddle": "saddle",
+    "exp.spiral.stable": "stable spiral",
+    "exp.spiral.unstable": "unstable spiral",
+    "exp.centre": "centre",
+    "exp.borderline": "borderline case",
+    "exp.intro": "As time passes, the point moves and leaves a curve behind it. There is no axis for time itself in this picture. The short strokes show where the state will move from each place. A picture of this kind is called a phase plane. A click sets an initial state, and the \"Run\" button sets all the states in motion.",
+    "exp.span": "How much time to compute",
+    "exp.span.value": "{{n}} time units",
+    "exp.clear": "Remove all states",
+    "exp.click": "A click anywhere on the picture sets an initial state there. Up to twelve states can move at once. The thirteenth replaces the oldest.",
+    "exp.units": "time units",
+    "exp.rest.head": "REST POINTS",
+    "exp.rest.none": "There are no rest points inside the picture.",
+    "exp.rest.at": "At the point ({{x}}, {{y}}). Two rates (eigenvalues): {{eigen}}",
+    "exp.rest.note": "A rest point is a state in which nothing changes: a state set exactly there stays there for ever. The page finds such points by Newton's method: take a point at random, correct it, repeat. Near a rest point, the motion splits into two simple motions, each of which grows or shrinks at its own steady rate. These two rates are called eigenvalues, and the point gets its name from them. Both negative: a stable node, the states come straight into the point. Both positive: an unstable node, the states leave it straight. Of different signs: a saddle, the states come along one line and leave along another. A pair of the form -0.5 + 1.2i, -0.5 - 1.2i means that the states turn round the point: the first number is the rate of growth, the number before i is the rate of turning. If the growth is negative, this is a stable spiral: the states wind inward. If it is positive, this is an unstable spiral: the states unwind outward. If the growth is zero, this is a centre: the states go round the point in a circle. If one of the two plain rates is zero, this test decides nothing, and the page writes \"borderline case\" instead of guessing.",
+    "exp.caption": "Short strokes: where the state moves at each place.  Small rings: where each state started.  Filled dots: where each state is now.  Larger rings with a dot inside: rest points",
+    "exp.v.none": "There are no initial states yet. A click on the picture sets a state at that place. Then the \"Run\" button sets it in motion.",
+    "exp.v.wait.one": "States waiting to start: {{n}}. The stroke under it shows where it will move first. The \"Run\" button sets it in motion.",
+    "exp.v.wait.many": "States waiting to start: {{n}}. The stroke under each shows where it will move first. The \"Run\" button sets them all in motion at once.",
+    "exp.v.closing": "{{t}} time units have passed. All the states have come to the point ({{x}}, {{y}}) and stopped there. They started in different places and ended in one. A place that attracts states from all sides like this is called an attractor. The type of this rest point: {{kind}}.",
+    "exp.v.loop": "{{t}} time units have passed. Each state still goes round its own closed loop and will go round it for ever. Nothing attracts the states and nothing repels them. Without friction the swing loses no energy, so each loop keeps its initial size.",
+    "exp.v.after": "{{t}} time units have passed.",
+    "exp.v.driven.late": "The states set inside the loop and outside it now follow the same loop. Every start ends on this closed path. A place that attracts states like this is called an attractor, and here it is a loop, not a point.",
+    "exp.v.driven.early": "The states inside are pushed outward, and the states outside are drawn inward. Both move toward the one loop that lies between them.",
+    "exp.v.hunt": "The two populations chase each other round a loop: more prey, then more predators, then less prey, then fewer predators, and again from the start. The size of the loop is set by the starting numbers.",
+    "exp.v.centre": "The rest point in the middle is a centre: the states go round it, and it neither attracts nor repels them.",
+    "exp.v.spread": "{{t}} time units have passed. The states unwind outward in a spiral, and their turns keep growing. The rest point repels everything. This is a swing that is pushed on every pass, and nothing stops it.",
+    "exp.v.spiral": "The states approach the point ({{x}}, {{y}}) in a spiral. On each turn, friction takes away a little energy.",
+    "exp.v.follow": "The states move along the strokes. The rest point nearest to the first state is of this type: {{kind}}.",
+    "exp.v.nonefound": "not found",
+    "exp.r.placed": "Initial states set",
+    "exp.r.rests": "Rest points inside the picture and their type",
+    "exp.r.none": "none",
+    "exp.r.div": "Divergence at the point (0, 0): how fast a small patch of states grows or shrinks",
+    "exp.r.patch": "What happens to a small patch of initial states",
+    "exp.r.shrink": "It shrinks, so many starts can come to one place",
+    "exp.r.grow": "It grows",
+    "exp.r.keep": "It keeps its area, so nothing can attract states to itself",
+    "exp.r.time": "Time passed",
+    "exp.r.time.value": "{{t}} of {{span}} time units, computed with step {{dt}}",
+    "exp.div.note": "Divergence is the rate at which a small patch of initial states grows or shrinks in area while all its states move. A negative divergence means that the patch shrinks. This is why many different starts can come to one object, an attractor. On a flat picture, when the state is given by just two numbers, this object can only be a point or a closed loop. When there are three numbers, there is room for a third kind: one that never settles and never repeats. The two other pages of this topic show it, each with three equations drawn in space."
+  },
+  "explanations": {}
+}

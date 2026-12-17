@@ -41,7 +41,8 @@ describe("The shell", () => {
     expect(box).toBeTruthy();
     const input = screen.getByPlaceholderText("Search the whole site");
     fireEvent.change(input, { target: { value: "lorenz" } });
-    await waitFor(() => expect(screen.getByText("Lorenz")).toBeTruthy());
+    // the page of the Lorenz system is the chapter on chaos: its title in the menu is the title in the file of its texts
+    await waitFor(() => expect(screen.getByText("Chaos")).toBeTruthy());
     fireEvent.change(input, { target: { value: "projects" } });
     await waitFor(() => expect(within(box).getByRole("option", { selected: true })).toBeTruthy());
     fireEvent.keyDown(window, { key: "Escape" });

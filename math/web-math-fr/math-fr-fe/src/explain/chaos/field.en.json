@@ -1,0 +1,150 @@
+{
+  "page": {
+    "title": "The differential equation",
+    "question": "The blood holds 10 units of a drug, and right now the body clears 8 units an hour. How much will be left after an hour?",
+    "leads": "Not 2. The rate of clearing itself depends on the amount. Such a rule is written as a differential equation, and its solution is not a number but a whole curve.",
+    "where": "The previous chapter found a function from a derivative known in advance. Here the derivative depends on the function itself."
+  },
+  "steps": {
+    "dose": {
+      "lines": [
+        "The blood holds 10 units of a drug.",
+        "The body clears it faster the more there is: the rate equals 0.8 of the amount present, per hour.",
+        "Right now that is 8 units an hour."
+      ]
+    },
+    "equation": {
+      "lines": [
+        "Call the amount x.",
+        "The rate at which it changes is the derivative dx/dt from the previous chapter.",
+        "The whole rule: dx/dt = −0.8·x.",
+        "The minus means that the amount decreases.",
+        "An equation that contains the derivative of an unknown function is called differential."
+      ]
+    },
+    "naive": {
+      "lines": [
+        "The unknown here is not a number but a function: how x changes with time.",
+        "A first guess: a straight line, 8 units an hour, so 2 would be left after an hour.",
+        "Check it with the equation.",
+        "After a quarter of an hour, 8 units are left, and the equation requires a rate of 6.4, while the line still has 8.",
+        "The line is not a solution."
+      ]
+    },
+    "quarters": {
+      "lines": [
+        "Take the rate anew every quarter of an hour: 10, then 8, 6.4, 5.12, and 4.10 after an hour.",
+        "Not 2."
+      ]
+    },
+    "finer": {
+      "lines": [
+        "Take it anew every 5 minutes: the hour ends at 4.37.",
+        "The shorter the pieces, the closer the polyline comes to one curve, and the end of the hour to 4.49.",
+        "This curve is the limit of the polylines, like the number 10 in the previous chapter."
+      ]
+    },
+    "solution": {
+      "lines": [
+        "Check the curve in the same way.",
+        "At any of its points, the slope of the tangent equals −0.8 of the height of the point.",
+        "A function that satisfies the equation at every moment is called its solution."
+      ]
+    },
+    "piece": {
+      "lines": [
+        "The equation gives the slope at any point even before the solution.",
+        "At 10 units, a short piece points steeply down.",
+        "At 5 units, it is half as steep."
+      ]
+    },
+    "field": {
+      "lines": [
+        "Such a piece is drawn for every amount and every moment.",
+        "Together they form the direction field: the equation as a picture.",
+        "The solution runs along the pieces everywhere."
+      ]
+    },
+    "starts": {
+      "lines": [
+        "One equation has many solutions: from another initial amount, another curve runs through the same field.",
+        "The curves do not cross.",
+        "The initial value picks one solution, and with it the whole future."
+      ]
+    },
+    "half": {
+      "lines": [
+        "The solution shows something that was not in the equation.",
+        "Every 52 minutes the amount is halved, whatever it is: 10 becomes 5, 5 becomes 2.5.",
+        "This is why a drug is taken on a schedule."
+      ]
+    },
+    "drip": {
+      "lines": [
+        "A drip adds 4 units an hour, and the equation becomes dx/dt = 4 − 0.8·x.",
+        "At the level of 5 units, what comes in equals what goes out: the derivative is zero, and the pieces lie horizontal.",
+        "Any start comes to this level."
+      ]
+    },
+    "next": {
+      "lines": [
+        "One quantity needed only one equation.",
+        "A swing needs two quantities at once: where it is and how fast it moves.",
+        "This is the next chapter."
+      ]
+    }
+  },
+  "labels": {
+    "unit.perHour": "units/h",
+    "axis.time": "Time, h",
+    "axis.amount": "Amount, units",
+    "rate.name": "Rate of clearing",
+    "equation.name": "Differential equation",
+    "rule.wants": "The equation requires",
+    "line.has": "Line has",
+    "slope.name": "Tangent slope",
+    "field.name": "Direction field",
+    "quarter.button": "Another quarter of an hour",
+    "finer.button": "Shorter pieces",
+    "start.slider": "Initial amount, units",
+    "half.span": "52 min",
+    "drip.switch": "Drip",
+    "rest.line": "What comes in equals what goes out",
+    "one.rule": "One quantity, one equation",
+    "two.values": "Two quantities",
+    "exp.intro": "Here x is the quantity and t is time. For the three equations on this page the exact curve is also known as a formula, so the error of the steps can be measured. The task: choose a starting point, press \"Run\", and see how far the steps drift from the exact curve.",
+    "exp.kind.decay": "Decay",
+    "exp.kind.cooling": "Cooling",
+    "exp.kind.crowded": "Growth with limited room",
+    "exp.what.decay": "The quantity x decreases, and the rate of decrease equals k times what is left. So the lower the curve falls, the flatter it becomes",
+    "exp.what.cooling": "A hot cup cools in a room at temperature A = 0.4. The rate of cooling equals k times the difference between the temperature of the cup and of the room. From any starting value the curve comes to 0.4",
+    "exp.what.crowded": "Growth that runs short of room. This is how a population grows on a limited territory, for example, and 1 means that the room has run out. Near 0 and near 1 the growth is slow, and in the middle it is fast. A small starting value first grows slowly, then fast, then levels off at 1",
+    "exp.rate": "Coefficient k: how fast x changes",
+    "exp.start": "Initial value x0: x at the moment 0",
+    "exp.method.euler": "Euler's method",
+    "exp.method.midpoint": "Midpoint method",
+    "exp.method.rk4": "Runge-Kutta method",
+    "exp.step": "Step h: the length of one step in time",
+    "exp.curves": "Number of exact curves from other starting points",
+    "exp.click": "A click on the picture chooses the initial value. The method buttons choose how each step is made. Euler's method looks at the arrow at the current point and goes straight along it for the whole step. The midpoint method first looks half a step ahead and takes the arrow from there. The Runge-Kutta method looks at the arrow in four places inside the step and averages them, giving the two middle ones more weight.",
+    "exp.steps": "steps",
+    "exp.caption": "Small arrows: the direction that the equation gives at each point. Pale thin curves: exact solutions from other starting points. Thick line: the exact solution from the chosen starting point, drawn up to the current moment. Points joined by a thin line: the steps. Long arrow from the last point: the direction of the next step. Short vertical segment: the error, that is, the distance between the last step and the exact curve",
+    "exp.begin": "Initial value x0 = {{start}}. Here the equation says that x changes at the rate {{rate}} per unit of time (the minus means that x decreases). One step of length {{step}} along this arrow leads to the value {{land}}. The \"Run\" button makes the steps one after another.",
+    "exp.after.one": "{{n}} step of length {{step}} has been made. At the moment t = {{t}}, the step gives x = {{walked}}, and the exact formula gives {{truth}}. Error: {{error}}.",
+    "exp.after.many": "Steps made: {{n}}, step length {{step}}. At the moment t = {{t}}, the steps give x = {{walked}}, and the exact formula gives {{truth}}. Error: {{error}}.",
+    "exp.how.euler": "Euler's method goes straight along the arrow taken at the start of each step. During a step the exact curve has time to bend, so each step adds a little error.",
+    "exp.how.midpoint": "The midpoint method first looks half a step ahead and goes along the arrow found there. So it follows the bend of the curve much more closely.",
+    "exp.how.rk4": "The Runge-Kutta method looks at the arrow in four places inside each step and averages them. Its error is too small to be seen in the picture.",
+    "exp.small": "The error is small compared with the exact value, so the result can be taken as correct.",
+    "exp.big": "The error is {{share}} % of the exact value. The shorter the step, the smaller this number.",
+    "exp.read.rule": "Equation (x' is the rate of change of x)",
+    "exp.read.exact": "Exact solution as a formula",
+    "exp.read.taken": "Steps made",
+    "exp.read.of": "{{n}} of {{total}}",
+    "exp.read.now": "Error now: the distance from the last step to the exact curve",
+    "exp.read.worst": "Largest error over all steps up to the right edge",
+    "exp.read.per": "Largest error divided by the number of steps",
+    "exp.note": "If the step is made twice as short, the error of Euler's method also becomes about half as large. For the Runge-Kutta method it becomes about 16 times smaller. Another page of this topic measures this on a weight on a spring, which returns exactly to its starting point. A notation like 3.20e-4 uses powers of ten: 3.20e-4 means 3.20 divided by 10 four times, that is, 0.00032."
+  },
+  "explanations": {}
+}

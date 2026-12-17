@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Explain } from "@/components/Explain";
-import { explanationsOf, labelText, pageOfLocation, stepText, textsOf } from "@/explain/texts";
+import { explanationsOf, labelText, pageOfLocation, pageTitle, stepText, storyOf, textsOf } from "@/explain/texts";
 import type { ApprovedTexts } from "@/explain/types";
+import { language } from "@/lib/lang";
+import { CHAPTER_IDS } from "@/systems/derivative";
 import { APPROVED_LANGUAGES, approvedKeyProblems, approvedTextProblems, hasApproved } from "@/test/approved";
 import type { Approved } from "@/test/approved";
 
@@ -29,6 +31,20 @@ describe("The approved texts of a page", () => {
     expect(stepText(FIXTURE, "third")).toBeNull();
     expect(labelText(FIXTURE, "bowl")).toBe("The bowl");
     expect(labelText(FIXTURE, "lid")).toBeNull();
+  });
+
+  it("builds the steps of any page's story from the ids of its steps, each saying its approved text or its id in brackets", () => {
+    const made = storyOf<Record<string, number>, { step: number }>("fruit/bowl", ["first", "second"], (_, step) => ({ fade: {}, set: { step }, top: null, act: null }));
+    expect(made.map((s) => [s.id, s.say, s.set.step])).toEqual([["first", "[first]", 0], ["second", "[second]", 1]]);
+    const speed = textsOf("chaos/speed", language());
+    const real = storyOf<Record<string, number>, { step: number }>("chaos/speed", CHAPTER_IDS, (_, step) => ({ fade: {}, set: { step }, top: null, act: null }));
+    expect(real.map((s) => s.id)).toEqual([...CHAPTER_IDS]);
+    for (const s of real) expect(s.say).toBe(stepText(speed, s.id) ?? `[${s.id}]`);
+  });
+
+  it("gives the title of a page in the reader's language, or the name it had until the page has one", () => {
+    expect(pageTitle("fruit/bowl", "A bowl")).toBe("A bowl");
+    expect(pageTitle("chaos/speed", "x")).toBe(textsOf("chaos/speed", language())?.page.title);
   });
 
   it("gives the explanations of a step only", () => {
@@ -87,6 +103,14 @@ describe("The check of a page with approved files", () => {
     expect(approvedTextProblems(all(), ["first"], ["first"]).join()).toContain("step second is in the file");
     expect(approvedTextProblems(all(), ["second", "first"], ["second", "first"]).join()).toContain("not in the order");
     expect(approvedTextProblems(all(), ["first", "second"], ["second", "first"]).join()).toContain("the scene has");
+  });
+
+  it("holds the files only to the languages it is asked for, so a page rebuilt in one language is checked in that one until its translations are made", () => {
+    const old: Approved = { ...all(), en: { ...FIXTURE, steps: { dropped: FIXTURE.steps.first }, labels: {} } };
+    expect(approvedTextProblems(old, ["first", "second"], ["first", "second"]).join()).toContain("en: step dropped is in the file");
+    expect(approvedTextProblems(old, ["first", "second"], ["first", "second"], ["ru"])).toEqual([]);
+    expect(approvedKeyProblems(old, ["first", "second"], ["bowl"]).join()).toContain("en: no approved text for step first");
+    expect(approvedKeyProblems(old, ["first", "second"], ["bowl"], ["ru"])).toEqual([]);
   });
 
   it("names a step or label with no approved text and a language with no file", () => {

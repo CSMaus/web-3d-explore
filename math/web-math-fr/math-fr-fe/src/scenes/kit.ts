@@ -1,7 +1,7 @@
 import type { Pen } from "@/components/Plot";
 import { MUTED } from "@/lib/draw";
 import { toned } from "@/lib/panes";
-import { LEAST_PIXELS } from "@/scenes/stage/type";
+import { LEAST_PIXELS, OLD_LEAST_PIXELS } from "@/scenes/stage/type";
 
 /**
  * what every story scene draws with. a scene is laid out on a stage 100 units wide and 75 tall,
@@ -52,6 +52,8 @@ export type Stage = {
   camera: boolean;
   /** the least size of text on this stage, in pixels */
   least: number;
+  /** whether the scene keeps the sizes of text from before pack 7 (13, 13, 20 and 18); left out for the sizes of the agreement */
+  oldType?: boolean;
   /** pixels in one stage unit */
   unit: number;
   /** stage units to canvas pixels, for calls made straight on the context */
@@ -66,7 +68,7 @@ export type View = { x0: number; y0: number; x1: number; y1: number };
  * `narrow` says whether the size is a narrow stage (text of 11 pixels at least, 14 when `camera` is set, which a given `view` sets by default); it is so by default when a size is given.
  * a `view` fits that part of the stage to the canvas, centred, instead of the whole stage
  */
-export function stageOf(pen: Pen, size?: StageSize, narrow: boolean = size !== undefined, view?: View, camera: boolean = view !== undefined): Stage {
+export function stageOf(pen: Pen, size?: StageSize, narrow: boolean = size !== undefined, view?: View, camera: boolean = view !== undefined, oldType = false): Stage {
   const whole = size ?? WIDE_STAGE;
   const [x0, y0] = view ? [view.x0, view.y0] : [0, 0];
   const [w, h] = view ? [view.x1 - view.x0, view.y1 - view.y0] : [whole.w, whole.h];
@@ -82,7 +84,8 @@ export function stageOf(pen: Pen, size?: StageSize, narrow: boolean = size !== u
     y0,
     narrow,
     camera,
-    least: camera ? LEAST_PIXELS : narrow ? LEAST_NARROW : LEAST_WIDE,
+    ...(oldType ? { oldType } : {}),
+    least: camera ? (oldType ? OLD_LEAST_PIXELS : LEAST_PIXELS) : narrow ? LEAST_NARROW : LEAST_WIDE,
     unit,
     px,
     py,

@@ -1,4 +1,5 @@
 import { language } from "@/lib/lang";
+import type { StoryStep } from "@/lib/storyline";
 import type { ApprovedTexts, ExplainLine } from "./types";
 
 /**
@@ -37,6 +38,24 @@ export function pageText(page: string, key: keyof ApprovedTexts["page"]): string
 export function stepText(texts: ApprovedTexts | null, stepId: string): string | null {
   const lines = texts?.steps[stepId]?.lines;
   return lines?.length ? lines.join(" ") : null;
+}
+
+/** the approved title of a page in the reader's language, or the fallback until the page has one */
+export function pageTitle(page: string, fallback: string): string {
+  return textsOf(page, language())?.page.title.trim() || fallback;
+}
+
+/**
+ * the steps of a page's story from the ids of its steps: each step says its approved text (the lines of the step in the file of the page, joined),
+ * or its id in square brackets until it has one. `make` gives what is left of a step: the fade, the set, the top and the act
+ */
+export function storyOf<F extends Record<string, number>, S extends Record<string, number | string>, T extends string = never, A extends string = never>(
+  page: string,
+  ids: readonly string[],
+  make: (id: string, index: number) => Pick<StoryStep<F, S, T, A>, "fade" | "set" | "top" | "act">,
+): StoryStep<F, S, T, A>[] {
+  const texts = textsOf(page, language());
+  return ids.map((id, index) => ({ id, say: stepText(texts, id) ?? `[${id}]`, ...make(id, index) }));
 }
 
 /** the approved label of a control, or null */

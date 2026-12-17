@@ -463,11 +463,16 @@ describe("The scene engine, pack 6", () => {
   it("sets text in pixels by kind, wide and narrow, whatever the stage unit", () => {
     const wide = stageFor(stubPen(774, 448).pen, six);
     const narrow = stageOf(stubPen(272, 272).pen, { w: 100, h: 100 }, true, undefined, true);
-    const sizes = (st: typeof wide) => (["label", "number", "main", "head"] as const).map((role) => pixelsOf(st, role));
-    expect(sizes(wide)).toEqual([13, 13, 20, 13]);
-    expect(sizes(narrow)).toEqual([13, 13, 18, 13]);
+    const sizes = (st: typeof wide) => (["label", "number", "main", "reading"] as const).map((role) => pixelsOf(st, role));
+    expect(sizes(wide)).toEqual([16, 18, 28, 28]);
+    expect(sizes(narrow)).toEqual([16, 18, 28, 28]);
     for (const st of [wide, narrow]) expect(sizeOf(st, "main") * st.unit).toBeCloseTo(pixelsOf(st, "main"), 9);
-    expect(LEAST_PIXELS).toBe(13);
+    expect(LEAST_PIXELS).toBe(14);
+    // a scene that names `oldType` keeps the sizes from before pack 7 and no other scene does
+    const kept = stageFor(stubPen(774, 448).pen, defineScene({ items: {}, camera: true, oldType: true, steps: [{ id: "one", pose: {} }] }));
+    expect((["label", "number", "main"] as const).map((role) => pixelsOf(kept, role))).toEqual([13, 13, 20]);
+    expect(kept.least).toBe(13);
+    expect(wide.oldType).toBeUndefined();
   });
 
   it("leaves a property called side to the item that has it in a scene without a camera", () => {
@@ -509,12 +514,26 @@ describe("The scene engine, pack 6", () => {
     expect(was).toBe(1);
   });
 
-  it("gives a tie the line between the items it joins, which follows them, and a formula its box", () => {
+  it("gives a tie the line from the item it starts at to the border of the item it ends on, which follows them, and a formula its box", () => {
     const pen = stubPen(774, 448).pen;
     const st = stageFor(pen, six);
     const at = (step: number) => layoutOf({ pen, st }, six, settle(six, { step, values: {}, t: 0 })).shown;
-    expect(at(0).find((s) => s.item === "t")?.marks).toEqual([{ pts: [[10, 10], [30, 10]], r: 0.5 / st.unit }]);
-    expect(at(1).find((s) => s.item === "t")?.marks).toEqual([{ pts: [[60, 40], [80, 40]], r: 0.5 / st.unit }]);
+    // the line ends on the ring of the dot it joins (a dot is 3 pixels in radius), not at its middle
+    const ring = 3 / st.unit;
+    const ends = (step: number) => {
+      const mark = at(step).find((s) => s.item === "t")?.marks[0] as { pts: [number, number][]; r: number };
+      expect(mark.r).toBeCloseTo(0.5 / st.unit, 9);
+      return mark.pts;
+    };
+    const [first, second] = [ends(0), ends(1)];
+    // and starts on the ring of the dot it starts at, a clear space off it, not at its middle
+    const start = ring + spaceOf(st).gap / 2;
+    expect(first[0][0]).toBeCloseTo(10 + start, 9);
+    expect(first[0][1]).toBeCloseTo(10, 9);
+    expect(first[1][0]).toBeCloseTo(30 - ring, 9);
+    expect(first[1][1]).toBeCloseTo(10, 9);
+    expect(second[0][0]).toBeCloseTo(60 + start, 9);
+    expect(second[1][0]).toBeCloseTo(80 - ring, 9);
     expect(at(0).find((s) => s.item === "f")?.marks).toEqual([{ box: { x0: 10, y0: 27, x1: 30, y1: 33 } }]);
     expect(at(1).find((s) => s.item === "f")).toBeUndefined();
     expect(() => defineScene({ items: { a: { kind: "dot", colour: "#000" }, t: { kind: "tie", from: "a", to: "z", colour: "#000", weight: 1 } }, steps: [{ id: "x", pose: {} }] })).toThrow(/no item z/);
@@ -525,7 +544,7 @@ describe("The scene engine, pack 6", () => {
     const data = connected.build(connected.DEFAULTS);
     connected.draw(stubPen(774, 448).pen, data, {}, { step: 0 }, 0, false);
     const [one] = connected.formulas();
-    expect(one).toMatchObject({ name: "f", tex: "x", size: 20 });
+    expect(one).toMatchObject({ name: "f", tex: "x", size: 28 });
     expect(one.left).toBeGreaterThan(0);
     expect(one.left).toBeLessThan(1);
     connected.draw(stubPen(774, 448).pen, data, {}, { step: 1 }, 4, false);

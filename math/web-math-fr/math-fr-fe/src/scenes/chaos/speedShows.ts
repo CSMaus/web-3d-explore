@@ -4,8 +4,8 @@ import { actValues, readOf, settle, valuesOf } from "@/scenes/stage/engine";
 import { fieldSizes } from "@/scenes/stage/field";
 import type { State } from "@/scenes/stage/types";
 import { extentsOf } from "@/test/stageField";
-import { STEP_IDS } from "@/systems/derivative";
-import type { StepId } from "@/systems/derivative";
+import { CHAPTER_IDS, GAP_ORDERS, SIDE_BEFORE } from "@/systems/derivative";
+import type { ChapterId } from "@/systems/derivative";
 
 /**
  * what the picture of each step shows, read from the scene: the settled picture of the step, the labels with their ids, the
@@ -13,23 +13,20 @@ import type { StepId } from "@/systems/derivative";
  * go stale; the explain script reads it each time it builds a request. plain functions of the scene, run under the test
  * runner, which gives the scene its canvas and its table of letter widths
  */
-const INDEX = Object.fromEntries(STEP_IDS.map((id, i) => [id, i]));
+const INDEX = Object.fromEntries(CHAPTER_IDS.map((id, i) => [id, i]));
 // an item is shown when it is drawn at this opacity or more
 const SHOWN = 0.5;
-// the value of the switch of the step three for the car that speeds up
-const SPEEDUP = 1;
 
 // the controls under the text of a step, which the page and not the scene draws: the ids of their words
-export const CONTROLS: Partial<Record<StepId, string[]>> = {
-  squeeze: ["near"],
-  three: ["which", "ctlbrake", "ctlspeedup"],
-  sums: ["halve"],
+export const CONTROLS: Partial<Record<ChapterId, string[]>> = {
+  squeeze: ["gap.slider", "side.after", "side.before"],
+  back: ["halve.button"],
 };
 
-// the values of the acts of a step that change what its picture shows, besides the starting values
-const VARIANTS: Partial<Record<StepId, Record<string, number>[]>> = {
-  three: [{ car: SPEEDUP }],
-  sums: Array.from({ length: HALVE_MOST }, (_, k) => ({ halve: k + 1 })),
+// the values of the acts of a step that change what its picture shows, besides the starting values: the gap of the squeeze, the pieces of the back
+const VARIANTS: Partial<Record<ChapterId, Record<string, number>[]>> = {
+  squeeze: [{ gap: GAP_ORDERS.max, side: SIDE_BEFORE }],
+  back: Array.from({ length: HALVE_MOST }, (_, k) => ({ halve: k + 1 })),
 };
 
 const MINUS = /[-−]/g;
@@ -58,7 +55,7 @@ const readable = (tex: string): string =>
     .trim();
 
 /** the settled picture of a step with the starting values of its acts, and the values given over them */
-export const stateOf = (id: StepId, values: Record<string, number> = {}, narrow = false): State =>
+export const stateOf = (id: ChapterId, values: Record<string, number> = {}, narrow = false): State =>
   settle(scene, { step: INDEX[id], values: { ...actValues(scene), ...values }, t: 0, narrow });
 
 // the canvases of the page: the phone is the first, the wide screen the last
@@ -117,9 +114,9 @@ const naming = (lead: string, ids: string[]): string[] => (ids.length ? [`${lead
 const listing = (lead: string, items: string[]): string[] => (items.length ? [`${lead}: ${items.join("; ")}`] : []);
 
 /** the lines of what a step shows: its labels by id, the controls under its text, its formulas and its numbers, over the starting values of its acts and each variant of them */
-export function showsOf(): Record<StepId, string[]> {
-  const out = {} as Record<StepId, string[]>;
-  for (const id of STEP_IDS) {
+export function showsOf(): Record<ChapterId, string[]> {
+  const out = {} as Record<ChapterId, string[]>;
+  for (const id of CHAPTER_IDS) {
     const states = [stateOf(id), ...(VARIANTS[id] ?? []).map((values) => stateOf(id, values))];
     const words = unique(states.flatMap((s) => shownWords(s)));
     out[id] = [

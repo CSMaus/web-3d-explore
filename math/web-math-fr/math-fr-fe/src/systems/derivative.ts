@@ -107,7 +107,64 @@ export function sumEnd(piece: number): number {
   return total;
 }
 
-/** the step ids of the chapter, in order */
+/** the moment of the chapter that every picture looks at first, in seconds */
+export const MOMENT = 2;
+
+/** the ball thrown up: the speed it leaves with and the speed it loses each second, metres a second; it comes down at the moment `BALL_STOP` */
+export const BALL_LAUNCH = 20;
+export const BALL_LOSS = 10;
+export const BALL_STOP = 4;
+
+/** the height of the thrown ball: 20 t minus 5 t t */
+export function throwHeight(t: number): number {
+  return BALL_LAUNCH * t - (BALL_LOSS / 2) * t * t;
+}
+
+/** the derivative of the height of the thrown ball: 20 minus 10 t, down is minus */
+export function throwSpeed(t: number): number {
+  return BALL_LAUNCH - BALL_LOSS * t;
+}
+
+/** the length of the road over the hill, in metres */
+export const HILL_LENGTH = 200;
+
+/** the slope of the hill at a distance, the derivative of its height: the distance over 1000 */
+export function hillSlope(x: number): number {
+  return (2 * x) / HILL_DIVISOR;
+}
+
+/** the slope of the hill as a road sign writes it, in percent */
+export function hillPercent(x: number): number {
+  return Math.round(hillSlope(x) * 100);
+}
+
+/** the gaps of the slider of the step squeeze: its position is the number of tens the gap is divided by, so the middle of its way is 0.1 */
+export const GAP_ORDERS = { min: 0, max: 2, step: 0.01 };
+
+/** the length of the gap, in seconds, at a position of the slider: 1 at 0, 0.1 at 1, 0.01 at 2 */
+export function gapOf(order: number): number {
+  return Number((10 ** -order).toFixed(6));
+}
+
+/** the sides of the gap of the step squeeze: after the moment, and before it */
+export const SIDE_AFTER = 0;
+export const SIDE_BEFORE = 1;
+
+/** the mean speed on the gap of a chosen side at the moment of the chapter */
+export function meanOn(side: number, gap: number): number {
+  return side === SIDE_BEFORE ? meanBefore(brakeWay, MOMENT, gap) : meanAfter(brakeWay, MOMENT, gap);
+}
+
+/** the products of the sums of the step back, one for each piece: the speed at the start of the piece times its length */
+export function sumTerms(piece: number): number[] {
+  return Array.from({ length: Math.round(BRAKE_STOP / piece) }, (_, k) => brakeSpeed(k * piece) * piece);
+}
+
+/** the step ids of the chapter on the derivative, in order: twelve steps */
+export const CHAPTER_IDS = ["ask", "average", "squeeze", "limit", "derivative", "tangent", "function", "sign", "slope", "second", "back", "next"] as const;
+export type ChapterId = (typeof CHAPTER_IDS)[number];
+
+/** the step ids of the chapter before it was rebuilt, in order: 28 steps. only the tasks file of the texts and its tests read them now */
 export const STEP_IDS = [
   "dials", "cover", "kmh", "letters", "function", "graph", "faster", "brake", "ask", "delta",
   "zero", "shorter", "before", "squeeze", "limit", "derivative", "again", "every", "tangent", "notations",

@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Étirement et repliement",
+    "question": "Comment un chemin peut-il écarter ses voisins sans quitter une petite région ?",
+    "leads": "Par étirement et repliement. Et tout le mouvement dans l'espace se révèle obéir à une règle pour un seul nombre.",
+    "where": "Le chapitre précédent a montré que des départs proches s'écartent. Ce chapitre montre le mécanisme."
+  },
+  "steps": {
+    "taffy": {
+      "lines": [
+        "Après Lorenz, une question restait : quelle est la règle la plus simple qui fait la même chose ?",
+        "En 1976, Otto Rössler l'a cherchée.",
+        "L'indice était une machine de fête foraine qui tire le caramel : elle étire la pâte et la replie, encore et encore."
+      ]
+    },
+    "raisins": {
+      "lines": [
+        "On place deux raisins secs côte à côte dans la pâte.",
+        "Après quelques tours, ils sont loin l'un de l'autre.",
+        "Et la pâte ne quitte pas la machine.",
+        "Les voisins s'écartent sans aller nulle part."
+      ]
+    },
+    "rule": {
+      "lines": [
+        "La règle de Rössler : trois équations différentielles.",
+        "Presque tout y est addition.",
+        "En un seul endroit, deux quantités sont multipliées l'une par l'autre, z par x, et cette multiplication fait le repliement."
+      ]
+    },
+    "path": {
+      "lines": [
+        "La règle fait à un point de l'espace ce que la machine fait au caramel.",
+        "La plupart du temps, le point s'éloigne en une spirale plate : c'est l'étirement.",
+        "Quand il s'éloigne beaucoup, il est projeté vers le haut et retombe près du milieu : c'est le repliement."
+      ]
+    },
+    "stretch": {
+      "lines": [
+        "Une courte rangée de départs voisins.",
+        "Le long de la spirale, la rangée s'étire.",
+        "Au retour, elle se replie sur elle-même."
+      ]
+    },
+    "dough": {
+      "lines": [
+        "Étirer et replier, encore et encore.",
+        "Les voisins sont écartés comme les raisins secs, et pourtant le point ne quitte pas une petite région.",
+        "C'est le mécanisme du chaos, et tout attracteur étrange est construit ainsi."
+      ]
+    },
+    "peaks": {
+      "lines": [
+        "On note la hauteur de chaque projection vers le haut.",
+        "Le chemin dans l'espace devient une simple liste de nombres : sommet après sommet."
+      ]
+    },
+    "knob": {
+      "lines": [
+        "La règle a un seul réglage, noté c.",
+        "Il décide jusqu'où on laisse aller le point avant la projection.",
+        "Pour c petit, les cercles sont courts et sages."
+      ]
+    },
+    "one": {
+      "lines": [
+        "Au réglage c = 2,5, tous les sommets ont la même hauteur.",
+        "Le chemin se referme après 1 boucle."
+      ]
+    },
+    "double": {
+      "lines": [
+        "Pour c = 3,5, les sommets alternent entre 2 hauteurs.",
+        "Pour c = 4,1, ils prennent 4 hauteurs à tour de rôle."
+      ]
+    },
+    "chaos": {
+      "lines": [
+        "Pour c = 5,7, aucune hauteur ne se répète."
+      ]
+    },
+    "hump": {
+      "lines": [
+        "Maintenant, chaque sommet est placé en regard du précédent.",
+        "Tous les points se rangent sur une seule courbe à une bosse.",
+        "Donc la hauteur d'un sommet fixe celle du suivant.",
+        "Le mouvement dans l'espace obéit à une règle pour un seul nombre."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Une courbe à une bosse, appliquée encore et encore.",
+        "Le chapitre suivant prend la règle la plus simple de ce genre et l'étudie à part."
+      ]
+    }
+  },
+  "labels": {
+    "pull.button": "Un tour de plus",
+    "gap.name": "Distance entre les raisins secs",
+    "one.product": "Le seul produit de deux quantités",
+    "knob.name": "Réglage",
+    "stretch.name": "Étirement",
+    "fold.name": "Repliement",
+    "length.now": "Longueur actuelle",
+    "length.first": "Longueur au début",
+    "view.top": "Vue de dessus",
+    "peak.name": "Hauteur du sommet",
+    "knob.slider": "Réglage c",
+    "axis.this": "Ce sommet",
+    "axis.following": "Sommet suivant"
+  },
+  "explanations": {}
+}

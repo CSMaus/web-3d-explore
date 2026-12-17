@@ -1,6 +1,6 @@
 // photographs every step of a page's story, one jpg a step, the same way as fullshot.mjs:
 // over the devtools websocket of a chrome that is already listening (docs/commands.md).
-// usage: node story-shots.mjs <topic>/<page> [width]. MODE names light or dark.
+// usage: node story-shots.mjs <topic>/<page> [width]. MODE names light or dark, STORY_LANG the language (ru, en, ko, fr).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +24,7 @@ const NOTICE = { name: "mathfr_session_consent", value: "declined" };
 const [route, wide] = process.argv.slice(2);
 const width = wide === undefined ? WIDTH : Number(wide);
 const mode = process.env.MODE || "light";
+const language = /^[a-z]{2}$/.test(process.env.STORY_LANG ?? "") ? process.env.STORY_LANG : "";
 if (!route || !/^[\w-]+\/[\w-]+$/.test(route) || !(width > 0)) {
   console.error("usage: node story-shots.mjs <topic>/<page> [width]");
   process.exit(2);
@@ -56,12 +57,20 @@ await new Promise(r => {
 });
 let id = 0;
 const waiting = new Map();
+// every command has a time limit; a page that does not answer is a red line naming the step
+let doing = "start";
+// the errors of the console on any step: a thrown exception, a console.error call and a log entry of level error, each with the step it came in
+const errors = [];
+const oneLine = s => String(s).replace(/\s+/g, " ").trim().slice(0, 200);
+const argText = a => a.value ?? a.description ?? a.type;
+const note = text => { if (!errors.some(e => e.step === doing && e.text === text)) errors.push({ step: doing, text }); };
 ws.addEventListener("message", e => {
   const m = JSON.parse(e.data);
   if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") note(oneLine(m.params.args.map(argText).join(" ")));
+  if (m.method === "Runtime.exceptionThrown") note(oneLine(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text));
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error") note(oneLine(m.params.entry.text));
 });
-// every command has a time limit; a page that does not answer is a red line naming the step
-let doing = "start";
 const give_up = (what, ms) => {
   console.error(`RED gave up on ${doing}: ${what} did not answer in ${ms} ms`);
   close_tab().then(() => process.exit(1));
@@ -85,8 +94,11 @@ const leave = async code => { ws.close(); await close_tab(); process.exit(code);
 doing = "setup";
 await send("Page.enable");
 await send("Runtime.enable");
+await send("Log.enable");
 await send("Emulation.setDeviceMetricsOverride", { width, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
 await send("Network.setCookie", { ...NOTICE, url: SITE });
+// STORY_LANG names the language the page opens in; left out, the page opens in the language the browser remembers
+if (language) await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("mathfr_lang", ${JSON.stringify(language)});` });
 doing = "opening the page";
 await send("Page.navigate", { url: `${SITE}/topics/${topic}/play/${name}` });
 
@@ -157,6 +169,8 @@ for (;;) {
   }
 }
 
+// every error of the console is a line `console <step>: <text>` that the checker turns into a red line
+for (const e of errors) console.log(`console ${e.step}: ${e.text}`);
 console.log(`${shots} shots -> ${dir}`);
 if (shots !== steps) {
   console.error(`${shots} shots for ${steps} steps`);

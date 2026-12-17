@@ -12,8 +12,9 @@ export const WEAK = 0.5;
 /** the heatings the reader can choose, weakest first */
 export const HEATS = [WEAK, MEDIUM, STRONG];
 
-const SIGMA = 10;
-const BETA = 8 / 3;
+/** the two fixed numbers of the rule that the heating does not change: the fluid's and the layer's */
+export const SIGMA = 10;
+export const BETA = 8 / 3;
 export const DT = 0.004;
 // the steps the page throws away before it draws, so the story starts where the page does
 const DISCARD = 4000;

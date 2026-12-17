@@ -17,13 +17,15 @@ import { TOPIC } from "@/lib/chaos";
 import { INK, MUTED, plate, ticks } from "@/lib/draw";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
+import { SLIDERS, SLIDER_STEP } from "@/scenes/chaos/bifurcationData";
+import { pageWord, word, wordWith } from "@/scenes/chaos/bifurcationText";
 import { scene } from "@/scenes/chaos/bifurcation";
 import { connect } from "@/scenes/stage/connect";
+import { plainTo } from "@/scenes/stage/plain";
 import { STEPS as STORY } from "@/storylines/chaos/bifurcation";
 import type { Act } from "@/storylines/chaos/bifurcation";
 import { crossing, localMax, lorenz, orbitDiagram, rossler } from "@/systems/flow";
 import { SEED, bifurcation, cascade, cobweb, exponent, logistic, logisticSlope, period, sine, sineSlope, type Family } from "@/systems/maps";
-import { L } from "@/lib/lang";
 
 export const Route = createFileRoute("/topics/chaos/play/bifurcation")({
   loader: () => api.system(TOPIC, "bifurcation"),
@@ -31,23 +33,23 @@ export const Route = createFileRoute("/topics/chaos/play/bifurcation")({
 });
 
 const DELTA = 4.669201609;
-const FAMILY: Record<string, { label: string; family: Family; slope: (r: number) => (x: number) => number; full: [number, number]; tex: string }> = {
-  logistic: { label: "r x (1 - x)", family: logistic, slope: logisticSlope, full: [1.9, 4.0], tex: "x_{n+1} = r x_n (1 - x_n)" },
-  sine: { label: "r sin(pi x)", family: sine, slope: sineSlope, full: [0.4, 1.0], tex: "x_{n+1} = r \\sin(\\pi x_n)" },
+const FAMILY: Record<string, { family: Family; slope: (r: number) => (x: number) => number; full: [number, number]; tex: string }> = {
+  logistic: { family: logistic, slope: logisticSlope, full: [1.9, 4.0], tex: "x_{n+1} = r x_n (1 - x_n)" },
+  sine: { family: sine, slope: sineSlope, full: [0.4, 1.0], tex: "x_{n+1} = r \\sin(\\pi x_n)" },
 };
 // the same diagram for the two flows the reader has already run: one knob turned, the rest held
 // at the values their pages open with, and one number read off each pass of the attractor
 const FLOWS = {
-  lorenz: { label: L("Lorenz system"), knob: "rho", range: [0.5, 60] as [number, number], columns: 300, reads: L("the value of z at each of its peaks"), held: "sigma = 10, beta = 8/3", page: "Lorenz" },
-  rossler: { label: L("Rossler system"), knob: "c", range: [2, 18] as [number, number], columns: 320, reads: L("the value of x each time y passes upward through 0"), held: "a = 0.2, b = 0.2", page: "Rossler" },
+  lorenz: { label: word("exp.lorenz"), knob: "rho", range: [0.5, 60] as [number, number], columns: 300, reads: word("exp.lorenz.reads"), held: "sigma = 10, beta = 8/3", page: "Lorenz" },
+  rossler: { label: word("exp.rossler"), knob: "c", range: [2, 18] as [number, number], columns: 320, reads: word("exp.rossler.reads"), held: "a = 0.2, b = 0.2", page: "Rossler" },
 };
 type FlowName = keyof typeof FLOWS;
 // one row of four: the two maps, then the two flows. picking one changes what the diagram is of
 const NAMES = [
-  { id: "logistic", label: L("Logistic map: x becomes r x (1 - x)") },
-  { id: "sine", label: L("Sine map: x becomes r sin(pi x)") },
-  { id: "lorenz", label: L("Lorenz system, turning rho") },
-  { id: "rossler", label: L("Rossler system, turning c") },
+  { id: "logistic", label: word("exp.pick.logistic") },
+  { id: "sine", label: word("exp.pick.sine") },
+  { id: "lorenz", label: word("exp.pick.lorenz") },
+  { id: "rossler", label: word("exp.pick.rossler") },
 ];
 const isFlow = (id: string): id is FlowName => id === "lorenz" || id === "rossler";
 function flowDiagram(name: FlowName) {
@@ -61,28 +63,29 @@ const adapter = connect(scene);
 
 type Values = Record<string, number>;
 
-/** the one thing the reader can do on a step of the story: press a button, or pick the system */
+// the digits the setting r is read out with on its slider
+const SETTING_DIGITS = 2;
+
+/** the one thing the reader can do on a step of the story: turn the setting r, switch to the second system, or press the button that zooms */
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
-  const press = (label: string) => (
-    <Button onClick={() => change({ ...values, [act]: values[act] > 0 ? 0 : 1 })}>
-      {label}
-    </Button>
-  );
   switch (act) {
     case "sweep":
-      return press(L("Draw up to r = 3"));
     case "split":
     case "again":
     case "chaos":
-      return press(L("Go on"));
+      return (
+        <div className="pr-4">
+          <Slider label={word("axis.r")} min={SLIDERS[act].min} max={SLIDERS[act].max} step={SLIDER_STEP} value={values[act]} format={(v) => plainTo(v, SETTING_DIGITS)} onChange={(v) => change({ ...values, [act]: v })} />
+        </div>
+      );
     case "zoom":
-      return press(L("Zoom in"));
+      return <Button onClick={() => change({ ...values, zoom: values.zoom > 0 ? 0 : 1 })}>{word("zoom.button")}</Button>;
     case "other":
       return (
         <Choices
           options={[
-            { id: "0", label: L("Logistic map") },
-            { id: "1", label: L("Rossler system, turning c") },
+            { id: "0", label: word("exp.logistic") },
+            { id: "1", label: word("other.switch") },
           ]}
           value={String(values.other)}
           onPick={(id) => change({ ...values, other: Number(id) })}
@@ -184,49 +187,51 @@ function BifurcationPage() {
     runner.reset();
     setDrawn(0);
   };
+  // what the motion of a flow does in the column shown, in words
+  const behaviour = (one: string, many: string, none: string) => (knobPeriod === 1 ? word(one) : knobPeriod > 1 ? wordWith(many, { k: knobPeriod }) : word(none));
 
   return (
     <div>
       <TaskPage
-        title={system?.name ?? L("The bifurcation diagram")}
-        where={L("The last page tried four settings one by one. This page draws all of them at once.")}
-        job={L("What happens to the rule when its setting r is turned up slowly?")}
-        lead={L("One picture shows the whole road: one value splits into 2, 4, 8, then chaos. A quite different system takes the same road.")}
+        title={pageWord("title")}
+        where={pageWord("where")}
+        job={pageWord("question")}
+        lead={pageWord("leads")}
         story={<StoryOf steps={STORY} scene={adapter} act={storyAct} />}
         input={
           <div className="space-y-3">
             <Text kind="note" as="p">
-              {L("What happens to a repeated rule when one of its numbers is turned up slowly? The rule takes a number x between 0 and 1 and gives the next one: x becomes r x (1 - x). Here r is a fixed number, from about 2 to 4. Applied again and again, the rule makes x do one of three things. It settles on one value. Or it jumps in turn between 2, 4, 8 or more values: this is called a cycle. Or it never repeats at all: this is called chaos. The picture is a bifurcation diagram (bifurcation means splitting in two). Along the bottom is r. Above each r are the values x keeps visiting once its first 1200 steps are thrown away. Pressing run draws the columns from left to right, one value of r at a time. What to look for: at r = 3 the single line splits into two, then into four, then eight, faster and faster. Near r = 3.57 the lines turn into a band of scattered dots. Each split is called a doubling.")}
+              {word("exp.intro")}
             </Text>
             <Choices options={NAMES} value={name} onPick={(id) => { setName(id); if (!isFlow(id)) { setFrom(FAMILY[id].full[0]); setTo(FAMILY[id].full[1]); } setPicked(null); setKnobPick(null); reset(); }} />
             <Text kind="note" as="p">
-              {L("The four buttons choose the rule behind the diagram. The first two turn one number into the next: x becomes r x (1 - x), or x becomes r sin(pi x), a hump of a similar shape. For them the number turned up is r. The other two are the Lorenz and Rossler systems. Each describes a point moving in space. Its position is three numbers x, y and z, and three equations say how fast each of them changes. The point keeps coming round in loops. For these two, one number in the equations is turned up and the others stay fixed. Above each of its values, the diagram puts one dot for each loop.")}
+              {word("exp.choice")}
             </Text>
             {flow ? (
               <Text kind="note" as="p">
-                {L("{{label}}: the number turned up, {{knob}}, runs from {{from}} to {{to}}, while {{held}} stay fixed. Each dot is {{reads}}. Clicking a column of the diagram shows its values one after another in the picture below it.", { label: flow.label, knob: flow.knob, from: flow.range[0], to: flow.range[1], held: flow.held, reads: flow.reads })}
+                {wordWith("exp.flow.note", { label: flow.label, knob: flow.knob, from: flow.range[0], to: flow.range[1], held: flow.held, reads: flow.reads })}
               </Text>
             ) : null}
             {!flow ? (<>
-            <Slider label={L("Smallest r shown")} min={spec.full[0]} max={spec.full[1]} step={0.0005} value={from} format={(v) => v.toFixed(4)} onChange={(v) => { setFrom(Math.min(v, to - 0.001)); reset(); }} />
-            <Slider label={L("Largest r shown")} min={spec.full[0]} max={spec.full[1]} step={0.0005} value={to} format={(v) => v.toFixed(4)} onChange={(v) => { setTo(Math.max(v, from + 0.001)); reset(); }} />
-            <Slider label={L("Columns: how many values of r")} min={200} max={1600} step={50} value={columns} format={(v) => String(Math.round(v))} onChange={(v) => { setColumns(Math.round(v)); reset(); }} />
-            <Slider label={L("Dots in each column")} min={40} max={400} step={10} value={keep} format={(v) => String(Math.round(v))} onChange={(v) => { setKeep(Math.round(v)); reset(); }} />
+            <Slider label={word("exp.from")} min={spec.full[0]} max={spec.full[1]} step={0.0005} value={from} format={(v) => v.toFixed(4)} onChange={(v) => { setFrom(Math.min(v, to - 0.001)); reset(); }} />
+            <Slider label={word("exp.to")} min={spec.full[0]} max={spec.full[1]} step={0.0005} value={to} format={(v) => v.toFixed(4)} onChange={(v) => { setTo(Math.max(v, from + 0.001)); reset(); }} />
+            <Slider label={word("exp.columns")} min={200} max={1600} step={50} value={columns} format={(v) => String(Math.round(v))} onChange={(v) => { setColumns(Math.round(v)); reset(); }} />
+            <Slider label={word("exp.keep")} min={40} max={400} step={10} value={keep} format={(v) => String(Math.round(v))} onChange={(v) => { setKeep(Math.round(v)); reset(); }} />
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" type="button" onClick={() => setWithExponent((v) => !v)} aria-pressed={withExponent}>
-                {L("Show or hide the Lyapunov exponent")}
+                {word("exp.lyapunov.toggle")}
               </Button>
               {found.points.length > 3 ? (
                 <Button variant="outline" size="sm" type="button" onClick={() => { const last = found.points[found.points.length - 1]; setFrom(found.points[2]); setTo(last + (last - found.points[2]) * 0.08); reset(); }}>
-                  {L("Zoom in on the doublings")}
+                  {word("exp.zoom.doublings")}
                 </Button>
               ) : null}
               <Button variant="outline" size="sm" type="button" onClick={() => { setFrom(spec.full[0]); setTo(spec.full[1]); reset(); }}>
-                {L("Show the full range of r")}
+                {word("exp.range.full")}
               </Button>
             </div>
             <Text kind="note" as="p">
-              {L("Clicking a column of the diagram picks that value of r. The lowest picture then shows its cobweb: the steps of the rule drawn as a staircase. The two sliders above set which part of r is shown.")}
+              {word("exp.pick.note")}
             </Text>
             </>) : null}
             <PaletteBar />
@@ -236,7 +241,7 @@ function BifurcationPage() {
           <RunBar
             running={runner.running}
             count={shown}
-            what={flow ? L("columns, {{knob}} = {{value}}", { knob: flow.knob, value: knobNow.toFixed(2) }) : L("columns, {{knob}} = {{value}}", { knob: "r", value: rNow.toFixed(4) })}
+            what={flow ? wordWith("exp.run.what", { knob: flow.knob, value: knobNow.toFixed(2) }) : wordWith("exp.run.what", { knob: "r", value: rNow.toFixed(4) })}
             limit={total}
             onToggle={() => {
               if (!runner.running && shown >= total) reset();
@@ -250,13 +255,13 @@ function BifurcationPage() {
         }
         more={flow ? null : (
           <section data-slot="panel">
-            <Label>{L("WHERE THE DOUBLINGS HAPPEN")}</Label>
+            <Label>{word("exp.table.head")}</Label>
             <div data-text="caption" className="mt-2">
               <div className="flex text-muted-foreground">
-                <span className="w-12">{L("Cycle")}</span>
-                <span className="w-24">{L("At r")}</span>
-                <span className="w-20">{L("Gap")}</span>
-                <span>{L("Gap ratio")}</span>
+                <span className="w-12">{word("exp.table.cycle")}</span>
+                <span className="w-24">{word("exp.table.at")}</span>
+                <span className="w-20">{word("exp.table.gap")}</span>
+                <span>{word("exp.table.ratio")}</span>
               </div>
               {found.points.map((p, i) => (
                 <div key={i} className="flex">
@@ -268,7 +273,7 @@ function BifurcationPage() {
               ))}
             </div>
             <Text kind="note" as="p" className="mt-3">
-              {L("Each row is one cycle length: 1, 2, 4, 8 and so on. Its r is the value at which x = 0.5, the top of the hump, comes back to itself after exactly that many steps. The page finds that r by halving an interval again and again until it is pinned down. The gap is the distance from the r of the row above. The gap ratio is the gap of the row above divided by this one. The ratios approach {{delta}}, a number called Feigenbaum's constant. The sine rule gives the same number.", { delta: DELTA.toFixed(6) })}
+              {wordWith("exp.table.note", { delta: DELTA.toFixed(6) })}
             </Text>
           </section>
         )}
@@ -295,7 +300,7 @@ function BifurcationPage() {
                   if (knobCol && knobPick !== null) pen.line([[knobCol.p, sweepBox.y0], [knobCol.p, sweepBox.y1]], second, 1);
                 }}
               />
-            </div><Caption>{L("{{label}}, with {{held}} fixed. Along the bottom: {{knob}}, the number being turned up. Above each value: {{reads}}, after the start of the motion is thrown away. One dot means the same value on every loop. A few dots mean a cycle that repeats after a few loops. A band of scattered dots means chaos: the motion never repeats. Inside the band there are gaps where a cycle comes back for a while. Clicking a column shows its values below.", { label: flow.label, held: flow.held, knob: flow.knob, reads: flow.reads })}</Caption></div>
+            </div><Caption>{wordWith("exp.flow.caption", { label: flow.label, held: flow.held, knob: flow.knob, reads: flow.reads })}</Caption></div>
             <div><div data-slot="plot" className="h-[170px] overflow-hidden">
               <Plot
                 className="h-full w-full"
@@ -308,7 +313,7 @@ function BifurcationPage() {
                   knobCol.values.forEach((v, i) => pen.dot(i, v, 1.8, second));
                 }}
               />
-            </div><Caption>{knobCol ? `${L("At {{knob}} = {{value}}: {{reads}}, loop after loop. Along the bottom: the loop count, {{n}} loops in all.", { knob: flow.knob, value: knobCol.p.toFixed(2), reads: flow.reads, n: knobCol.values.length })} ${knobPeriod === 1 ? L("The same value on every loop: the motion repeats after one loop, and the dots form one line.") : knobPeriod > 1 ? L("The same {{k}} values come round in turn: the motion repeats after {{k}} loops.", { k: knobPeriod }) : L("No value repeats within 64 loops: the motion is chaotic.")}` : L("Clicking a column in the picture above shows its values here.")}</Caption></div>
+            </div><Caption>{knobCol ? `${wordWith("exp.flow.pick", { knob: flow.knob, value: knobCol.p.toFixed(2), reads: flow.reads, n: knobCol.values.length })} ${behaviour("exp.flow.one", "exp.flow.many", "exp.flow.none")}` : word("exp.flow.hint")}</Caption></div>
           </section>
         ) : (
           <section ref={stage} className="space-y-2">
@@ -333,13 +338,13 @@ function BifurcationPage() {
                     if (d.r > rNow) return;
                     pen.line([[d.r, reach.lo - pad], [d.r, reach.hi + pad]], "#2c3540", 1);
                     // the labels stagger so the crowded ones do not sit on each other
-                    if (d.r <= edge && d.to <= 8) plate(pen, L("{{from}} to {{to}}", { from: d.from, to: d.to }), d.r, reach.hi + pad * 0.2 - (i % 2) * (reach.hi - reach.lo) * 0.06, MUTED, "center");
+                    if (d.r <= edge && d.to <= 8) plate(pen, wordWith("exp.range", { from: d.from, to: d.to }), d.r, reach.hi + pad * 0.2 - (i % 2) * (reach.hi - reach.lo) * 0.06, MUTED, "center");
                   });
                   if (shown > 0 && shown < columns) pen.line([[rNow, reach.lo - pad], [rNow, reach.hi + pad]], INK, 1);
                   if (picked !== null) pen.line([[diagram[pickCol].r, reach.lo - pad], [diagram[pickCol].r, reach.hi + pad]], second, 1);
                 }}
               />
-            </div><Caption>{L("Along the bottom: r. Above each r: the values x keeps visiting after its first 1200 steps are thrown away. Thin upright lines mark the doublings found, with the number of values before and after. Clicking a column shows its cobweb in the lowest picture.")}</Caption></div>
+            </div><Caption>{word("exp.map.caption")}</Caption></div>
             {withExponent ? (
               <div><div data-slot="plot" className="h-[170px] overflow-hidden">
                 <Plot
@@ -351,8 +356,8 @@ function BifurcationPage() {
                     ticks(pen);
                     pen.line([[from, 0], [to, 0]], "#3a4048", 1);
                     pen.line([[from, Math.LN2], [to, Math.LN2]], "#243a2c", 1);
-                    plate(pen, L("zero"), from + (to - from) * 0.01, 0.12, MUTED);
-                    plate(pen, L("ln 2, the highest, reached at r = 4"), from + (to - from) * 0.01, Math.LN2 + 0.12, MUTED);
+                    plate(pen, word("exp.lyap.zero"), from + (to - from) * 0.01, 0.12, MUTED);
+                    plate(pen, word("exp.lyap.ln2"), from + (to - from) * 0.01, Math.LN2 + 0.12, MUTED);
                     // the curve, clipped to the panel: the dips at superstable cycles run to minus infinity
                     const seen = curve.filter((p) => p[0] <= rNow || shown >= columns).map(([r, v]) => [r, Math.max(lyapBox.y0 + 0.05, v)] as [number, number]);
                     pen.line(seen, second, 1.4);
@@ -360,7 +365,7 @@ function BifurcationPage() {
                     if (picked !== null) pen.line([[diagram[pickCol].r, lyapBox.y0], [diagram[pickCol].r, lyapBox.y1]], INK, 1);
                   }}
                 />
-              </div><Caption>{L("The Lyapunov exponent for each r. It measures how fast two starts that differ very slightly move apart. At each step their distance is multiplied, on average, by e (about 2.718) to the power of this exponent. Below zero the starts come together, and x settles on a cycle. At zero a doubling happens. Above zero the starts move apart, and x never settles: this is chaos. A dip inside the part above zero is a window where a cycle returns. A dip down to the bottom edge marks an r where the cycle is as stable as it can be.")}</Caption></div>
+              </div><Caption>{word("exp.lyap.caption")}</Caption></div>
             ) : null}
             <div><div data-slot="plot" className="h-[170px] overflow-hidden">
               <Plot
@@ -380,7 +385,7 @@ function BifurcationPage() {
 
                 }}
               />
-            </div><Caption>{L("The cobweb at r = {{r}}. The hump is the rule: its height above x is the next x. The straight line from corner to corner is the diagonal, where the next x equals the current x. From the start, a step up or down to the hump gives the next x. A step across to the diagonal makes it the new start. Sixty such steps draw a staircase. Here {{settles}}, and the Lyapunov exponent is {{lambda}}. Dots on the diagonal: the values in that column of the diagram.", { r: diagram[pickCol].r.toFixed(4), settles: periods[pickCol] ? L("x repeats every {{k}} steps", { k: periods[pickCol] }) : L("x does not repeat within 64 steps"), lambda: lambdaPick.toFixed(3) })}</Caption></div>
+            </div><Caption>{wordWith("exp.cobweb.caption", { r: diagram[pickCol].r.toFixed(4), settles: periods[pickCol] ? wordWith("exp.cobweb.repeat", { k: periods[pickCol] }) : word("exp.cobweb.none"), lambda: lambdaPick.toFixed(3) })}</Caption></div>
           </section>
         )}
         result={
@@ -388,36 +393,36 @@ function BifurcationPage() {
             <Verdict>
               {flow
                 ? shown === 0
-                  ? L("{{label}}: {{knob}} is turned up from {{from}} to {{to}}, in {{columns}} columns. Pressing run builds the diagram from left to right, one value of {{knob}} at a time. Each column is a full computation of the motion for that value.", { label: flow.label, knob: flow.knob, from: flow.range[0], to: flow.range[1], columns: flow.columns })
-                  : `${L("{{shown}} of {{columns}} columns drawn, up to {{knob}} = {{value}}.", { shown, columns: flow.columns, knob: flow.knob, value: knobNow.toFixed(2) })} ${knobCol && knobPick === null ? (knobPeriod === 1 ? L("At that value the same number comes back on every loop: the motion repeats after one loop.") : knobPeriod > 1 ? L("At that value the motion repeats after {{k}} loops.", { k: knobPeriod }) : L("At that value the motion never repeats: it is chaotic, and the column is a band of scattered dots.")) : ""}${knobCol && knobPick !== null ? ` ${L("The chosen column is {{knob}} = {{value}}: {{settles}}.", { knob: flow.knob, value: knobCol.p.toFixed(2), settles: knobPeriod === 1 ? L("the motion repeats after one loop") : knobPeriod > 1 ? L("the motion repeats after {{k}} loops", { k: knobPeriod }) : L("the motion never repeats") })}` : ""} ${L("The picture reads as for the one-number rules: one line, a few lines, or a band of scattered dots. Here it comes from three equations for a moving point, not from one line of arithmetic.")}`
+                  ? wordWith("exp.flow.start", { label: flow.label, knob: flow.knob, from: flow.range[0], to: flow.range[1], columns: flow.columns })
+                  : `${wordWith("exp.flow.drawn", { shown, columns: flow.columns, knob: flow.knob, value: knobNow.toFixed(2) })} ${knobCol && knobPick === null ? behaviour("exp.flow.settle.one", "exp.flow.settle.many", "exp.flow.settle.none") : ""}${knobCol && knobPick !== null ? ` ${wordWith("exp.flow.chosen", { knob: flow.knob, value: knobCol.p.toFixed(2), settles: behaviour("exp.flow.chosen.one", "exp.flow.chosen.many", "exp.flow.chosen.none") })}` : ""} ${word("exp.flow.same")}`
                 : shown === 0
-                ? L("r runs from {{from}} to {{to}}, in {{columns}} columns. Pressing run builds the diagram from left to right, one value of r at a time.", { from: from.toFixed(3), to: to.toFixed(3), columns })
-                : `${L("{{shown}} of {{columns}} columns drawn, up to {{knob}} = {{value}}.", { shown, columns, knob: "r", value: rNow.toFixed(4) })} ${periodNow === 1 ? L("At this r, x settles on one value: the diagram is a single line.") : periodNow > 1 ? (passed.length ? L("At this r, x jumps in turn between {{n}} values. The last doubling, from {{from}} to {{to}} values, happened at r = {{r}}.", { n: periodNow, from: passed[passed.length - 1].from, to: passed[passed.length - 1].to, r: passed[passed.length - 1].r.toFixed(4) }) : L("At this r, x jumps in turn between {{n}} values.", { n: periodNow })) : inWindows.length ? L("At this r, x does not repeat within 64 steps: the column is a band of scattered dots, which means chaos. Before this r there were {{n}} doublings, each closer to the next. {{k}} more doublings happened inside windows, short stretches of r where a cycle returns.", { n: passed.length, k: inWindows.length }) : L("At this r, x does not repeat within 64 steps: the column is a band of scattered dots, which means chaos. Before this r there were {{n}} doublings, each closer to the next.", { n: passed.length })}${lambdaNow !== null ? ` ${L("The Lyapunov exponent at this r is {{lambda}}: {{meaning}}.", { lambda: lambdaNow.toFixed(3), meaning: lambdaNow > 0.01 ? L("it is positive, so two starts that differ very slightly move apart, and x never settles") : lambdaNow < -0.01 ? L("it is negative, so two close starts are pulled together onto the same cycle") : L("it is close to zero, which is what the exponent shows at a doubling") })}` : ""}${picked !== null ? ` ${L("The cobweb in the lowest picture is for r = {{r}}.", { r: diagram[pickCol].r.toFixed(4) })}` : ""}`}
+                ? wordWith("exp.map.start", { from: from.toFixed(3), to: to.toFixed(3), columns })
+                : `${wordWith("exp.flow.drawn", { shown, columns, knob: "r", value: rNow.toFixed(4) })} ${periodNow === 1 ? word("exp.map.settles.one") : periodNow > 1 ? (passed.length ? wordWith("exp.map.settles.last", { n: periodNow, from: passed[passed.length - 1].from, to: passed[passed.length - 1].to, r: passed[passed.length - 1].r.toFixed(4) }) : wordWith("exp.map.settles.many", { n: periodNow })) : inWindows.length ? wordWith("exp.map.chaos.windows", { n: passed.length, k: inWindows.length }) : wordWith("exp.map.chaos", { n: passed.length })}${lambdaNow !== null ? ` ${wordWith("exp.map.lyapunov", { lambda: lambdaNow.toFixed(3), meaning: lambdaNow > 0.01 ? word("exp.map.lyapunov.up") : lambdaNow < -0.01 ? word("exp.map.lyapunov.down") : word("exp.map.lyapunov.zero") })}` : ""}${picked !== null ? ` ${wordWith("exp.cobweb.for", { r: diagram[pickCol].r.toFixed(4) })}` : ""}`}
             </Verdict>
             <Readout
               rows={flow ? [
-                [L("Rule behind the diagram"), L("{{label}}, with {{held}} fixed", { label: flow.label, held: flow.held })],
-                [L("Number being turned up"), L("{{knob}}, from {{from}} to {{to}}, in {{columns}} columns", { knob: flow.knob, from: flow.range[0], to: flow.range[1], columns: flow.columns })],
-                [L("Value plotted for each loop"), flow.reads],
-                [L("Chosen column"), knobCol ? L("{{knob}} = {{value}}, {{n}} loops recorded", { knob: flow.knob, value: knobCol.p.toFixed(3), n: knobCol.values.length }) : "-"],
-                [L("What the motion does in the chosen column"), knobCol ? (knobPeriod === 1 ? L("repeats after one loop") : knobPeriod > 1 ? L("the motion repeats after {{k}} loops", { k: knobPeriod }) : L("no repeat within 64 loops: chaos")) : "-"],
-                [L("Computation for each column"), flowName === "lorenz" ? L("time steps of 0.01: the first 3,000 thrown away, the next 6,000 used") : L("time steps of 0.01: the first 4,000 thrown away, the next 8,000 used")],
+                [word("exp.read.rule"), wordWith("exp.read.rule.flow", { label: flow.label, held: flow.held })],
+                [word("exp.read.knob"), wordWith("exp.read.knob.range", { knob: flow.knob, from: flow.range[0], to: flow.range[1], columns: flow.columns })],
+                [word("exp.read.plotted"), flow.reads],
+                [word("exp.read.chosen"), knobCol ? wordWith("exp.read.chosen.value", { knob: flow.knob, value: knobCol.p.toFixed(3), n: knobCol.values.length }) : "-"],
+                [word("exp.read.behaviour"), knobCol ? behaviour("exp.read.behaviour.one", "exp.flow.chosen.many", "exp.read.behaviour.none") : "-"],
+                [word("exp.read.cost"), flowName === "lorenz" ? word("exp.read.cost.lorenz") : word("exp.read.cost.rossler")],
               ] : [
-                [L("Rule"), spec.tex.replace(/[\\{}]/g, "")],
-                [L("Range of r shown"), L("{{from}} to {{to}}", { from: from.toFixed(5), to: to.toFixed(5) })],
-                [L("r of each doubling found so far"), passed.map((d) => `${d.r.toFixed(4)}`).join(", ") || L("None yet")],
-                [L("Each gap between doublings divided by the next gap"), passed.length >= 3 ? passed.slice(2).map((d, i) => ((passed[i + 1].r - passed[i].r) / (d.r - passed[i + 1].r)).toFixed(2)).join(", ") : L("Needs three doublings")],
-                [L("Lyapunov exponent at the current r"), lambdaNow !== null ? lambdaNow.toFixed(4) : "-"],
-                [L("Lyapunov exponent at r = 4, exactly ln 2"), Math.LN2.toFixed(4)],
-                [L("Feigenbaum's constant, known value"), DELTA.toFixed(5)],
-                [L("Feigenbaum's constant, as measured on this page"), found.ratios.length ? found.ratios[found.ratios.length - 1].toFixed(5) : "-"],
-                [L("Difference between the two values"), found.ratios.length ? Math.abs(found.ratios[found.ratios.length - 1] - DELTA).toExponential(1) : "-"],
-                [L("r where the doublings pile up, approximately"), found.points.length ? found.points[found.points.length - 1].toFixed(6) : "-"],
-                [L("Numbers computed"), L("{{columns}} columns of {{keep}} dots, each after 1200 steps thrown away", { columns, keep })],
+                [word("exp.read.map"), spec.tex.replace(/[\\{}]/g, "")],
+                [word("exp.read.shown"), wordWith("exp.range", { from: from.toFixed(5), to: to.toFixed(5) })],
+                [word("exp.read.found"), passed.map((d) => `${d.r.toFixed(4)}`).join(", ") || word("exp.read.none")],
+                [word("exp.read.ratios"), passed.length >= 3 ? passed.slice(2).map((d, i) => ((passed[i + 1].r - passed[i].r) / (d.r - passed[i + 1].r)).toFixed(2)).join(", ") : word("exp.read.needs")],
+                [word("exp.read.lyapunov.now"), lambdaNow !== null ? lambdaNow.toFixed(4) : "-"],
+                [word("exp.read.lyapunov.four"), Math.LN2.toFixed(4)],
+                [word("exp.read.known"), DELTA.toFixed(5)],
+                [word("exp.read.measured"), found.ratios.length ? found.ratios[found.ratios.length - 1].toFixed(5) : "-"],
+                [word("exp.read.difference"), found.ratios.length ? Math.abs(found.ratios[found.ratios.length - 1] - DELTA).toExponential(1) : "-"],
+                [word("exp.read.pile"), found.points.length ? found.points[found.points.length - 1].toFixed(6) : "-"],
+                [word("exp.read.computed"), wordWith("exp.read.computed.value", { columns, keep })],
               ]}
             />
             <Text kind="note" as="p" className="pt-1">
-              {L("The doublings come closer and closer together. Each gap between two doublings is about 4.669 times longer than the next one. This number, Feigenbaum's constant, does not depend on the rule: the sine rule gives the same. Past the point where the doublings pile up, x does not settle, except in windows where a cycle returns for a while. The Lorenz and Rossler buttons draw the same kind of diagram for a point moving in space.")}
+              {word("exp.note.end")}
             </Text>
           </div>
         }

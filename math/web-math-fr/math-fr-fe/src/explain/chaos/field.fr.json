@@ -1,0 +1,150 @@
+{
+  "page": {
+    "title": "L'équation différentielle",
+    "question": "Le sang contient 10 unités d'un médicament, et l'organisme en élimine 8 unités par heure en ce moment. Combien en restera-t-il au bout d'une heure ?",
+    "leads": "Pas 2. La vitesse d'élimination dépend elle-même de la quantité. Une telle règle s'écrit comme une équation différentielle, et sa solution n'est pas un nombre, mais toute une courbe.",
+    "where": "Le chapitre précédent trouvait une fonction à partir d'une dérivée connue d'avance. Ici, la dérivée dépend de la fonction elle-même."
+  },
+  "steps": {
+    "dose": {
+      "lines": [
+        "Le sang contient 10 unités d'un médicament.",
+        "L'organisme l'élimine d'autant plus vite qu'il y en a plus : la vitesse est égale à 0,8 de la quantité présente, par heure.",
+        "En ce moment, cela fait 8 unités par heure."
+      ]
+    },
+    "equation": {
+      "lines": [
+        "Appelons la quantité x.",
+        "La vitesse à laquelle elle change est la dérivée dx/dt du chapitre précédent.",
+        "La règle en entier : dx/dt = −0,8·x.",
+        "Le moins signifie que la quantité diminue.",
+        "Une équation où entre la dérivée d'une fonction inconnue s'appelle différentielle."
+      ]
+    },
+    "naive": {
+      "lines": [
+        "L'inconnue ici n'est pas un nombre, mais une fonction : comment x change avec le temps.",
+        "Première idée : une droite, 8 unités par heure, il en resterait 2 au bout d'une heure.",
+        "Vérifions-la avec l'équation.",
+        "Au bout d'un quart d'heure, il reste 8 unités, et l'équation exige une vitesse de 6,4, alors que la droite garde 8.",
+        "La droite n'est pas une solution."
+      ]
+    },
+    "quarters": {
+      "lines": [
+        "Prenons la vitesse à nouveau tous les quarts d'heure : 10, puis 8, 6,4, 5,12 et 4,10 au bout d'une heure.",
+        "Pas 2."
+      ]
+    },
+    "finer": {
+      "lines": [
+        "Prenons-la à nouveau toutes les 5 minutes : l'heure se termine à 4,37.",
+        "Plus les morceaux sont courts, plus la ligne brisée se rapproche d'une seule courbe, et la fin de l'heure de 4,49.",
+        "Cette courbe est la limite des lignes brisées, comme le nombre 10 dans le chapitre précédent."
+      ]
+    },
+    "solution": {
+      "lines": [
+        "Vérifiez la courbe de la même façon.",
+        "En chacun de ses points, la pente de la tangente est égale à −0,8 fois la hauteur du point.",
+        "Une fonction qui vérifie l'équation à chaque instant s'appelle sa solution."
+      ]
+    },
+    "piece": {
+      "lines": [
+        "L'équation donne la pente en tout point, avant même la solution.",
+        "À 10 unités, un court morceau pointe fortement vers le bas.",
+        "À 5 unités, il est deux fois moins raide."
+      ]
+    },
+    "field": {
+      "lines": [
+        "Un tel morceau est dessiné pour chaque quantité et chaque instant.",
+        "Ensemble, ils forment le champ de directions : l'équation sous forme d'image.",
+        "La solution suit partout les morceaux."
+      ]
+    },
+    "starts": {
+      "lines": [
+        "Une équation a beaucoup de solutions : à partir d'une autre quantité initiale, une autre courbe suit le même champ.",
+        "Les courbes ne se croisent pas.",
+        "La valeur initiale choisit une solution, et avec elle tout l'avenir."
+      ]
+    },
+    "half": {
+      "lines": [
+        "La solution montre ce qui n'était pas dans l'équation.",
+        "Toutes les 52 minutes, la quantité est divisée par deux, quelle qu'elle soit : 10 devient 5, 5 devient 2,5.",
+        "C'est pourquoi on prend un médicament selon un horaire."
+      ]
+    },
+    "drip": {
+      "lines": [
+        "Une perfusion ajoute 4 unités par heure, et l'équation devient dx/dt = 4 − 0,8·x.",
+        "Au niveau de 5 unités, ce qui entre est égal à ce qui sort : la dérivée est nulle, et les morceaux sont horizontaux.",
+        "Tout départ arrive à ce niveau."
+      ]
+    },
+    "next": {
+      "lines": [
+        "Une grandeur n'avait besoin que d'une équation.",
+        "Une balançoire demande deux grandeurs à la fois : où elle est et à quelle vitesse elle bouge.",
+        "C'est le chapitre suivant."
+      ]
+    }
+  },
+  "labels": {
+    "unit.perHour": "unités/h",
+    "axis.time": "Temps, h",
+    "axis.amount": "Quantité, unités",
+    "rate.name": "Vitesse d'élimination",
+    "equation.name": "Équation différentielle",
+    "rule.wants": "L'équation exige",
+    "line.has": "Droite",
+    "slope.name": "Pente de la tangente",
+    "field.name": "Champ de directions",
+    "quarter.button": "Encore un quart d'heure",
+    "finer.button": "Morceaux plus courts",
+    "start.slider": "Quantité initiale, unités",
+    "half.span": "52 min",
+    "drip.switch": "Perfusion",
+    "rest.line": "Ce qui entre est égal à ce qui sort",
+    "one.rule": "Une grandeur, une équation",
+    "two.values": "Deux grandeurs",
+    "exp.intro": "Ici x est la grandeur et t le temps. Pour les trois équations de cette page, la courbe exacte est aussi connue sous forme de formule, si bien que l'erreur des pas peut être mesurée. La tâche : choisir un point de départ, appuyer sur « Lancer » et voir de combien les pas s'écartent de la courbe exacte.",
+    "exp.kind.decay": "Décroissance",
+    "exp.kind.cooling": "Refroidissement",
+    "exp.kind.crowded": "Croissance avec place limitée",
+    "exp.what.decay": "La grandeur x diminue, et la vitesse de diminution est égale à k fois ce qui reste. Donc plus la courbe descend, plus elle devient plate",
+    "exp.what.cooling": "Une tasse chaude refroidit dans une pièce à la température A = 0.4. La vitesse de refroidissement est égale à k fois l'écart entre la température de la tasse et celle de la pièce. À partir de n'importe quelle valeur initiale, la courbe arrive à 0.4",
+    "exp.what.crowded": "Une croissance à laquelle la place manque. C'est ainsi que croît, par exemple, une population sur un territoire limité, et 1 signifie que la place est épuisée. Près de 0 et près de 1, la croissance est lente, et au milieu elle est rapide. Une petite valeur initiale croît d'abord lentement, puis vite, puis se stabilise à 1",
+    "exp.rate": "Coefficient k : la vitesse à laquelle x change",
+    "exp.start": "Valeur initiale x0 : x à l'instant 0",
+    "exp.method.euler": "Méthode d'Euler",
+    "exp.method.midpoint": "Méthode du point milieu",
+    "exp.method.rk4": "Méthode de Runge-Kutta",
+    "exp.step": "Pas h : la longueur d'un pas dans le temps",
+    "exp.curves": "Nombre de courbes exactes issues d'autres points de départ",
+    "exp.click": "Un clic sur l'image choisit la valeur initiale. Les boutons de méthode choisissent comment chaque pas est fait. La méthode d'Euler regarde la flèche au point actuel et la suit en ligne droite pendant tout le pas. La méthode du point milieu regarde d'abord un demi-pas plus loin et prend la flèche trouvée là. La méthode de Runge-Kutta regarde la flèche en quatre endroits du pas et en fait la moyenne, en donnant plus de poids aux deux du milieu.",
+    "exp.steps": "pas",
+    "exp.caption": "Petites flèches : la direction que l'équation donne en chaque point. Courbes minces et pâles : solutions exactes issues d'autres points de départ. Trait épais : la solution exacte issue du point de départ choisi, dessinée jusqu'à l'instant actuel. Points reliés par un trait fin : les pas. Longue flèche partant du dernier point : la direction du pas suivant. Court segment vertical : l'erreur, c'est-à-dire la distance entre le dernier pas et la courbe exacte",
+    "exp.begin": "Valeur initiale x0 = {{start}}. Ici l'équation dit que x change à la vitesse {{rate}} par unité de temps (le moins signifie que x diminue). Un pas de longueur {{step}} le long de cette flèche mène à la valeur {{land}}. Le bouton « Lancer » fait les pas l'un après l'autre.",
+    "exp.after.one": "{{n}} pas de longueur {{step}} a été fait. À l'instant t = {{t}}, le pas donne x = {{walked}}, et la formule exacte donne {{truth}}. Erreur : {{error}}.",
+    "exp.after.many": "Pas faits : {{n}}, longueur du pas {{step}}. À l'instant t = {{t}}, les pas donnent x = {{walked}}, et la formule exacte donne {{truth}}. Erreur : {{error}}.",
+    "exp.how.euler": "La méthode d'Euler suit en ligne droite la flèche prise au début de chaque pas. Pendant un pas, la courbe exacte a le temps de s'infléchir, donc chaque pas ajoute un peu d'erreur.",
+    "exp.how.midpoint": "La méthode du point milieu regarde d'abord un demi-pas plus loin et suit la flèche trouvée là. Elle suit donc beaucoup mieux la courbure.",
+    "exp.how.rk4": "La méthode de Runge-Kutta regarde la flèche en quatre endroits de chaque pas et en fait la moyenne. Son erreur est trop petite pour être vue sur l'image.",
+    "exp.small": "L'erreur est petite par rapport à la valeur exacte, donc le résultat peut être tenu pour juste.",
+    "exp.big": "L'erreur représente {{share}} % de la valeur exacte. Plus le pas est court, plus ce nombre est petit.",
+    "exp.read.rule": "Équation (x' est la vitesse de variation de x)",
+    "exp.read.exact": "Solution exacte sous forme de formule",
+    "exp.read.taken": "Pas faits",
+    "exp.read.of": "{{n}} sur {{total}}",
+    "exp.read.now": "Erreur actuelle : la distance du dernier pas à la courbe exacte",
+    "exp.read.worst": "Plus grande erreur sur tous les pas jusqu'au bord droit",
+    "exp.read.per": "Plus grande erreur divisée par le nombre de pas",
+    "exp.note": "Si le pas est deux fois plus court, l'erreur de la méthode d'Euler devient elle aussi environ deux fois plus petite. Pour la méthode de Runge-Kutta, elle devient environ 16 fois plus petite. Une autre page de ce sujet mesure cela sur un poids au bout d'un ressort, qui revient exactement à son point de départ. Une écriture comme 3.20e-4 utilise des puissances de dix : 3.20e-4 signifie 3.20 divisé par 10 quatre fois, c'est-à-dire 0.00032."
+  },
+  "explanations": {}
+}

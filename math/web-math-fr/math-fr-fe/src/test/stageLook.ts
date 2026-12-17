@@ -3,10 +3,11 @@ import { narrowOn } from "@/scenes/stage/draw";
 import { actValues, heroesOf, settle, valuesOf } from "@/scenes/stage/engine";
 import { CAMERA_WIDE, COLUMNS_FROM, FIELD_HEIGHT, FIELD_PX, FIELD_WIDTH } from "@/scenes/stage/field";
 import type { Stage } from "@/scenes/kit";
-import { spaceOf } from "@/scenes/stage/place";
+import type { Point } from "@/scenes/stage/geometry";
+import { clearance, spaceOf } from "@/scenes/stage/place";
 import type { Box, Mark } from "@/scenes/stage/place";
 import { pixelsOf } from "@/scenes/stage/type";
-import type { Items, Scene, StepLayout } from "@/scenes/stage/types";
+import type { Items, Scene, StepLayout, TieItem } from "@/scenes/stage/types";
 import { picked, sizesOf, stubPen } from "@/test/stageCheck";
 import { boxOfGeometry, boxOfMark, extentsOf, inkOf, pictureFrame, union } from "@/test/stageField";
 import type { Extent, Geometry } from "@/test/stageField";
@@ -264,7 +265,59 @@ export function tiedProblems<Is extends Items>(scene: Scene<Is>): string[] {
       if (!ties.some((t) => partOf(t.from) === f.item || partOf(t.to) === f.item)) out.push(`tied ${at(look)}: the formula ${f.item} has no tie`);
     }
   }
+  return [...new Set([...out, ...wayProblems(scene)])];
+}
+
+/**
+ * the way of every shown tie: it ends on the item it ties to, and it crosses no item that is shown but the two it joins (an axis or a tick may be crossed).
+ * a tie the engine finds no free way for is not drawn, and then the two items it joins must be of one colour, the colour of the role they share: it is the
+ * tie of the chapter that says so, since a part of a formula is coloured by the role of the item it stands for
+ */
+export function wayProblems<Is extends Items>(scene: Scene<Is>): string[] {
+  const out: string[] = [];
+  for (const look of looksOf(scene)) {
+    for (const e of look.items.filter((item) => item.kind === "tie" && item.alpha > 0.5)) {
+      const def = scene.items[e.item] as TieItem;
+      const way = e.marks.find((m): m is Extract<Mark, { pts: Point[] }> => "pts" in m);
+      if (!way) {
+        const target = scene.items[def.to] as { colour?: string };
+        if (!target.colour || target.colour !== def.colour) out.push(`way ${at(look)}: the tie ${e.item} has no free way, and it is not of the colour of the item it ties to`);
+        continue;
+      }
+      // the ends of the way and the places along it, a few every stage unit, the last stretch (the item it ends on and what stands under it) left out
+      const along = alongOf(way.pts, WAY_STEP);
+      const end = way.pts[way.pts.length - 1];
+      const target = look.items.find((item) => item.item === def.to);
+      if (target && target.kind !== "label") {
+        const reach = Math.min(...target.marks.map((m) => clearance(pointBox(end), m)));
+        if (reach > WAY_REACH) out.push(`way ${at(look)}: the tie ${e.item} ends ${Math.round(reach * 10) / 10} stage units from the item it ties to`);
+      }
+      for (const other of look.items) {
+        if ([e.item, def.from, def.to, def.within].includes(other.item) || other.kind === "tie" || other.alpha < 0.1) continue;
+        for (const m of other.marks) {
+          if (!("box" in m) && m.through) continue;
+          if (along.some((p) => clearance(pointBox(p), m) < 0 && Math.hypot(p[0] - end[0], p[1] - end[1]) > WAY_TAIL && Math.hypot(p[0] - way.pts[0][0], p[1] - way.pts[0][1]) > WAY_TAIL)) out.push(`way ${at(look)}: the tie ${e.item} crosses ${other.item}`);
+        }
+      }
+    }
+  }
   return [...new Set(out)];
+}
+
+// the places looked at along a way are this far apart, in stage units; a way ends this near the item it ties to (a text's plate is kept a clear space off); the first and
+// the last stretch of a way, this long, are the items it starts at and ends on and what stands under them
+const WAY_STEP = 0.25;
+const WAY_REACH = 2.5;
+const WAY_TAIL = 3;
+const pointBox = (p: Point): Box => ({ x0: p[0], y0: p[1], x1: p[0], y1: p[1] });
+function alongOf(pts: Point[], step: number): Point[] {
+  const out: Point[] = [pts[0]];
+  for (let i = 0; i + 1 < pts.length; i += 1) {
+    const length = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    for (let k = 1; k * step < length; k += 1) out.push([pts[i][0] + ((pts[i + 1][0] - pts[i][0]) * k * step) / length, pts[i][1] + ((pts[i + 1][1] - pts[i][1]) * k * step) / length]);
+    out.push(pts[i + 1]);
+  }
+  return out;
 }
 
 const boxMarks = (e: Extent) => e.marks.flatMap((m) => ("box" in m ? [m.box] : []));
@@ -276,7 +329,8 @@ export function seenProblems<Is extends Items>(scene: Scene<Is>): string[] {
   for (const look of looksOf(scene)) {
     for (const e of look.items) {
       if (!["custom", "layer", "formula", "tie"].includes(e.kind) || e.threw) continue;
-      if (!e.marks.length) out.push(`seen ${at(look)}: ${e.item} declares no frame`);
+      // a tie that has no free way is not drawn, so it declares nothing (`tied` holds it to the colour of its item)
+      if (!e.marks.length && e.kind !== "tie") out.push(`seen ${at(look)}: ${e.item} declares no frame`);
       for (const g of e.geometry) {
         if (g.kind !== "line" || g.pts.length < CURVE_VERTICES || e.kind !== "custom") continue;
         const frame = boxOfGeometry(g);
