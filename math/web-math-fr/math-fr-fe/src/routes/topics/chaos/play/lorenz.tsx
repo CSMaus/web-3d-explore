@@ -16,18 +16,18 @@ import { StoryOf } from "@/components/StoryOf";
 import { TaskPage, Verdict } from "@/components/TaskPage";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/chaos";
-import { FAINT, GROUND, INK, MUTED, ONE, TWO, plate, ticks } from "@/lib/draw";
+import { FAINT, GROUND, INK, MUTED, ONE, SKY, TWO, plate, ticks } from "@/lib/draw";
 import { toned } from "@/lib/panes";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
 import { num } from "@/lib/storyline";
-import { DIGITS_RANGE, HEAT_START, RUN_PACE, RUN_SPAN, scene } from "@/scenes/chaos/lorenz";
+import { DIGITS_RANGE, HEAT_START, RUN_PACE, RUN_SPAN, YEAR_BUTTERFLY, YEAR_DESK, scene } from "@/scenes/chaos/lorenz";
 import { connect } from "@/scenes/stage/connect";
 import { STEPS as STORY } from "@/storylines/chaos/lorenz";
 import type { Act } from "@/storylines/chaos/lorenz";
 import { boxDimension, integrate, kaplanYorke, localMax, lorenz, lyapunov, meanDivergence, orbitDiagram } from "@/systems/flow";
 import type { Path } from "@/systems/flow";
-import { COUNT, DT as STORY_DT, EQUATIONS, GAP as STORY_GAP, HEATS, forecastOf, forecastShown, heatNear, pathOf, sharedAt, stepsUp, tenfoldShown, wingsUpTo } from "@/systems/lorenzStory";
+import { COUNT, DT as STORY_DT, EQUATIONS, GAP as STORY_GAP, HEATS, LOOK, axesOf, forecastTurns, heatNear, pathOf, sharedAt, stepsUp, tenfoldShown, tenfoldTurns, turnsOf, turnsPerTime, wingsUpTo } from "@/systems/lorenzStory";
 import { L } from "@/lib/lang";
 
 export const Route = createFileRoute("/topics/chaos/play/lorenz")({
@@ -45,7 +45,7 @@ const TICKS = STEPS / PER;
 /** the gap at which the two are on different wings as often as not: parted for good */
 const PARTED = 5;
 const PRESETS = [
-  { id: "rest", label: L("Weak heating: the fluid stays still"), sigma: 10, rho: 5, beta: 8 / 3 },
+  { id: "rest", label: L("Weak heating: the fluid stays still"), sigma: 10, rho: 0.5, beta: 8 / 3 },
   { id: "steady", label: L("Medium heating: a steady roll"), sigma: 10, rho: 20, beta: 8 / 3 },
   { id: "attractor", label: L("Strong heating: chaos"), sigma: 10, rho: 28, beta: 8 / 3 },
 ];
@@ -55,8 +55,12 @@ const RHO: [number, number] = [0.5, 60];
 const YEAR = 1963;
 const WINGS_SIZE = 10;
 const tenth = (v: number) => String(Number(v.toFixed(1)));
+/** the turns of the roll the gap needs to grow tenfold, before rounding */
+const perTenfold = () => turnsPerTime() * tenfoldShown();
 
 const adapter = connect(scene, {
+  desk: () => L("Lorenz, {{year}}: weather on a paper strip", { year: YEAR_DESK }),
+  butterfly: () => L("Lorenz, {{year}}: the butterfly effect", { year: YEAR_BUTTERFLY }),
   model: () => L("Lorenz, {{year}}: {{n}} equations", { year: YEAR, n: EQUATIONS }),
   wings: (read) => L("Wings: ▶ anticlockwise, ◀ clockwise. Turns: {{list}}", { list: wingsUpTo(read.value("space", "tau")) }),
   question: () => L("Same start, two runs: the same bands"),
@@ -65,14 +69,14 @@ const adapter = connect(scene, {
     return L("Heating {{rho}}: {{n}} digits shared", { rho: heat, n: sharedAt(heatNear(heat), read.value("space", "tau")) });
   },
   twin: () => L("Second start: {{gap}} away", { gap: STORY_GAP.toFixed(8) }),
-  digits: () => L("Gap ×10 every {{t}} time units", { t: tenfoldShown().toFixed(1) }),
-  gone: () => `${STORY_GAP.toFixed(8)} → ${WINGS_SIZE}: ${stepsUp()} × ${tenfoldShown().toFixed(1)} = ${tenth(stepsUp() * tenfoldShown())} ≈ ${forecastShown()}`,
+  digits: () => L("Gap ×10 every {{n}} turns of the roll", { n: tenfoldTurns() }),
+  gone: () => `${STORY_GAP.toFixed(8)} → ${WINGS_SIZE}: ${stepsUp()} × ${tenth(perTenfold())} = ${tenth(stepsUp() * perTenfold())} ≈ ${forecastTurns()}`,
   price: (read) => {
-    const more = Math.round((read.value("ptSel", "value") - forecastOf(DIGITS_RANGE.min)) / tenfoldShown());
-    return L("{{m}} times smaller: +{{d}} = {{k}} × {{t}}", { m: num(10 ** more), k: more, t: tenfoldShown().toFixed(1), d: tenth(more * tenfoldShown()) });
+    const more = Math.round(read.value("scale", "sel")) - DIGITS_RANGE.min;
+    return L("{{m}} times smaller: +{{d}} = {{k}} × {{t}}", { m: num(10 ** more), k: more, t: tenth(perTenfold()), d: tenth(turnsOf(DIGITS_RANGE.min + more) - turnsOf(DIGITS_RANGE.min)) });
   },
-  meaning: () => L("Chaos: {{a}} digits give {{b}} time units", { a: `${DIGITS_RANGE.min}, ${DIGITS_RANGE.max}`, b: `${tenth(forecastOf(DIGITS_RANGE.min))}, ${tenth(forecastOf(DIGITS_RANGE.max))}` }),
-  answer: () => L("Answer: yes, after about {{n}} time units", { n: forecastShown() }),
+  meaning: () => L("Chaos: {{a}} digits give {{b}} turns together", { a: `${DIGITS_RANGE.min}, ${DIGITS_RANGE.max}`, b: `${Math.round(turnsOf(DIGITS_RANGE.min))}, ${Math.round(turnsOf(DIGITS_RANGE.max))}` }),
+  answer: () => L("Answer: yes, after about {{n}} turns of the roll", { n: forecastTurns() }),
 });
 
 /** sets both starts going: the time of the run is the value of the act, which grows at the pace of the story */
@@ -113,7 +117,10 @@ function storyAct(act: Act, values: Record<string, number>, change: (next: Recor
         </div>
       );
     case "heat":
-      return <Choices options={PRESETS} value={PRESETS[Math.round(values.heat ?? HEAT_START)]?.id ?? ""} onPick={(id) => change({ ...values, heat: Math.max(0, PRESETS.findIndex((p) => p.id === id)) })} />;
+    case "heatLow":
+    case "heatMid":
+    case "heatHigh":
+      return <Choices options={PRESETS} value={PRESETS[Math.round(values[act] ?? HEAT_START)]?.id ?? ""} onPick={(id) => change({ ...values, [act]: Math.max(0, PRESETS.findIndex((p) => p.id === id)) })} />;
   }
 }
 
@@ -122,22 +129,10 @@ function cardOf(): string {
   return getComputedStyle(document.documentElement).getPropertyValue("--c-card").trim() || GROUND;
 }
 
-/**
- * the page's own drawing in three dimensions, put in the space of states of the story's picture and driven by the
- * story's held values. it turns once a period of the story's own time, so it stands still when the story is stopped
- */
-// the space the paths live in, drawn as three axes from one corner of the box every path lives in
-const CORNER = [-18, -24, 0];
-const REACH = [18, 24, 45];
-const axis = (k: number): Path => {
-  const xs = new Float64Array([...CORNER, ...CORNER]);
-  xs[3 + k] = REACH[k];
-  return { xs, dim: 3, count: 2, dt: STORY_DT };
-};
-const AXES: Path[] = [axis(0), axis(1), axis(2)];
 const STORY_ZOOM = 1;
-const STAGE = { w: 100, h: 75 };
 const HEAT_STEP = 0.25;
+// the three axes are drawn fainter than the paths
+const AXIS_ALPHA = 0.6;
 
 const mixes = new Map<string, Path>();
 /** a path of one heating turned part way into the path of another, from the page's start; worked out once for each share */
@@ -162,36 +157,41 @@ function pathsAt(heat: number, gap: number): Path {
 
 /**
  * the page's own drawing in three dimensions, put in the space of states of the story's picture and driven by the
- * story's held values. it turns once a period of the story's own time, so it stands still when the story is stopped
+ * story's held values: the three axes of the heating, both paths, and both paths again for the strong trails. the aim
+ * is fixed, so the names of the axes and the marks over the points stand where they are drawn; for the camera to turn,
+ * the stage position of each of them would have to be worked out again every frame from the turning aim
  */
-function storyLayer(_data: unknown, _fade: unknown, _set: unknown, t: number) {
+function storyLayer() {
   const v = adapter.layerValues("space");
   if (v.tau === undefined) return null;
   const alpha = v.alpha ?? 0;
   const heat = v.heat ?? HEATS[HEATS.length - 1];
-  const paths = [...AXES, pathsAt(heat, 0), pathsAt(heat, STORY_GAP)];
+  const [first, second] = [pathsAt(heat, 0), pathsAt(heat, STORY_GAP)];
+  const paths = [...axesOf(heatNear(heat)), first, second, first, second];
   const share = (tau: number) => Math.max(0, Math.min(1, tau / STORY_DT / COUNT));
   const from = share(v.from ?? 0);
+  const [one, two] = [v.a1 ?? 0, v.a2 ?? 0];
+  const [older, trail, keep] = [v.older ?? 1, v.trail ?? 0, v.keep ?? 0];
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ containerType: "size" }}>
-      <div className="relative" style={{ width: "min(100cqw, calc(100cqh * 4 / 3))", aspectRatio: "4 / 3" }}>
+    <div className="absolute inset-0 flex items-center justify-center [container-type:size]">
+      <div className="relative aspect-[130/75] w-[min(100cqw,calc(100cqh*130/75))] max-[599px]:aspect-square max-[599px]:w-full">
         <Orbit3
           className="h-full w-full"
           paths={paths}
-          colours={[MUTED, MUTED, MUTED, ONE, TWO].map(toned)}
+          colours={[INK, MUTED, SKY, ONE, TWO, ONE, TWO].map(toned)}
           back={cardOf()}
           turning={false}
-          azimuth={AIM.azimuth + (t / START.period) * 2 * Math.PI}
-          elevation={AIM.elevation}
+          azimuth={LOOK.azimuth}
+          elevation={LOOK.elevation}
           zoom={STORY_ZOOM}
           period={START.period}
-          ranges={[null, null, null, [from, share(v.tau)], [from, share(v.tau2 ?? 0)]]}
+          ranges={[null, null, null, [from, share(v.tau)], [from, share(v.tau2 ?? 0)], [share(v.tau - keep), share(v.tau)], [share((v.tau2 ?? 0) - keep), share(v.tau2 ?? 0)]]}
           heads
-          lineAlpha={[alpha, alpha, alpha, alpha * (v.a1 ?? 0), alpha * (v.a2 ?? 0)]}
-          headAlpha={[0, 0, 0, alpha * (v.h1 ?? 0), alpha * (v.h2 ?? 0)]}
+          lineAlpha={[alpha * AXIS_ALPHA, alpha * AXIS_ALPHA, alpha * AXIS_ALPHA, alpha * one * older, alpha * two * older, alpha * one * trail, alpha * two * trail]}
+          headAlpha={[0, 0, 0, alpha * (v.h1 ?? 0), alpha * (v.h2 ?? 0), 0, 0]}
           version={Math.round(heat / HEAT_STEP)}
           fit
-          port={[(v.x0 ?? 0) / STAGE.w, (STAGE.h - (v.y1 ?? STAGE.h)) / STAGE.h, ((v.x1 ?? STAGE.w) - (v.x0 ?? 0)) / STAGE.w, ((v.y1 ?? STAGE.h) - (v.y0 ?? 0)) / STAGE.h]}
+          port={[v.fx0 ?? 0, v.fy0 ?? 0, (v.fx1 ?? 1) - (v.fx0 ?? 0), (v.fy1 ?? 1) - (v.fy0 ?? 0)]}
         />
       </div>
     </div>

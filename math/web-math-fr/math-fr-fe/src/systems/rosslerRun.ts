@@ -32,7 +32,7 @@ const ROW_FOLD = 1.5;
 const ROW_LOOPS = 3;
 const LOOP_TIME = 6;
 export const ROW_N = 10;
-const ROW_SPREAD = 0.35;
+const ROW_SPREAD = 3;
 // two paths are the same height when their peaks differ by less than this
 const SAME = 0.02;
 const HEIGHTS_FROM = 40;
@@ -99,6 +99,9 @@ export const foldTime = () => ROW_LEAD + ROW_FOLD;
 /** the time after the row's start at which the row has gone round the stretching and folding three times more */
 export const doughTime = () => foldTime() + ROW_LOOPS * LOOP_TIME;
 
+/** how many whole circuits of stretching and folding the row has gone through since the first fold */
+export const circuitsDone = (run: number) => Math.max(0, Math.floor((run - foldTime()) / LOOP_TIME + 1e-9));
+
 let row: Path[] | null = null;
 /** the paths of a row of neighbouring starts, spread along x about a state of the chaotic path, run for the dough time */
 export function rowPaths(): Path[] {
@@ -113,7 +116,7 @@ const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 /** the length of the row, from its first member to its last, a time after its start */
 export const rowLength = (run: number) => dist(stateAt(rowPaths()[0], run), stateAt(rowPaths()[ROW_N - 1], run));
 /** the two members of the row that start as neighbours */
-export const PAIR: [number, number] = [Math.floor(ROW_N / 2) - 1, Math.floor(ROW_N / 2)];
+export const PAIR: [number, number] = [Math.floor(ROW_N / 2), Math.floor(ROW_N / 2) + 1];
 /** the distance between those two members a time after the row's start */
 export const pairGap = (run: number) => dist(stateAt(rowPaths()[PAIR[0]], run), stateAt(rowPaths()[PAIR[1]], run));
 
@@ -126,6 +129,52 @@ export function heightsCount(c: number): number {
 
 /** the first heights of the peaks of x at a setting c, in the order they come */
 export const heightsOf = (c: number, count: number): number[] => peaksOf(seriesOf(c), COORD_X).slice(0, count).map((k) => k.v);
+
+const GRAPH_N = 120;
+export type RowSeries = { length: number[]; gap: number[]; lengthTop: number; gapTop: number; span: number };
+let series: RowSeries | null = null;
+/** the length of the row and the gap of the pair against the time since the row's start, in even samples up to the dough time */
+export function rowSeries(): RowSeries {
+  if (series) return series;
+  const span = doughTime();
+  const at = (k: number) => (span * k) / GRAPH_N;
+  const length = Array.from({ length: GRAPH_N + 1 }, (_, k) => rowLength(at(k)));
+  const gap = Array.from({ length: GRAPH_N + 1 }, (_, k) => pairGap(at(k)));
+  series = { length, gap, lengthTop: Math.max(...length), gapTop: Math.max(...gap), span };
+  return series;
+}
+
+// the machine of the first steps: the band is pulled from half its full length to the full length, then its right half is folded back over its left
+export const TENT_MID = 0.5;
+export const MOST_PULLS = 6;
+/** the places of the two raisins along the band at the start, as shares of the band */
+export const RAISINS: [number, number] = [0.1, 0.28];
+/** where a raisin stands along the band after a number of whole pulls, as a share of the band */
+export function raisinAfter(start: number, pulls: number): number {
+  let a = start;
+  for (let k = 0; k < Math.floor(pulls); k += 1) a = a < TENT_MID ? 2 * a : 2 - 2 * a;
+  return a;
+}
+export type Band = { main: number; tail: number; thick: number; at: [number, number]; onTail: [boolean, boolean] };
+/**
+ * the band after a number of pulls, in shares of its full length: the end of the part that stays, the end of the folded part
+ * (equal to the mid point when there is no fold), how thick the band is against the thinnest, and the place of each raisin
+ */
+export function bandAt(phase: number): Band {
+  const k = Math.floor(phase);
+  const f = phase - k;
+  const half = TENT_MID;
+  const start = RAISINS.map((s) => raisinAfter(s, k));
+  if (f < half) {
+    const len = half + f;
+    return { main: len, tail: len, thick: 1 / len, at: [start[0] * len, start[1] * len], onTail: [false, false] };
+  }
+  const g = (f - half) / half;
+  const place = (a: number) => (a <= half ? a : a + g * (1 - 2 * a));
+  return { main: half, tail: 1 - g, thick: 1, at: [place(start[0]), place(start[1])], onTail: [start[0] > half, start[1] > half] };
+}
+/** the distance between the two raisins, in half lengths of the band */
+export const raisinGap = (phase: number) => Math.abs(bandAt(phase).at[0] - bandAt(phase).at[1]) / TENT_MID;
 
 let pairs: [number, number][] | null = null;
 /** every peak of x of the chaotic path against the next one */

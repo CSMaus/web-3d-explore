@@ -5,6 +5,8 @@
  * rewritten story brings its own count. the tests read this list, so a page left out, a file
  * missing or a story outside the allowed number of steps fails them.
  */
+import { pageText } from "@/explain/texts";
+
 const files = import.meta.glob<{ STEPS: unknown[] }>("./*/*.ts", { eager: true });
 
 export const PAGES: string[] = [
@@ -47,7 +49,7 @@ export const JOBS: Record<string, string> = {
   "probability/memory": "Free taxis pass at random, one in 10 minutes on average. Someone has already waited 10 minutes. How much longer?",
   "probability/walks": "A fair coin is tossed again and again: heads adds 1 to the score, tails takes 1 away. How does the score move?",
   "probability/ruin": "A player has 10 coins and bets 1 coin a toss until the coins reach 20 or run out. He wins 49 tosses in 100. What are his chances?",
-  "chaos/speed": "A car brakes before a traffic light. The speedometer shows its speed at every moment. Can the distance it covers be found from that alone?",
+  "chaos/speed": pageText("chaos/speed", "question"),
   "chaos/field": "There are 10 units of a medicine in the blood, and the body removes 8 units an hour. How much is left after an hour?",
   "chaos/solvers": "A computer follows a rule in short straight pieces, and every piece is slightly wrong. How fast does the error shrink when the pieces get shorter?",
   "chaos/phase": "A swing is pushed once and left alone. Where does it end up?",

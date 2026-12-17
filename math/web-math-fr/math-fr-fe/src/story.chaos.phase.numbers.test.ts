@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLACES, scene, slotOf, startOf } from "@/scenes/chaos/phase";
 import { actValues, readOf, settle } from "@/scenes/stage/engine";
-import { FRICTION, HUNT_REST, PUSH, PUSHED, SPAN, dampedAt, drivenAt, huntAt } from "@/systems/phasepath";
+import { FRICTION, HUNT_REST, PUSH, PUSHED, SPAN, dampedAt, drivenAt, huntAt, huntPeriod } from "@/systems/phasepath";
 
 /** every number the texts of the phase page state, recomputed from the rules and from the settled scene */
 const STEP = Object.fromEntries(scene.steps.map((s, i) => [s.id, i]));
@@ -13,7 +13,8 @@ const NEAR = 0.05;
 const EDGE = 3.4;
 const BOX = { x0: -0.5, x1: 8, y0: -0.5, y1: 5 };
 
-const settled = (id: string, values: Record<string, number> = {}) => readOf(scene, settle(scene, { step: STEP[id], values: { ...actValues(scene), ...values }, t: 0 }));
+const RATE = 2;
+const settled = (id: string, values: Record<string, number> = {}, t = 0) => readOf(scene, settle(scene, { step: STEP[id], values: { ...actValues(scene), ...values }, t }));
 const radius = (p: [number, number]) => Math.hypot(p[0], p[1]);
 const sample = (at: (u: number) => [number, number], from: number, to: number, step = 0.05) => {
   const out: [number, number][] = [];
@@ -27,8 +28,12 @@ describe("The numbers of the phase page", () => {
     expect(settled("two").value("posA", "value")).toBe(0);
     expect(settled("two").value("spdA", "value")).toBe(0);
     // the pushed swing has flown an eighth of a turn: up and still moving
-    expect(settled("two").value("posB", "value")).toBeCloseTo(PUSH * Math.sin(TURN / 8), 2);
-    expect(settled("two").value("spdB", "value")).toBeCloseTo(PUSH * Math.cos(TURN / 8), 2);
+    // the pushed swing stands at the lowest place with the speed of the push, and an eighth of a turn later it is up and still moving
+    expect(settled("two").value("posB", "value")).toBe(0);
+    expect(settled("two").value("spdB", "value")).toBeCloseTo(PUSH, 2);
+    const later = settled("two", {}, TURN / 8 / RATE);
+    expect(later.value("posB", "value")).toBeCloseTo(PUSH * Math.sin(TURN / 8), 2);
+    expect(later.value("spdB", "value")).toBeCloseTo(PUSH * Math.cos(TURN / 8), 2);
   });
 
   it("graphs: the speed is zero where the position is farthest out, and greatest at the bottom", () => {
@@ -44,7 +49,8 @@ describe("The numbers of the phase page", () => {
     const back = dampedAt(0, PUSHED, TURN);
     expect(back[0]).toBeCloseTo(0, 3);
     expect(back[1]).toBeCloseTo(PUSH, 3);
-    expect(settled("loop").value("count", "value")).toBeCloseTo(3, 1);
+    // two and a half turns into the run the count has reached 2
+    expect(settled("loop", {}, (2.5 * TURN) / RATE).value("count", "value")).toBeCloseTo(2.5, 1);
   });
 
   it("friction: each swing is smaller than the last and the point ends at the centre", () => {
@@ -64,6 +70,24 @@ describe("The numbers of the phase page", () => {
     expect(Math.abs(y - place[1])).toBeLessThan(NEAR + 0.01);
     expect(settled("click", { s0: slot }).alpha("s0")).toBe(1);
     expect(settled("click").alpha("s0")).toBe(0);
+  });
+
+  it("click: the swing goes from the start placed last", () => {
+    const slot = slotOf(PLACES[1]);
+    const [x, y] = startOf(slot);
+    expect(settled("click", { s0: slot, latest: slot }).value("law", "sx")).toBeCloseTo(x, 9);
+    expect(settled("click", { s0: slot, latest: slot }).value("law", "sy")).toBeCloseTo(y, 9);
+    expect(settled("click").value("law", "sy")).toBeCloseTo(PUSH, 9);
+  });
+
+  it("furs: one round of the hares and lynxes is ten years of the waves, and the lynx wave peaks after the hare wave", () => {
+    const period = huntPeriod(HUNT_START);
+    const back = huntAt(HUNT_START, period);
+    expect(Math.abs(back[0] - HUNT_START[0])).toBeLessThan(NEAR);
+    expect(Math.abs(back[1] - HUNT_START[1])).toBeLessThan(NEAR);
+    const round = Array.from({ length: 200 }, (_, k) => huntAt(HUNT_START, (period * k) / 200));
+    const peak = (which: number) => round.reduce((a, s, k) => (s[which] > round[a][which] ? k : a), 0);
+    expect(peak(1)).toBeGreaterThan(peak(0));
   });
 
   it("pumped: from inside and from outside the motion settles on the same loop", () => {

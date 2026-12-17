@@ -9,6 +9,7 @@ import { Plot, type Box } from "@/components/Plot";
 import { Readout } from "@/components/Readout";
 import { RunBar } from "@/components/RunBar";
 import { SaveImage } from "@/components/SaveImage";
+import { ScrollBlock } from "@/components/ScrollBlock";
 import { Slider } from "@/components/Slider";
 import { StoryOf } from "@/components/StoryOf";
 import type { At } from "@/components/StoryOf";
@@ -123,7 +124,7 @@ function storyAside(step: StoryStep<Fade, Set, Top, Act>, data: Data, set: Set) 
   if (step.fade.list !== 1) return null;
   return (
     <>
-      <div className="overflow-x-auto">
+      <ScrollBlock>
         <table data-slot="story-list" className="tabular-nums">
           <thead>
             <tr>
@@ -144,7 +145,7 @@ function storyAside(step: StoryStep<Fade, Set, Top, Act>, data: Data, set: Set) 
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBlock>
       <Text kind="note" as="div">{L("More rows: {{n}}", { n: Math.max(0, set.count - ROWS) })}</Text>
     </>
   );

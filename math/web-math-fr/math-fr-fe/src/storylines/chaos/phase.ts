@@ -9,7 +9,7 @@ import type { StoryStep } from "@/lib/storyline";
  */
 export type Fade = Record<string, number>;
 export type Set = { step: number };
-export type Top = "friction" | "click";
+export type Top = never;
 export type Act = "friction" | "click" | "hares";
 
 const NO_FADE: Fade = {};
@@ -61,7 +61,7 @@ export const STEPS: StoryStep<Fade, Set, Top, Act>[] = [
     say: L("Add friction. Each swing is smaller than the last, and the point spirals inward to the centre: the swing at rest."),
     fade: NO_FADE,
     set: at(5),
-    top: "friction",
+    top: null,
     act: "friction",
   },
   {
@@ -77,22 +77,30 @@ export const STEPS: StoryStep<Fade, Set, Top, Act>[] = [
     say: L("Click anywhere to place a start and watch where it goes. With friction every start ends at the same point."),
     fade: NO_FADE,
     set: at(7),
-    top: "click",
+    top: null,
     act: "click",
   },
   {
     id: "pumped",
-    say: L("A child who pumps a swing with the legs adds energy to small swings, and air drag takes more from large ones. From any start the motion settles on the same loop. A clock pendulum does this too."),
+    say: L("A child who pumps a swing with the legs makes small swings larger, and air drag makes large swings smaller. From any start the motion settles on the same loop. A clock pendulum does this too."),
     fade: NO_FADE,
     set: at(8),
     top: null,
     act: null,
   },
   {
-    id: "hares",
-    say: L("Hares and lynxes obey a rule of the same kind. More hares feed more lynxes. More lynxes eat the hares. Fewer hares starve the lynxes. Their two numbers circle a loop, year after year."),
+    id: "furs",
+    say: L("For about 90 years the Hudson's Bay Company in Canada recorded how many hare and lynx furs trappers brought in. Both counts rise and fall in waves about 10 years long, and the lynx wave comes a little after the hare wave."),
     fade: NO_FADE,
     set: at(9),
+    top: null,
+    act: null,
+  },
+  {
+    id: "hares",
+    say: L("The reason is a rule of the same kind as for the swing. More hares feed more lynxes. More lynxes eat the hares. Fewer hares starve the lynxes, and the hares return. Put hares along the bottom and lynxes up the side: the two counts circle a loop."),
+    fade: NO_FADE,
+    set: at(10),
     top: null,
     act: "hares",
   },
@@ -100,7 +108,7 @@ export const STEPS: StoryStep<Fade, Set, Top, Act>[] = [
     id: "next",
     say: L("On a plane a state can only come to rest or circle a loop, because two paths never cross. A place that draws nearby states in is called an attractor. The next page asks how a computer follows such rules without drifting off."),
     fade: NO_FADE,
-    set: at(10),
+    set: at(11),
     top: null,
     act: null,
   },

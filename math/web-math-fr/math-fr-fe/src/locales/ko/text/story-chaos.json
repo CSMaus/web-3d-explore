@@ -140,7 +140,6 @@
   "r = {{r}}: {{n}} values": "r = {{r}}: 값 {{n}}개",
   "{{a}} → {{b}} in {{n}} steps ≈ {{m}}": "{{a}} → {{b}}: {{n}}단계 ≈ {{m}}",
   "A car has two dials. The odometer shows how far it has gone. The speedometer shows how fast that distance is growing right now.": "자동차에는 계기가 두 개 있다. 주행 거리계는 지금까지 얼마나 갔는지 보여 준다. 속도계는 그 거리가 지금 얼마나 빨리 늘어나는지 보여 준다.",
-  "At a steady 20 metres a second the car covers 20 metres every second. The graph of distance against time is a straight line.": "초속 20미터로 일정하게 달리면 자동차는 매초 20미터를 간다. 시간에 대한 거리의 그래프는 직선이다.",
   "A faster car covers more in the same second, and its line is steeper. The steepness of the distance graph is the speed.": "더 빠른 자동차는 같은 1초에 더 멀리 가고, 그 직선은 더 가파르다. 거리 그래프의 가파른 정도가 곧 속력이다.",
   "Now the car brakes: 20 metres a second, then 15, 10, 5, and it stops after 4 seconds. The graph bends, because each second adds less than the one before.": "이제 자동차가 브레이크를 밟는다. 초속 20미터, 이어서 15, 10, 5미터가 되고 4초 뒤에 멈춘다. 매초 늘어나는 거리가 앞의 초보다 작아서 그래프는 휘어진다.",
   "At any moment the speedometer still shows one number. On the graph it is the steepness at that very point: the short straight piece the graph would follow if the speed stayed as it is.": "어느 순간에도 속도계는 수 하나를 보여 준다. 그래프에서 그것은 바로 그 점에서의 가파른 정도이다. 속력이 그대로 유지된다면 그래프가 따라갈 짧은 직선 조각이다.",

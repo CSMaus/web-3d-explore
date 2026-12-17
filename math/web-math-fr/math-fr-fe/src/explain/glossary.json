@@ -1,0 +1,19 @@
+[
+  { "id": "distance-travelled", "form": { "ru": "путь", "en": "distance", "ko": "이동 거리", "fr": "distance parcourue" } },
+  { "id": "speed", "form": { "ru": "скорость", "en": "speed", "ko": "속도", "fr": "vitesse" } },
+  { "id": "function", "form": { "ru": "функция", "en": "function", "ko": "함수", "fr": "fonction" } },
+  { "id": "graph", "form": { "ru": "график", "en": "graph", "ko": "그래프", "fr": "graphiques" } },
+  { "id": "slope", "form": { "ru": "крутизна", "en": "steepness", "ko": "기울기", "fr": "pente" } },
+  { "id": "braking", "form": { "ru": "тормозит", "en": "braking", "ko": "제동", "fr": "freinage" } },
+  { "id": "average-speed", "form": { "ru": "средняя скорость", "en": "average speed", "ko": "평균 속도", "fr": "vitesse moyenne" } },
+  { "id": "limit", "form": { "ru": "предел", "en": "limit", "ko": "극한", "fr": "limite" } },
+  { "id": "derivative", "form": { "ru": "производная", "en": "derivative", "ko": "도함수", "fr": "dérivée" } },
+  { "id": "differentiation", "form": { "ru": "дифференцирование", "en": "differentiation", "ko": "미분", "fr": "dérivation" } },
+  { "id": "tangent", "form": { "ru": "касательная", "en": "tangent", "ko": "접선", "fr": "tangente" } },
+  { "id": "acceleration", "form": { "ru": "ускорение", "en": "acceleration", "ko": "가속도", "fr": "accélération" } },
+  { "id": "second-derivative", "form": { "ru": "вторая производная", "en": "second derivative", "fr": "dérivée seconde" } },
+  { "id": "gradient", "form": { "ru": "уклон", "en": "gradient", "ko": "기울기", "fr": "pente" } },
+  { "id": "corner", "form": { "ru": "излом", "en": "corner", "ko": "꺾인 점", "fr": "point anguleux" } },
+  { "id": "integration", "form": { "ru": "интегрирование", "en": "integration", "fr": "intégration" } },
+  { "id": "differential-equation", "form": { "ru": "дифференциальное уравнение", "en": "differential equation", "fr": "équation différentielle" } }
+]

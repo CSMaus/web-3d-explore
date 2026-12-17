@@ -1,3 +1,4 @@
+import { pageText } from "@/explain/texts";
 import { L } from "@/lib/lang";
 
 /** the sections and systems of topic 2. the shape mirrors topic 1's. */
@@ -19,7 +20,7 @@ export const CHAOS = {
 export const TOPIC = "chaos";
 
 export const SYSTEMS = [
-  { id: "speed", to: "/topics/chaos/play/speed", label: L("Speed") },
+  { id: "speed", to: "/topics/chaos/play/speed", label: pageText("chaos/speed", "title") },
   { id: "field", to: "/topics/chaos/play/field", label: L("One equation") },
   { id: "phase", to: "/topics/chaos/play/phase", label: L("Two unknowns") },
   { id: "solvers", to: "/topics/chaos/play/solvers", label: L("Solving by steps") },

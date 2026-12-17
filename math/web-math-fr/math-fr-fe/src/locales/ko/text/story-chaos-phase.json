@@ -18,7 +18,12 @@
   "Follow one swing on two graphs against time: position above, speed below. Where the position is farthest out, the speed is zero. Where the swing passes the bottom, the speed is greatest.": "그네의 한 번 흔들림을 시간에 따른 두 그래프로 따라가 본다. 위는 위치, 아래는 속도다. 위치가 가장 멀리 나간 곳에서는 속도가 0이다. 그네가 맨 아래를 지날 때 속도가 가장 크다.",
   "Now put the position along the bottom and the speed up the side. The two graphs fold into one moving point. Time has no axis here: time is the motion of the point.": "이제 위치는 가로로, 속도는 세로로 놓는다. 두 그래프가 움직이는 점 하나로 합쳐진다. 여기에는 시간축이 없다. 시간은 점의 움직임이다.",
   "Every place on this plane has its short piece, as on the last page: where a state there is heading. The picture is called the phase plane.": "이 평면의 모든 자리에는 지난 쪽처럼 짧은 선분이 하나씩 있다. 그 자리의 상태가 어디로 향하는지를 보여 준다. 이런 그림을 상평면이라 부른다.",
-  "A child who pumps a swing with the legs adds energy to small swings, and air drag takes more from large ones. From any start the motion settles on the same loop. A clock pendulum does this too.": "다리로 그네를 구르는 아이는 작은 흔들림에는 에너지를 보태고, 공기의 저항은 큰 흔들림에서 더 많이 빼앗는다. 어느 출발에서든 움직임은 같은 고리로 모인다. 시계추도 그렇게 움직인다.",
-  "Hares and lynxes obey a rule of the same kind. More hares feed more lynxes. More lynxes eat the hares. Fewer hares starve the lynxes. Their two numbers circle a loop, year after year.": "산토끼와 스라소니도 같은 종류의 규칙을 따른다. 산토끼가 많으면 스라소니가 더 먹는다. 스라소니가 많으면 산토끼가 잡아먹힌다. 산토끼가 줄면 스라소니가 굶는다. 두 수는 해마다 고리를 따라 돈다.",
+  "A child who pumps a swing with the legs makes small swings larger, and air drag makes large swings smaller. From any start the motion settles on the same loop. A clock pendulum does this too.": "다리로 그네를 구르는 아이는 작은 흔들림을 더 크게 만들고, 공기의 저항은 큰 흔들림을 더 작게 만든다. 어느 출발에서든 움직임은 같은 고리로 모인다. 시계추도 그렇게 움직인다.",
+  "For about 90 years the Hudson's Bay Company in Canada recorded how many hare and lynx furs trappers brought in. Both counts rise and fall in waves about 10 years long, and the lynx wave comes a little after the hare wave.": "약 90년 동안 캐나다의 허드슨 베이 회사는 사냥꾼들이 가져온 산토끼 가죽과 스라소니 가죽의 수를 기록했다. 두 수는 길이가 약 10년인 물결을 이루며 오르내리고, 스라소니의 물결은 산토끼의 물결보다 조금 늦게 온다.",
+  "The reason is a rule of the same kind as for the swing. More hares feed more lynxes. More lynxes eat the hares. Fewer hares starve the lynxes, and the hares return. Put hares along the bottom and lynxes up the side: the two counts circle a loop.": "이유는 그네에서와 같은 종류의 규칙이다. 산토끼가 많으면 스라소니를 더 많이 먹여 살린다. 스라소니가 많으면 산토끼를 더 많이 잡아먹는다. 산토끼가 줄면 스라소니가 굶고, 산토끼가 돌아온다. 산토끼를 가로축에, 스라소니를 세로축에 놓으면 두 수가 고리를 그리며 돈다.",
+  "Hare furs": "산토끼 가죽",
+  "Lynx furs": "스라소니 가죽",
+  "Years": "연도",
+  "Lynx later": "스라소니 뒤늦게",
   "On a plane a state can only come to rest or circle a loop, because two paths never cross. A place that draws nearby states in is called an attractor. The next page asks how a computer follows such rules without drifting off.": "평면에서 상태는 멈추거나 고리를 돌 수밖에 없다. 두 경로가 서로 만나지 않기 때문이다. 이웃한 상태를 끌어들이는 자리를 끌개라고 한다. 다음 쪽은 컴퓨터가 이런 규칙을 어떻게 따라가면서 엇나가지 않는지 묻는다."
 }

@@ -7,7 +7,8 @@ import type { Path } from "@/systems/flow";
  */
 export const STRONG = 28;
 export const MEDIUM = 20;
-export const WEAK = 5;
+// below 1 the fluid stays still: the first number falls to 0
+export const WEAK = 0.5;
 /** the heatings the reader can choose, weakest first */
 export const HEATS = [WEAK, MEDIUM, STRONG];
 
@@ -32,8 +33,10 @@ const LOG_FLOOR = 1e-18;
 // gap of 1e-7 leaves 7. a gap a little over a power of ten counts as that power, whatever the rounding of the second start
 const DIGIT_SLACK = 1e-3;
 const digitsLeft = (log: number) => Math.floor(-log + 1 - DIGIT_SLACK);
-// the roll turns by this much of the first number summed over time, and shows its full speed at this value of it
-const ROLL_K = 0.3;
+// the roll turns by this much of the first number summed over time, and shows its full speed at this value of it.
+// with 1 a turn of the roll is one loop of the path round a wing
+const ROLL_K = 1;
+const TURN = 2 * Math.PI;
 const X_FULL = 12;
 // a change of wing counts as parted once the two stay on different wings for this long, in units of time
 const PARTED_FOR = 0.5;
@@ -139,6 +142,15 @@ export function lossTimes(rho: number): number[] {
   return out;
 }
 
+/** the tenfold steps the gap has made since the start, at a time: one for each digit lost */
+export const stepsMade = (rho: number, tau: number) => Math.max(0, startDigits() - sharedAt(rho, tau));
+
+/** the gap between the two starts at a time, as the power of ten nearest below it, written out: 0.00000001, then 0.0000001 */
+export function gapWritten(rho: number, tau: number): string {
+  const power = Math.floor(sampleAt(logsOf(rho), tau) + DIGIT_SLACK);
+  return power >= 0 ? String(10 ** power) : `0.${"0".repeat(-power - 1)}1`;
+}
+
 /** the first number of a path at a time */
 export function xAt(rho: number, gap: number, tau: number): number {
   const xs = pathOf(rho, gap).xs;
@@ -228,21 +240,230 @@ export function wingsUpTo(tau: number): string {
     .join(" ");
 }
 
-const cums = new Map<number, Float64Array>();
-/** how far the roll has turned up to each sample: the first number, its speed, summed over time */
-function cumOf(rho: number): Float64Array {
-  const known = cums.get(rho);
+const cums = new Map<string, Float64Array>();
+/** how far the roll has turned up to each sample: the first number, its speed, summed over time; with `whole` its size, so reversals count too */
+function cumOf(rho: number, gap: number, whole: boolean): Float64Array {
+  const key = `${rho} ${gap} ${whole}`;
+  const known = cums.get(key);
   if (known) return known;
-  const xs = pathOf(rho, 0).xs;
+  const xs = pathOf(rho, gap).xs;
   const out = new Float64Array(SAMPLES);
-  for (let i = 1; i < SAMPLES; i += 1) out[i] = out[i - 1] + xs[(i - 1) * EVERY * 3] * SAMPLE;
-  cums.set(rho, out);
+  for (let i = 1; i < SAMPLES; i += 1) {
+    const x = xs[(i - 1) * EVERY * 3];
+    out[i] = out[i - 1] + (whole ? Math.abs(x) : x) * SAMPLE;
+  }
+  cums.set(key, out);
   return out;
 }
-/** the angle of the roll at a time */
-export const rollAt = (rho: number, tau: number) => ROLL_K * sampleAt(cumOf(rho), tau);
+/** the turns of the roll at a time, counted with sign: a reversal turns it back */
+export const rollAt = (rho: number, tau: number, gap = 0) => (ROLL_K * sampleAt(cumOf(rho, gap, false), tau)) / TURN;
+/** the turns the roll has made in all, either way, up to a time */
+export const rolledAt = (tau: number, gap = 0) => (ROLL_K * sampleAt(cumOf(STRONG, gap, true), tau)) / TURN;
 /** how fast and which way the roll turns at a time, from -1 to 1 */
-export const spinAt = (rho: number, tau: number) => Math.max(-1, Math.min(1, xAt(rho, 0, tau) / X_FULL));
+export const spinAt = (rho: number, tau: number, gap = 0) => Math.max(-1, Math.min(1, xAt(rho, gap, tau) / X_FULL));
+
+/** the turns of the roll in a unit of time, over the whole path */
+export const turnsPerTime = () => rolledAt(TAU_MAX - SAMPLE) / (TAU_MAX - SAMPLE);
+/** the turns of the roll in the time a difference takes to grow tenfold, as the story says it, to a whole turn */
+export const tenfoldTurns = () => Math.round(turnsPerTime() * tenfoldShown());
+/** the turns of the roll in the time to the size of the wings, to a whole turn */
+export const forecastTurns = () => Math.round(turnsPerTime() * forecastShown());
+/** the turns of the roll that a number of digits measured gives, and the turns the three more digits of the page's scale add */
+export const turnsOf = (digits: number) => turnsPerTime() * forecastOf(digits);
+
+// the weather on the paper strip: the first number of a path, as it is printed, and how long the strip is
+export const PAPER_SPAN = 24;
+/** the time of the old printout the numbers were typed in from */
+export const PAPER_FROM = 8;
+// the first number is the weather, and a weather unit is this many of its units
+const WEATHER_UNIT = 20;
+// the machine kept 0.506127 and printed 0.506
+const ROUNDED_AWAY = 0.000127;
+export const ROUNDED_GAP = ROUNDED_AWAY * WEATHER_UNIT;
+// the two weathers are parted when their first numbers differ by this much
+const PARTED_BY = 4;
+export const WEATHER_TOP = 22;
+
+const weather = new Map<string, Float64Array>();
+/** the weather of the first run and of the run typed in from the middle of the printout, a first number every sample; the second has the first's values before its start */
+export function weatherOf(): { first: Float64Array; second: Float64Array } {
+  const known = weather.get("first");
+  const other = weather.get("second");
+  if (known && other) return { first: known, second: other };
+  const first = new Float64Array(Math.round(PAPER_SPAN / SAMPLE) + 1);
+  const xs = pathOf(STRONG, 0).xs;
+  for (let i = 0; i < first.length; i += 1) first[i] = xs[i * EVERY * 3];
+  const at = Math.round(PAPER_FROM / DT) * 3;
+  const run = integrate(fieldOf(STRONG), [xs[at] + ROUNDED_GAP, xs[at + 1], xs[at + 2]], DT, Math.round((PAPER_SPAN - PAPER_FROM) / DT) + 1, "rk4");
+  const second = Float64Array.from(first);
+  const from = Math.round(PAPER_FROM / SAMPLE);
+  for (let i = from; i < second.length; i += 1) second[i] = run.xs[(i - from) * EVERY * 3];
+  weather.set("first", first);
+  weather.set("second", second);
+  return { first, second };
+}
+/** the time the two weathers part: the first sample after the typed-in start where they differ by a wing's width */
+export function weatherPartedAt(): number {
+  const { first, second } = weatherOf();
+  const from = Math.round(PAPER_FROM / SAMPLE);
+  const found = first.findIndex((v, i) => i > from && Math.abs(v - second[i]) > PARTED_BY);
+  return found < 0 ? PAPER_SPAN : found * SAMPLE;
+}
 
 /** the heating nearest to a value of rho among the ones the reader can choose */
 export const heatNear = (rho: number) => HEATS.reduce((best, h) => (Math.abs(h - rho) < Math.abs(best - rho) ? h : best), HEATS[0]);
+
+// the space of states as the page draws it in three dimensions: a small triad of axes in the corner nearest the eye,
+// and the fixed aim of the camera, so where a point lands on the stage can be worked out. the camera looks along the
+// third number with a little lift, so the two wings stand side by side, the one of the positive first number on the right
+export const LOOK = { azimuth: 1.65, elevation: 0.25 };
+const FOV = 42;
+const SHARE_LEAST = 0.001;
+const DIMENSIONS = [0, 1, 2];
+// the triad of the strong heating starts at this corner of the box its path fills, and each axis is this long; the
+// triad of another heating is made from the box of its own path
+const TRIAD = { corner: [-18, -24, 45], long: 16 };
+const TRIAD_PAD = 0.2;
+const TRIAD_LONG = 0.5;
+const SPAN_LEAST = 1e-6;
+
+type Vec = number[];
+type Triad = { corner: Vec; reach: Vec };
+const triads = new Map<number, Triad>();
+/** where the three axes of a heating start and end: from the corner, each to its own reach */
+function triadOf(rho: number): Triad {
+  const known = triads.get(rho);
+  if (known) return known;
+  const { corner: c, long } = TRIAD;
+  let made: Triad = { corner: c, reach: [c[0] + long, c[1] + long, c[2] - long] };
+  if (rho !== STRONG) {
+    const lo = DIMENSIONS.map(() => Infinity);
+    const hi = DIMENSIONS.map(() => -Infinity);
+    for (const p of [pathOf(rho, 0), pathOf(rho, GAP)]) {
+      for (let k = 0; k < p.count; k += 1) {
+        for (const d of DIMENSIONS) {
+          lo[d] = Math.min(lo[d], p.xs[k * 3 + d]);
+          hi[d] = Math.max(hi[d], p.xs[k * 3 + d]);
+        }
+      }
+    }
+    const span = Math.max(SPAN_LEAST, ...DIMENSIONS.map((d) => hi[d] - lo[d]));
+    const corner = [lo[0] - span * TRIAD_PAD, lo[1] - span * TRIAD_PAD, hi[2] + span * TRIAD_PAD];
+    made = { corner, reach: [corner[0] + span * TRIAD_LONG, corner[1] + span * TRIAD_LONG, corner[2] - span * TRIAD_LONG] };
+  }
+  triads.set(rho, made);
+  return made;
+}
+
+const axes = new Map<number, Path[]>();
+/** the three axes of the space of states at a heating, each from the corner to its reach; the same paths each time */
+export function axesOf(rho: number): Path[] {
+  const known = axes.get(rho);
+  if (known) return known;
+  const { corner, reach } = triadOf(rho);
+  const made = DIMENSIONS.map((k): Path => {
+    const end = corner.slice();
+    end[k] = reach[k];
+    return { xs: new Float64Array([...corner, ...end]), dim: 3, count: 2, dt: DT };
+  });
+  axes.set(rho, made);
+  return made;
+}
+
+/** the part of the stage a picture in three dimensions is drawn in */
+export type Frame = { x0: number; y0: number; x1: number; y1: number };
+const dot3 = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross3 = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit3 = (a: Vec): Vec => a.map((v) => v / Math.hypot(a[0], a[1], a[2]));
+
+const framings = new Map<number, { centre: Vec; ball: number }>();
+/** the middle of everything the picture draws at a heating and the farthest any point is from it, which is how the page fits the camera */
+function framingOf(rho: number) {
+  const known = framings.get(rho);
+  if (known) return known;
+  const all = [...axesOf(rho), pathOf(rho, 0), pathOf(rho, GAP)];
+  const lo = DIMENSIONS.map(() => Infinity);
+  const hi = DIMENSIONS.map(() => -Infinity);
+  for (const p of all) {
+    for (let k = 0; k < p.count; k += 1) {
+      for (const d of DIMENSIONS) {
+        lo[d] = Math.min(lo[d], p.xs[k * 3 + d]);
+        hi[d] = Math.max(hi[d], p.xs[k * 3 + d]);
+      }
+    }
+  }
+  const centre = DIMENSIONS.map((d) => (lo[d] + hi[d]) / 2);
+  let ball = 1e-6;
+  for (const p of all) for (let k = 0; k < p.count; k += 1) ball = Math.max(ball, Math.hypot(p.xs[k * 3] - centre[0], p.xs[k * 3 + 1] - centre[1], p.xs[k * 3 + 2] - centre[2]));
+  const made = { centre, ball };
+  framings.set(rho, made);
+  return made;
+}
+
+/** where a point of the space of states lands on the stage when the picture is drawn in a frame of it, as the page's camera sees it at a heating */
+export function screenOf(point: Vec, frame: Frame, rho = STRONG): [number, number] {
+  const { centre, ball } = framingOf(rho);
+  const aspect = (frame.x1 - frame.x0) / (frame.y1 - frame.y0);
+  const tall = ((FOV / 2) * Math.PI) / 180;
+  const narrow = Math.min(tall, Math.atan(Math.tan(tall) * aspect));
+  const away = ball / Math.sin(narrow);
+  const { azimuth: spin, elevation: lift } = LOOK;
+  const eye = [Math.cos(spin) * Math.cos(lift) * away, Math.sin(lift) * away, Math.sin(spin) * Math.cos(lift) * away];
+  const up = [-Math.cos(spin) * Math.sin(lift), Math.cos(lift), -Math.sin(spin) * Math.sin(lift)];
+  const back = unit3(eye);
+  const right = unit3(cross3(up, back));
+  const high = cross3(back, right);
+  const rel = DIMENSIONS.map((d) => point[d] - centre[d] - eye[d]);
+  const depth = -dot3(rel, back);
+  const nx = dot3(rel, right) / depth / (Math.tan(tall) * aspect);
+  const ny = dot3(rel, high) / depth / Math.tan(tall);
+  return [frame.x0 + ((nx + 1) / 2) * (frame.x1 - frame.x0), frame.y0 + ((ny + 1) / 2) * (frame.y1 - frame.y0)];
+}
+
+/** where the point of a start stands on the stage at a time of its path, as the page draws it: the gap is 0 for the first start */
+export function headAt(gap: number, tau: number, frame: Frame, rho = STRONG): [number, number] {
+  const p = pathOf(rho, gap);
+  const share = Math.max(SHARE_LEAST, Math.min(1, tau / DT / COUNT));
+  const upTo = Math.max(2, Math.floor(p.count * share));
+  const k = Math.min(p.count - 1, upTo - 1);
+  return screenOf([p.xs[k * 3], p.xs[k * 3 + 1], p.xs[k * 3 + 2]], frame, rho);
+}
+
+// the first start's path is sampled this many steps apart to find the edges of its wings
+const WING_STEP = 20;
+type WingEdge = { near: number; top: number };
+
+/**
+ * where the two wings of the first start's path stand on the stage up to a time: for each, the highest it reaches and
+ * the nearest it comes to the middle of the picture. the wing of the positive first number is the right one
+ */
+export function wingSpots(tau: number, frame: Frame, rho = STRONG): { right: WingEdge; left: WingEdge } {
+  const p = pathOf(rho, 0);
+  const last = Math.min(p.count - 1, Math.floor(tau / DT));
+  const right: WingEdge = { near: Infinity, top: -Infinity };
+  const left: WingEdge = { near: -Infinity, top: -Infinity };
+  for (let k = 0; k <= last; k += WING_STEP) {
+    const [x, y] = screenOf([p.xs[k * 3], p.xs[k * 3 + 1], p.xs[k * 3 + 2]], frame, rho);
+    const own = p.xs[k * 3] > 0 ? right : left;
+    own.top = Math.max(own.top, y);
+    own.near = p.xs[k * 3] > 0 ? Math.min(own.near, x) : Math.max(own.near, x);
+  }
+  return { right, left };
+}
+
+/**
+ * the places the names of the three axes stand at on the stage: past the end of each axis, away from the corner they
+ * start from, kept this far from the edge of the frame
+ */
+export function axisSpots(frame: Frame, past: number, edge: number, rho = STRONG): [number, number][] {
+  const { corner: start, reach } = triadOf(rho);
+  const corner = screenOf(start, frame, rho);
+  return DIMENSIONS.map((k) => {
+    const end = start.map((v, d) => (d === k ? reach[k] : v));
+    const tip = screenOf(end, frame, rho);
+    const long = Math.hypot(tip[0] - corner[0], tip[1] - corner[1]) || 1;
+    const x = tip[0] + ((tip[0] - corner[0]) / long) * past;
+    const y = tip[1] + ((tip[1] - corner[1]) / long) * past;
+    return [Math.max(frame.x0 + edge, Math.min(frame.x1 - edge, x)), Math.max(frame.y0 + edge, Math.min(frame.y1 - edge, y))];
+  });
+}

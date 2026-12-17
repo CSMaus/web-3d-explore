@@ -63,6 +63,9 @@ export type Column = { p: number; values: number[] };
 
 type Pick = (prev: Vec, now: Vec, next: Vec) => number | null;
 
+/** the sweep settings of a flow's diagram: the time step, the first long start, the short start of each column, the values kept */
+export type SweepTimes = { dt: number; first: number; short: number; keep: number };
+
 /**
  * the diagram of a flow with one setting turned slowly: each column goes on from where the column before ended,
  * so the approach to the new setting is short, and only the first column throws a long start away
@@ -116,4 +119,14 @@ export function flowSplits(columns: Column[], tol: number, hold: number, count: 
     out.push(columns[at].p);
   }
   return out;
+}
+
+/**
+ * the splits of a flow's diagram found on a grid of `fine` over the stretch where they stand. a coarse sweep that
+ * jumps from column to column leaves a cycle unsettled near its split, so the count of values shows a split too
+ * early; here each column has time to settle (`times.short`) and the steps are small
+ */
+export function fineSplits(make: (p: number) => Field, from: number, to: number, fine: number, times: SweepTimes, pick: Pick, tol: number, hold: number, count: number): number[] {
+  const columns = sweepOf(make, from, to, Math.round((to - from) / fine) + 1, times.dt, times.first, times.short, times.keep, pick);
+  return flowSplits(columns, tol, hold, count);
 }

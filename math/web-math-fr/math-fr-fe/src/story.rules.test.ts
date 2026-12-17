@@ -15,6 +15,10 @@ const storylines = import.meta.glob<{ STEPS: Step[] }>("./storylines/*/*.ts", { 
 const russian = import.meta.glob<{ default: Record<string, string> }>("./locales/ru/text/story*.json", { eager: true });
 const ru: Record<string, string> = Object.assign({}, ...readingOrder(Object.entries(russian)).map(([, m]) => m.default));
 
+// a page with approved texts has them in its approved files, in each language, and not in the locale files: its step texts and its Russian texts are read from there
+const approvedRu = import.meta.glob<{ default: { steps: Record<string, { lines: string[] }> } }>("./explain/*/*.ru.json", { eager: true });
+const approvedOf = (path: string) => approvedRu[`./explain/${path.replace("./storylines/", "").replace(".ts", "")}.ru.json`]?.default;
+
 const sentences = (text: string) => text.trim().split(/(?<=[.?!])\s+/).filter(Boolean);
 const words = (sentence: string) => sentence.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 
@@ -44,7 +48,12 @@ describe("The story texts", () => {
     const found = Object.fromEntries(Object.entries(storylines).map(([path, mod]) => [path.replace("./storylines/", "").replace(".ts", ""), mod.STEPS.length]));
     expect(found).toEqual(STORIES);
     expect(Object.keys(found).sort()).toEqual([...PAGES].sort());
-    for (const [key, count] of Object.entries(found)) expect(count >= 6 && count <= 20, `${key}: ${count} steps`).toBe(true);
+    // a page with approved texts is a chapter of its own length: its steps are those of its approved file
+    for (const [key, count] of Object.entries(found)) {
+      const own = approvedOf(`./storylines/${key}.ts`);
+      if (own) expect(Object.keys(own.steps).length, `${key}: steps of the approved file`).toBe(count);
+      else expect(count >= 6 && count <= 20, `${key}: ${count} steps`).toBe(true);
+    }
   });
 
   it("every step is complete: an id of its own, a sentence, the picture's values, and a Russian text", () => {
@@ -54,11 +63,11 @@ describe("The story texts", () => {
       const fadeKeys = Object.keys(mod.STEPS[0].fade).sort();
       const setKeys = Object.keys(mod.STEPS[0].set).sort();
       for (const s of mod.STEPS) {
-        expect(s.say.length, `${path} ${s.id}`).toBeGreaterThan(5);
+        expect((approvedOf(path)?.steps[s.id]?.lines.join(" ") ?? s.say).length, `${path} ${s.id}`).toBeGreaterThan(5);
         expect(Object.keys(s.fade).sort(), `${path} ${s.id}`).toEqual(fadeKeys);
         expect(Object.keys(s.set).sort(), `${path} ${s.id}`).toEqual(setKeys);
         for (const v of Object.values(s.fade)) expect(v >= 0 && v <= 1, `${path} ${s.id}`).toBe(true);
-        expect(ru[s.say], `${path} ${s.id}: no Russian text`).toBeTruthy();
+        expect(approvedOf(path)?.steps[s.id]?.lines.length ?? ru[s.say], `${path} ${s.id}: no Russian text`).toBeTruthy();
       }
     }
   });

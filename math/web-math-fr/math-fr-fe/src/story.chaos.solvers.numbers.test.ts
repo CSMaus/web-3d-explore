@@ -50,6 +50,20 @@ describe("The numbers of the solvers page", () => {
     expect(read.value("nR", "value")).toBeCloseTo(totalReads("rk4", AIMS[2]), 6);
   });
 
+  it("cost and tiny: the pieces of each bar times the directions of a piece are the totals, and the bands keep the ratio of the totals", () => {
+    const cost = settled("cost");
+    expect(cost.value("partE", "value") * readsOf("euler")).toBeCloseTo(totalReads("euler", AIMS[2]), 6);
+    expect(cost.value("partR", "value") * readsOf("rk4")).toBeCloseTo(totalReads("rk4", AIMS[2]), 6);
+    const tiny = settled("tiny");
+    expect(tiny.value("ratio", "value")).toBeCloseTo(totalReads("euler", AIMS[2]) / totalReads("rk4", AIMS[2]), 9);
+    expect(tiny.value("tE", "value")).toBe(totalReads("euler", AIMS[2]));
+    expect(tiny.value("tR", "value")).toBe(totalReads("rk4", AIMS[2]));
+  });
+
+  it("energy: the first swing is 1", () => {
+    expect(settled("energy").value("swingStart", "value")).toBe(1);
+  });
+
   it("the turn of the test is a whole period, so the exact end is the start", () => {
     expect(TURN).toBeCloseTo(2 * Math.PI, 12);
   });

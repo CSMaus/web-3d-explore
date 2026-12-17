@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scene } from "@/scenes/chaos/rossler";
 import { actValues, readOf, settle } from "@/scenes/stage/engine";
-import { CS, PAIRS, heightsCount, heightsOf, pairsOf } from "@/systems/rosslerRun";
+import { CS, MOST_PULLS, PAIRS, bandAt, circuitsDone, doughTime, heightsCount, heightsOf, pairGap, pairsOf, raisinGap } from "@/systems/rosslerRun";
 
 /** every number the texts of the rossler page state, recomputed from the rule and from the settled scene */
 const STEP = Object.fromEntries(scene.steps.map((s, i) => [s.id, i]));
@@ -26,7 +26,25 @@ describe("The numbers of the rossler page", () => {
     expect(heightsCount(3.5)).toBe(2);
     expect(heightsCount(4.1)).toBe(4);
     expect(settled("double").value("lblC", "x")).toBeGreaterThan(0);
-    expect(settled("double", { cTwo: 4.1 }).value("hn1", "value")).toBeCloseTo(heightsOf(4.1, 1)[0], 9);
+    const both = settled("double");
+    expect(both.value("hn1", "value")).toBeCloseTo(heightsOf(3.5, 1)[0], 9);
+    expect(both.value("hm1", "value")).toBeCloseTo(heightsOf(4.1, 1)[0], 9);
+    expect(settled("double", { cTwo: 4.1 }).value("hn1", "value")).toBeCloseTo(heightsOf(3.5, 1)[0], 9);
+  });
+
+  it("raisins: after each pull the two raisins stand further apart, and the band stays in the machine", () => {
+    const gaps = [0, 1, 2, 3].map((pulls) => raisinGap(pulls));
+    for (let i = 0; i + 1 < gaps.length; i += 1) expect(gaps[i + 1]).toBeGreaterThan(gaps[i]);
+    for (let phase = 0; phase <= MOST_PULLS; phase += 0.25) {
+      const band = bandAt(phase);
+      expect(Math.max(band.main, band.tail)).toBeLessThanOrEqual(1);
+      expect(Math.min(band.main, band.tail)).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("dough: the row goes through three circuits, and the gap of the pair ends above where it started", () => {
+    expect(circuitsDone(doughTime())).toBe(3);
+    expect(pairGap(doughTime())).toBeGreaterThan(pairGap(0));
   });
 
   it("chaos: at c = 5.7 no height repeats", () => {

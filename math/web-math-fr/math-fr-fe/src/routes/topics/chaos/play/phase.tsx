@@ -20,6 +20,7 @@ import { TOPIC } from "@/lib/chaos";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
 import { FRICTION_RANGE, KEEP, PLACES, scene, slotAt, slotOf } from "@/scenes/chaos/phase";
+import { isNarrow } from "@/scenes/kit";
 import { connect } from "@/scenes/stage/connect";
 import { STEPS } from "@/storylines/chaos/phase";
 import type { Act, Fade, Top } from "@/storylines/chaos/phase";
@@ -33,14 +34,13 @@ export const Route = createFileRoute("/topics/chaos/play/phase")({
 
 type Values = Record<string, number>;
 
-const SLOTS = ["r0", "r1", "r2", "r3"] as const;
-const adapter = connect(scene, {
-  friction: (read) => L("Friction: {{f}}", { f: read.value("law", "damp").toFixed(2) }),
-  click: (read) => L("Starts: {{n}}", { n: 1 + SLOTS.filter((slot) => read.alpha(slot) > 0).length }),
-});
+const adapter = connect(scene);
 
 /** a start placed on the plane of the story, in the place after the one placed last; the oldest of the starts kept is given up */
-const placed = (values: Values, slot: number): Values => ({ ...values, click: values.click + 1, [`s${values.click % KEEP}`]: slot });
+const placed = (values: Values, slot: number): Values => ({ ...values, click: values.click + 1, latest: slot, [`s${values.click % KEEP}`]: slot });
+
+/** whether the canvas of the story is as narrow as a phone's, so the pointer is on the narrow stage */
+const onPhone = () => isNarrow(document.querySelector('main [data-slot="task-out"] canvas')?.getBoundingClientRect().width ?? Infinity);
 
 function storyAct(act: Act, values: Values, change: (next: Values) => void) {
   switch (act) {
@@ -72,7 +72,7 @@ const storyPointer = {
   onDrag: (sx: number, sy: number, at: Where) => {
     if (at.step.act !== "click" || held.down) return;
     held.down = true;
-    const slot = slotAt(sx, sy);
+    const slot = slotAt(sx, sy, onPhone());
     if (slot !== null) at.change(placed(at.values, slot));
   },
   onRelease: () => {

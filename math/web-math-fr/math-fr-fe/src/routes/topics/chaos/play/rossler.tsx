@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Text } from "@kit/index";
+import { Button, Text } from "@kit/index";
 import { useMemo, useRef, useState } from "react";
 import { Aim } from "@/components/Aim";
 import { Choices } from "@/components/Choices";
@@ -20,12 +20,12 @@ import { GROUND, INK, ticks } from "@/lib/draw";
 import { toned } from "@/lib/panes";
 import { useRunner } from "@/lib/runner";
 import { useLook } from "@/lib/store";
-import { scene } from "@/scenes/chaos/rossler";
-import { AIM as STORY_AIM, PERIOD as STORY_PERIOD, PORT, ZOOM, orbitOf } from "@/scenes/chaos/rosslerView";
+import { KNOB, scene } from "@/scenes/chaos/rossler";
+import { AIM as STORY_AIM, PERIOD as STORY_PERIOD, ZOOM, orbitOf } from "@/scenes/chaos/rosslerView";
 import { connect } from "@/scenes/stage/connect";
 import { STEPS as STORY } from "@/storylines/chaos/rossler";
 import type { Act } from "@/storylines/chaos/rossler";
-import { CS } from "@/systems/rosslerRun";
+import { CS, MOST_PULLS } from "@/systems/rosslerRun";
 import { boxDimension, crossing, integrate, kaplanYorke, lyapunov, meanDivergence, orbitDiagram, rossler, section } from "@/systems/flow";
 import { L } from "@/lib/lang";
 
@@ -56,12 +56,28 @@ function distinct(values: number[], tol: number) {
 }
 
 const CR: [number, number] = [2, 18];
+// the step with two loops offers the two settings it draws, the second and third of the settings of c
+const DOUBLE_END = 3;
 
 const adapter = connect(scene);
 
-/** the buttons of a step that chooses c: the value of the step's action is the c on show */
+/** what the reader does on a step: pulls the band once, turns the slider of c, or picks one of the settings of c; the value of the action is the c on show */
 function storyAct(act: Act, values: Record<string, number>, change: (next: Record<string, number>) => void) {
-  const options = CS.map((c) => ({ id: String(c), label: L("c = {{c}}", { c: c.toFixed(1) }) }));
+  if (act === "pull") {
+    return (
+      <Button onClick={() => change({ ...values, pull: Math.min(MOST_PULLS, (values.pull ?? 0) + 1) })} disabled={(values.pull ?? 0) >= MOST_PULLS}>
+        {L("Pull once")}
+      </Button>
+    );
+  }
+  if (act === "knob") {
+    return (
+      <div className="max-w-2xl">
+        <Slider label={L("c = {{c}}", { c: (values.knob ?? KNOB.start).toFixed(1) })} min={KNOB.min} max={KNOB.max} step={KNOB.step} value={values.knob ?? KNOB.start} format={(v) => v.toFixed(1)} onChange={(v) => change({ ...values, knob: v })} />
+      </div>
+    );
+  }
+  const options = (act === "cTwo" ? CS.slice(1, DOUBLE_END) : CS).map((c) => ({ id: String(c), label: L("c = {{c}}", { c: c.toFixed(1) }) }));
   return <Choices options={options} value={String(values[act])} onPick={(id) => change({ ...values, [act]: Number(id) })} />;
 }
 
@@ -76,8 +92,11 @@ function cardOf(): string {
  */
 function storyLayer() {
   const orbit = orbitOf((item) => adapter.layerValues(item));
+  const zone = adapter.layerValues("axes");
+  const share: [number, number, number, number] = zone.fx1 > zone.fx0 && zone.fy1 > zone.fy0 ? [zone.fx0, 1 - zone.fy1, zone.fx1 - zone.fx0, zone.fy1 - zone.fy0] : [0, 0, 1, 1];
   return (
-    <div className="absolute inset-0">
+    <div className="absolute inset-0 flex items-center justify-center [container-type:size]">
+      <div className="relative aspect-[130/75] w-[min(100cqw,calc(100cqh*130/75))] max-[599px]:aspect-square max-[599px]:w-full">
       <Orbit3
         className="h-full w-full"
         paths={orbit.paths}
@@ -94,8 +113,9 @@ function storyLayer() {
         headAlpha={orbit.headAlpha}
         version={orbit.version}
         fit
-        port={PORT}
+        port={share}
       />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import type { BarItem, DotItem, FrameItem, LabelItem, NumberItem, PathItem, ScaleItem, SegmentItem } from "@/scenes/stage/types";
-import type { Point } from "@/scenes/stage/geometry";
 import type { Side } from "@/scenes/stage/place";
 
 /**
@@ -15,8 +14,8 @@ export function live<I extends { colour: string }>(def: Omit<I, "colour">, colou
 
 export const dotOf = (colour: Colour): DotItem => live<DotItem>({ kind: "dot" }, colour);
 export const segmentOf = (colour: Colour, weight = 1): SegmentItem => live<SegmentItem>({ kind: "segment", weight }, colour);
-export const pathOf = (colour: Colour, pts: Point[], weight = 1): PathItem => live<PathItem>({ kind: "path", pts, weight }, colour);
-export const barOf = (colour: Colour): BarItem => live<BarItem>({ kind: "bar" }, colour);
+export const pathOf = (colour: Colour, pts: PathItem["pts"], weight = 1): PathItem => live<PathItem>({ kind: "path", pts, weight }, colour);
+export const barOf = (colour: Colour, least?: number): BarItem => live<BarItem>({ kind: "bar", least }, colour);
 export const frameOf = (colour: Colour, weight = 1): FrameItem => live<FrameItem>({ kind: "frame", weight }, colour);
 export const scaleOf = (colour: Colour, divisions: number): ScaleItem => live<ScaleItem>({ kind: "scale", divisions }, colour);
 export const labelOf = (colour: Colour, align: CanvasTextAlign, beside?: { of: string; sides?: Side[]; first?: boolean }): LabelItem =>

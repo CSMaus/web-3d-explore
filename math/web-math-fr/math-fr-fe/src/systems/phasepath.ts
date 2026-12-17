@@ -71,6 +71,16 @@ export function drivenPeriod(): number {
 /** the numbers of hares and lynxes, from a start, at a time */
 export const huntAt = (start: Point, u: number): Point => onWalk(walk(huntField, keyOf("hunt", start), start), u);
 
+/** how long one round of the hares and lynxes takes: the time between two upward crossings of the lynx number through its starting value */
+export function huntPeriod(start: Point): number {
+  const times: number[] = [];
+  for (let u = DT; u < SPAN && times.length < 1; u += DT) {
+    const [a, b] = [huntAt(start, u)[1], huntAt(start, u + DT)[1]];
+    if (a < start[1] && b >= start[1]) times.push(u + (DT * (start[1] - a)) / (b - a));
+  }
+  return times.length === 1 ? times[0] : 2 * Math.PI;
+}
+
 /** the points of a path from one time to another, one every `step` of time, and the last at `up` */
 export function traceOf(at: (u: number) => Point, from: number, up: number, step: number): Point[] {
   const out: Point[] = [];

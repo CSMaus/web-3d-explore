@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-/** the section of one page in docs/story-pack-4/20-pages.md: its three lines and the table of its steps */
-const PAGES_FILE = path.resolve(process.cwd(), "../docs/story-pack-4/20-pages.md");
+/** the section of one page in docs/story-pack-6/90-other-pages.md: its three lines and the table of its steps */
+const PAGES_FILE = path.resolve(process.cwd(), "../docs/story-pack-6/90-other-pages.md");
 const LINES: Record<string, "question" | "leads" | "where"> = { "Вопрос": "question", "Куда ведёт": "leads", "Где мы": "where" };
 
 export type Pair = { en: string; ru: string };
@@ -41,7 +41,7 @@ export function textProblems(table: PageTable, held: Held): string[] {
 
 export function tableOf(page: string): PageTable | null {
   const lines = readFileSync(PAGES_FILE, "utf8").split("\n");
-  const from = lines.findIndex((l) => l.startsWith("## Страница `") && l.includes(`\`${page}\``));
+  const from = lines.findIndex((l) => l.startsWith("## Страница `") && (l.includes(`\`${page}\``) || l.includes(`/${page}\``)));
   if (from < 0) return null;
   const rest = lines.slice(from + 1);
   const section = rest.slice(0, Math.max(0, rest.findIndex((l) => l.startsWith("## "))) || rest.length);
