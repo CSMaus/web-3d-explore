@@ -1,272 +1,133 @@
-import { PlayColumns } from "@/components/TaskPage";
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { L } from "@/lib/lang";
-import { Label, Text, Heading } from "@kit/index";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { Chips } from "@/components/Chips";
-import { Equations } from "@/components/Equations";
-import { Frame } from "@/components/Frame";
-import { MapMaths } from "@/components/MapMaths";
-import { PaletteBar } from "@/components/PaletteBar";
-import { Readout } from "@/components/Readout";
-import { SaveImage } from "@/components/SaveImage";
+import { Button, Text } from "@kit/index";
+import { Choices } from "@/components/Choices";
+import { IfsExperiment } from "@/components/fractals/IfsExperiment";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
+import { pageText, pageTitle } from "@/explain/texts";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/systems";
-import { useLook } from "@/lib/store";
-import {
-  IFS_PRESETS,
-  KEYS,
-  LIMITS,
-  boxDim,
-  carrierOf,
-  contraction,
-  runGame,
-  type Map2,
-} from "@/systems/ifs";
+import { scene } from "@/scenes/fractals/ifs";
+import { ACT_RANGE, MORE_FEW, MORE_MANY } from "@/scenes/fractals/ifsActs";
+import { ACT_RANGE_B } from "@/scenes/fractals/ifsBActs";
+import { TWEAKED } from "@/scenes/fractals/ifsBKit";
+import { word } from "@/scenes/fractals/ifsText";
+import { connect } from "@/scenes/stage/connect";
+import { plainTo } from "@/scenes/stage/plain";
+import { STEPS as STORY } from "@/storylines/fractals/ifs";
+import type { Act } from "@/storylines/fractals/ifs";
 
 export const Route = createFileRoute("/topics/fractals/play/ifs")({
   loader: () => api.system(TOPIC, "ifs"),
   component: IfsPage,
 });
 
-const MODES = ["single", "per move", "by branch", "one move"] as const;
-type Mode = (typeof MODES)[number];
-const MODE_LABEL: Record<Mode, string> = {
-  single: L("One colour"),
-  "per move": L("By move"),
-  "by branch": L("By branch"),
-  "one move": L("One branch"),
-};
+const PAGE = "fractals/ifs";
+const adapter = connect(scene);
 
+type Values = Record<string, number>;
+type Change = (next: Values) => void;
+
+// the words of the choices, in the order of their values: the start of the maps, the colouring of the points, the chances, the figures
+const STARTS = ["start.square", "start.circle", "start.letter"];
+const COLOURINGS = ["colour.last", "colour.before"];
+const CHANCES = ["chance.barnsley", "chance.equal"];
+const FIGURES = ["others.dragon", "others.levy", "others.tree"];
+
+/** an angle as the page writes it: the decimal sign of the language, one digit after it at most, so never more than three figures */
+const degrees = (v: number): string => `${plainTo(v, 1)}°`;
+/** a number of a slider as the page writes it: two digits after the decimal sign at most */
+const shown = (v: number): string => plainTo(v, 2);
+
+/** the choice of one of the words, by the number it sets on an act */
+function Pick({ words, act, values, change }: { words: string[]; act: string; values: Values; change: Change }) {
+  return <Choices options={words.map((id, k) => ({ id: String(k), label: word(id) }))} value={String(Math.round(values[act]))} onPick={(id) => change({ ...values, [act]: Number(id) })} />;
+}
+
+/** a button that adds `by` to an act and stops at its most */
+function Add({ act, id, by, most, values, change }: { act: string; id: string; by: number; most: number; values: Values; change: Change }) {
+  return (
+    <Button onClick={() => change({ ...values, [act]: Math.min(most, values[act] + by) })} disabled={values[act] >= most}>
+      {word(id)}
+    </Button>
+  );
+}
+
+/** the control of the action of a step: a button, a slider, or a choice */
+function storyAct(act: Act, values: Values, change: Change) {
+  switch (act) {
+    case "apply":
+      return <Add act="apply" id="apply.button" by={1} most={ACT_RANGE.apply.max} values={values} change={change} />;
+    case "any":
+      return (
+        <div className="space-y-2 pr-4">
+          <Text kind="note" as="p">
+            {word("start.choice")}
+          </Text>
+          <Pick words={STARTS} act="anyShape" values={values} change={change} />
+          <Add act="any" id="apply.button" by={1} most={ACT_RANGE.any.max} values={values} change={change} />
+        </div>
+      );
+    case "shrink":
+      return <Add act="shrink" id="step.button" by={1} most={ACT_RANGE.shrink.max} values={values} change={change} />;
+    case "attractor":
+      return <Add act="attractor" id="apply.button" by={1} most={ACT_RANGE.attractor.max} values={values} change={change} />;
+    case "game":
+      return <Add act="game" id="dice.button" by={1} most={ACT_RANGE.game.max} values={values} change={change} />;
+    case "play":
+      return (
+        <div className="flex flex-wrap gap-2 pr-4">
+          <Add act="play" id="more.hundred" by={MORE_FEW} most={ACT_RANGE.play.max} values={values} change={change} />
+          <Add act="play" id="more.many" by={MORE_MANY} most={ACT_RANGE.play.max} values={values} change={change} />
+        </div>
+      );
+    case "address":
+      return (
+        <div className="pr-4">
+          <Pick words={COLOURINGS} act="address" values={values} change={change} />
+        </div>
+      );
+    case "general":
+      return (
+        <div className="space-y-2 pr-4">
+          <Slider label={word("turn.slider")} min={ACT_RANGE_B.general.min} max={ACT_RANGE_B.general.max} step={ACT_RANGE_B.general.step} value={values.general} format={(v) => `${Math.round(v)}°`} onChange={(v) => change({ ...values, general: v })} />
+          <Slider label={word("squeeze.slider")} min={ACT_RANGE_B.generalSqueeze.min} max={ACT_RANGE_B.generalSqueeze.max} step={ACT_RANGE_B.generalSqueeze.step} value={values.generalSqueeze} format={shown} onChange={(v) => change({ ...values, generalSqueeze: v })} />
+        </div>
+      );
+    case "chance":
+      return (
+        <div className="pr-4">
+          <Pick words={CHANCES} act="chance" values={values} change={change} />
+        </div>
+      );
+    case "grow":
+      // the button runs the game to its end once: the points then come in portions, a hundred a frame, and the page goes on
+      return (
+        <Button onClick={() => change({ ...values, grow: ACT_RANGE_B.grow.max })} disabled={values.grow > ACT_RANGE_B.grow.start}>
+          {word("run.button")}
+        </Button>
+      );
+    case "tweak":
+      return (
+        <div className="pr-4">
+          <Slider label={word("main.slider")} min={ACT_RANGE_B.tweak.min} max={ACT_RANGE_B.tweak.max} step={ACT_RANGE_B.tweak.step} value={values.tweak} format={degrees} onChange={(v) => change({ ...values, tweak: v })} />
+        </div>
+      );
+    case "others":
+      return (
+        <div className="pr-4">
+          <Pick words={FIGURES} act="others" values={values} change={change} />
+        </div>
+      );
+  }
+}
+
+/** the page of chapter 3: the story over the experiment */
 function IfsPage() {
   const system = Route.useLoaderData();
-  const palette = useLook((s) => s.palette);
-  const stage = useRef<HTMLElement | null>(null);
-  const [preset, setPreset] = useState("Barnsley fern");
-  const [maps, setMaps] = useState<Map2[]>(() => IFS_PRESETS["Barnsley fern"].map((m) => ({ ...m })));
-  const [active, setActive] = useState(1);
-  const [points, setPoints] = useState(90000);
-  const [drop, setDrop] = useState(20);
-  const [mode, setMode] = useState<Mode>("per move");
-
-  const run = useMemo(
-    () => runGame(maps, { points, startx: 0, starty: 0, drop }),
-    [maps, points, drop],
-  );
-
-  const spot = Math.min(active, maps.length - 1);
-
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-      ctx.fillStyle = palette.back;
-      ctx.fillRect(0, 0, w, h);
-      const { xs, ys, who, tag, kept, escaped } = run;
-      if (escaped || kept < 10) return;
-      let x0 = Infinity;
-      let x1 = -Infinity;
-      let y0 = Infinity;
-      let y1 = -Infinity;
-      for (let i = 0; i < kept; i++) {
-        if (xs[i] < x0) x0 = xs[i];
-        if (xs[i] > x1) x1 = xs[i];
-        if (ys[i] < y0) y0 = ys[i];
-        if (ys[i] > y1) y1 = ys[i];
-      }
-      const pad = 0.05;
-      const sx = x1 - x0 || 1;
-      const sy = y1 - y0 || 1;
-      const k = Math.min((w * (1 - 2 * pad)) / sx, (h * (1 - 2 * pad)) / sy);
-      const ox = (w - sx * k) / 2 - x0 * k;
-      const oy = h - (h - sy * k) / 2 + y0 * k;
-      const single = palette.roles[1] ?? palette.ink;
-      const dim = "#3a4048";
-      for (let i = 0; i < kept; i++) {
-        const px = xs[i] * k + ox;
-        const py = oy - ys[i] * k;
-        if (px < 0 || px >= w || py < 0 || py >= h) continue;
-        if (mode === "single") ctx.fillStyle = single;
-        else if (mode === "per move") ctx.fillStyle = palette.roles[who[i] % palette.roles.length];
-        else if (mode === "by branch") ctx.fillStyle = palette.roles[tag[i] % palette.roles.length];
-        else ctx.fillStyle = tag[i] === spot ? palette.roles[0] : dim;
-        ctx.fillRect(px, py, 1, 1);
-      }
-    },
-    [run, palette, mode, spot],
-  );
-
-  const dimension = useMemo(() => boxDim(run.xs, run.ys, run.kept), [run]);
-  const tally = useMemo(() => {
-    const out = new Array(maps.length).fill(0);
-    const key = mode === "by branch" || mode === "one move" ? run.tag : run.who;
-    for (let i = 0; i < run.kept; i++) out[key[i]]++;
-    return out;
-  }, [run, maps.length, mode]);
-
-  const carrier = useMemo(() => carrierOf(maps), [maps]);
-
-  const setCoeff = (key: string, value: number) => {
-    setMaps((prev) =>
-      prev.map((m, i) => (i === spot ? { ...m, [key]: value } : m)),
-    );
-  };
-
-  const pickPreset = (name: string) => {
-    setPreset(name);
-    setMaps(IFS_PRESETS[name].map((m) => ({ ...m })));
-    setActive((a) => Math.min(a, IFS_PRESETS[name].length - 1));
-  };
-
-  return (
-    <div>
-      <Heading level={1} className="mt-4">{system?.name ?? L("Iterated maps")}</Heading>
-      <Text kind="body" as="p" className="mt-2 max-w-2xl">
-        {L("Can a few rules draw a fern? This page draws a shape with one point and a few moves. A move is a rule that takes a point and gives a new one: it shrinks the plane, turns it and shifts it. The page starts from one point, picks a move at random, applies it, marks the new point and repeats this about 90,000 times. The points do not scatter: they pile up on one fixed shape, at first a fern made by four moves. The chips load other shapes, and the sliders change the numbers of one move. Two things to look for: which part of the shape each move draws, and the dimension, a number that says how much of the plane the shape fills (1 for a line, 2 for a filled area).")}
-      </Text>
-      <PlayColumns
-        input={<>
-          <section data-slot="panel">
-            <Label>{L("READY-MADE SHAPES")}</Label>
-            <div className="mt-3">
-              <Chips items={Object.keys(IFS_PRESETS).map((k) => L(k))} active={L(preset)} onPick={(item) => pickPreset(Object.keys(IFS_PRESETS).find((k) => L(k) === item) ?? item)} />
-            </div>
-          </section>
-
-          <section data-slot="panel">
-            <Label>{L("MOVE")}</Label>
-            <div className="mt-3">
-              <Chips
-                items={maps.map((_, i) => L("Move {{n}}", { n: i + 1 }))}
-                active={L("Move {{n}}", { n: spot + 1 })}
-                onPick={(item) => setActive(maps.findIndex((_, i) => L("Move {{n}}", { n: i + 1 }) === item))}
-                tint={(_, i) =>
-                  mode === "single" ? undefined : palette.roles[i % palette.roles.length]
-                }
-              />
-            </div>
-            <Text kind="note" as="p" className="mt-3">
-              {L("The chips pick the move to change. A move sends a point with coordinates x (across) and y (up) to a new point: new x = a·x + b·y + e, new y = c·x + d·y + f. The numbers a, b, c and d shrink, stretch and turn the shape, e and f shift it. The last slider sets how often this move is picked at each step.")}
-            </Text>
-            <div className="mt-4 space-y-2">
-              {KEYS.map((key) => (
-                <Slider
-                  key={key}
-                  label={key}
-                  min={-LIMITS[key]}
-                  max={LIMITS[key]}
-                  step={0.005}
-                  value={maps[spot][key]}
-                  onChange={(v) => setCoeff(key, v)}
-                />
-              ))}
-              <Slider
-                label={L("Chance of being picked")}
-                min={0}
-                max={1}
-                step={0.005}
-                value={maps[spot].p}
-                onChange={(v) => setCoeff("p", v)}
-              />
-            </div>
-            <div data-text="caption" className="mt-4 space-y-1">
-              {maps.map((m, i) => {
-                const s = contraction(m);
-                return (
-                  <div key={i} className={s < 1 ? "text-muted-foreground" : "text-destructive"}>
-                    {L("Move {{n}} multiplies lengths by at most {{s}}", { n: i + 1, s: s.toFixed(3) })}
-                    {s < 1 ? "" : `  - ${L("more than 1, so this move stretches")}`}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          <section data-slot="panel">
-            <Label>{L("EQUATIONS")}</Label>
-            <Text kind="note" as="p" className="mt-2">
-              {L("Every move written out with its current numbers: x' and y' are the coordinates of the new point. A move has the same colour as the points it places on the picture, so changing its numbers changes the part of the shape in that colour. Tapping a move selects it for the sliders above.")}
-            </Text>
-            <div className="mt-3">
-              <MapMaths
-                maps={maps}
-                active={spot}
-                carrier={carrier}
-                colourOf={(i) => palette.roles[i % palette.roles.length]}
-                tinted={mode !== "single"}
-                onPick={setActive}
-              />
-            </div>
-          </section>
-
-          <section data-slot="panel">
-            <Label>{L("COLOUR")}</Label>
-            <div className="mt-3 space-y-3">
-              <Chips items={MODES.map((m) => MODE_LABEL[m])} active={MODE_LABEL[mode]} onPick={(item) => setMode(MODES.find((m) => MODE_LABEL[m] === item) ?? mode)} />
-              <PaletteBar />
-              <Slider
-                label={L("Points drawn")}
-                min={2000}
-                max={300000}
-                step={2000}
-                value={points}
-                format={(v) => Math.round(v).toLocaleString()}
-                onChange={(v) => setPoints(Math.round(v))}
-              />
-              <Slider
-                label={L("Points skipped at the start")}
-                min={0}
-                max={200}
-                step={5}
-                value={drop}
-                format={(v) => String(Math.round(v))}
-                onChange={(v) => setDrop(Math.round(v))}
-              />
-              <Text kind="note" as="p">
-                {L("One colour paints every point alike. By move gives each point the colour of the move that placed it. By branch gives each point the colour of the last move it went through, not counting the move that shrinks the least, because that move only repeats the whole shape a little smaller. In the fern this colours the leaves on one side of the stem, the leaves on the other side and the stem itself. One branch lights only the branch of the move chosen above. The first points are computed but not drawn, because they have not yet reached the shape.")}
-              </Text>
-            </div>
-          </section>
-
-          <Equations system={system} />
-        </>}
-
-        output={<>
-          <section
-            ref={stage}
-            data-slot="plot"
-            className="relative h-[min(620px,calc(100vh-12rem))] overflow-hidden"
-            style={{ background: palette.back }}
-          >
-            <Frame draw={draw} className="block h-full w-full" />
-            {run.escaped ? (
-              <Text kind="warning" as="p" className="absolute inset-x-0 top-1/2 px-8 text-center">
-                {L("The point flew off far away, so there is no shape to draw. This happens when a move stretches lengths (its number above is more than 1) and is picked too often.")}
-              </Text>
-            ) : null}
-          </section>
-          <SaveImage stage={stage} name="iterated-maps" />
-          <Readout
-            rows={[
-              [L("Points on the picture"), run.kept.toLocaleString()],
-              [L("Dimension (1 means a line, 2 a filled area)"), dimension ? dimension.toFixed(3) : "-"],
-              [
-                L("Points counted by"),
-                mode === "by branch" || mode === "one move"
-                  ? L("Branch (move {{n}} shrinks the least and is not counted)", { n: carrier + 1 })
-                  : L("The move that placed them"),
-              ],
-              ...maps.map(
-                (_, i) => [
-                  mode === "by branch" || mode === "one move"
-                    ? L("Points on the branch of move {{n}}", { n: i + 1 })
-                    : L("Points placed by move {{n}}", { n: i + 1 }),
-                  tally[i].toLocaleString(),
-                ] as [string, string],
-              ),
-            ]}
-          />
-        </>}
-      />
-    </div>
-  );
+  const head = { title: pageTitle(PAGE, system?.name ?? pageText(PAGE, "title")), where: pageText(PAGE, "where"), job: pageText(PAGE, "question"), lead: pageText(PAGE, "leads") };
+  // a fern that was drawn coarse while its number moved is drawn in full once it has stopped: the plots are told to draw again, whether or not the clock is running
+  useEffect(() => TWEAKED.onFull(() => window.dispatchEvent(new Event("retone"))), []);
+  return <IfsExperiment system={system} head={head} story={<StoryOf steps={STORY} scene={adapter} act={storyAct} />} />;
 }

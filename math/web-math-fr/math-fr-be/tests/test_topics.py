@@ -242,14 +242,18 @@ def test_an_unknown_topic_is_a_404(client: TestClient):
 
 def test_equations_belong_to_their_topic(client: TestClient):
     body = client.get("/api/topics/fractals/equations").json()
-    assert len(body["systems"]) == 10
+    assert len(body["systems"]) == 13
     assert len(body["definitions"]) == 4
     ids = [s["id"] for s in body["systems"]]
+    # the ten chapters of the topic in the order of its chain, then the three pages of the applications
     assert ids == [
+        "similar",
+        "dimension",
         "ifs",
         "lsystem",
-        "lichtenberg",
         "dla",
+        "lichtenberg",
+        "orbit",
         "julia",
         "mandelbrot",
         "mandelbulb",

@@ -89,7 +89,9 @@ describe.each(WIRED)("The story on the page %s", (key: string) => {
       expect(screen.getAllByRole("button", { name: /^(Run( again)?|Pause)$/ }).length).toBe(1);
       expect(screen.getAllByRole("button", { name: "Reset" }).length).toBe(1);
     }
-    expect(document.querySelector('[data-slot="verdict"]')?.textContent?.length ?? 0).toBeGreaterThan(20);
+    // the experiments of the fractals pages never had a verdict line: there the picture of the experiment is what has to stay
+    if (topic === "fractals") expect(document.querySelector('[data-slot="task-out"]')).toBeTruthy();
+    else expect(document.querySelector('[data-slot="verdict"]')?.textContent?.length ?? 0).toBeGreaterThan(20);
     view.unmount();
   });
 });

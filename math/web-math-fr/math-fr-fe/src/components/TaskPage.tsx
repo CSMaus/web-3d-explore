@@ -88,7 +88,11 @@ export function ToNext(): JSX.Element | null {
   return router ? <NextLink /> : null;
 }
 
-export function TaskPage({ title, job, lead, where, input, run, picture, result, more, below, story }: Props) {
+/**
+ * the head of a play page: the title, the line saying where the page stands, the question, the lead, and the story with the heading of the
+ * experiment under it. TaskPage opens with it, and so does a page whose experiment has a layout of its own
+ */
+export function PageTop({ title, job, lead, where, story }: Pick<Props, "title" | "job" | "lead" | "where" | "story">) {
   return (
     <>
       <Heading className="mt-4">{title}</Heading>
@@ -111,6 +115,14 @@ export function TaskPage({ title, job, lead, where, input, run, picture, result,
           </Heading>
         </>
       ) : null}
+    </>
+  );
+}
+
+export function TaskPage({ title, job, lead, where, input, run, picture, result, more, below, story }: Props) {
+  return (
+    <>
+      <PageTop title={title} job={job} lead={lead} where={where} story={story} />
 
       <PlayColumns
         input={

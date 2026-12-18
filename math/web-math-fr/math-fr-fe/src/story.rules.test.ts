@@ -28,7 +28,10 @@ const SERIES: Limits = { sentences: 2, en: 14, ru: 12, digits: false };
 const PROBABILITY: Limits = { sentences: 4, en: 26, ru: 26, digits: true };
 // the chaos stories of pack 4 may run to five sentences a step
 const CHAOS: Limits = { sentences: 5, en: 26, ru: 26, digits: true };
-const limitsOf = (path: string): Limits => (path.startsWith("./storylines/chaos/") ? CHAOS : path.startsWith("./storylines/probability/") ? PROBABILITY : SERIES);
+// the fractals chapters of pack 8 are written to the same measure as the chaos chapters
+const FRACTALS: Limits = CHAOS;
+const limitsOf = (path: string): Limits =>
+  path.startsWith("./storylines/chaos/") ? CHAOS : path.startsWith("./storylines/fractals/") ? FRACTALS : path.startsWith("./storylines/probability/") ? PROBABILITY : SERIES;
 
 function check(where: string, text: string, most: number, limits: Limits): string[] {
   const out: string[] = [];

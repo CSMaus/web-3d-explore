@@ -18,6 +18,13 @@ export const plainTo = (v: number, digits: number, lang?: string): string => {
   return r < 0 ? `−${text}` : text;
 };
 
+/** the number with exactly this many digits after the decimal sign, trailing zeros kept: 6,00 in Russian and French, 6.00 in English and Korean, with the true minus sign */
+export const fixedTo = (v: number, digits: number, lang?: string): string => {
+  const r = Number(v.toFixed(digits));
+  const text = Math.abs(r).toFixed(digits).replace(".", decimalOf(lang));
+  return r < 0 ? `−${text}` : text;
+};
+
 // a number inside a formula: a digit, a decimal sign and a digit
 const DECIMAL = /(\d)[.,](\d)/g;
 // a colour command keeps its argument (a colour may hold a point), so only the text between such arguments is set again

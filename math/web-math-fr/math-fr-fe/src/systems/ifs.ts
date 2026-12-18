@@ -140,3 +140,119 @@ export function boxDim(xs: Float64Array, ys: Float64Array, kept: number, opt: Di
   }
   return den === 0 ? null : -num / den;
 }
+
+// --- the maths of the story of the page (chapter 3): maps as plain affine maps, a game of chance with a seed, the pieces a figure is cut into ---
+
+/** the six numbers of a map: (x, y) goes to (a x + b y + e, c x + d y + f) */
+export type Affine = Pick<Map2, "a" | "b" | "c" | "d" | "e" | "f">;
+
+export const IDENTITY: Affine = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+
+/** the number of points of the finished fern, and how many first points of a game are not drawn */
+export const FERN_POINTS = 90000;
+export const FIRST_DROPPED = 20;
+/** the corners of the Sierpinski triangle the three maps of the preset lead to */
+export const TRIANGLE: [number, number][] = [[0, 0], [1, 0], [0.5, 0.866]];
+/** the three maps of the Sierpinski triangle and the four of the fern, as the preset gives them */
+export const SIERPINSKI = IFS_PRESETS["Sierpinski triangle"];
+export const FERN = IFS_PRESETS["Barnsley fern"];
+
+/** the image of a point under a map */
+export const applyAffine = (m: Affine, [x, y]: [number, number]): [number, number] => [m.a * x + m.b * y + m.e, m.c * x + m.d * y + m.f];
+
+/** the map that does `inner` first and `outer` after it */
+export const composeAffine = (outer: Affine, inner: Affine): Affine => ({
+  a: outer.a * inner.a + outer.b * inner.c,
+  b: outer.a * inner.b + outer.b * inner.d,
+  c: outer.c * inner.a + outer.d * inner.c,
+  d: outer.c * inner.b + outer.d * inner.d,
+  e: outer.a * inner.e + outer.b * inner.f + outer.e,
+  f: outer.c * inner.e + outer.d * inner.f + outer.f,
+});
+
+/** the map a share `t` of the way from one map to another, number by number: the picture of a map being applied */
+export const lerpAffine = (from: Affine, to: Affine, t: number): Affine => ({
+  a: from.a + (to.a - from.a) * t,
+  b: from.b + (to.b - from.b) * t,
+  c: from.c + (to.c - from.c) * t,
+  d: from.d + (to.d - from.d) * t,
+  e: from.e + (to.e - from.e) * t,
+  f: from.f + (to.f - from.f) * t,
+});
+
+/**
+ * the maps that cut a figure into the pieces of a level: the level 0 is the figure itself, and each piece of level k gives, for each map in turn, one of level k + 1
+ * (the piece with the map applied to it), so the piece `i * maps.length + m` is the child of the piece `i`. there are maps.length ** level pieces
+ */
+export function pieceMaps(maps: readonly Affine[], level: number): Affine[] {
+  let pieces: Affine[] = [IDENTITY];
+  for (let k = 0; k < level; k += 1) pieces = pieces.flatMap((piece) => maps.map((m) => composeAffine(m, piece)));
+  return pieces;
+}
+
+/** a random source that is the same at every opening of the page for the same seed (mulberry32) */
+export function seeded(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** the throw of a die with these chances: the number of the map the roll `r`, from 0 to 1, picks */
+export function pickMap(maps: readonly Map2[], r: number): number {
+  const sum = maps.reduce((a, m) => a + Math.max(m.p, 0), 0) || 1;
+  let acc = 0;
+  for (let k = 0; k < maps.length - 1; k += 1) {
+    acc += Math.max(maps[k].p, 0) / sum;
+    if (r <= acc) return k;
+  }
+  return maps.length - 1;
+}
+
+/** the game of chance with a seed: `xs[i]` is the place after the throw `i`, and `xs[0]` the start; `who[i]` is the map thrown at `i` and `before[i]` the map thrown before it (255 where there is none) */
+export type Played = { xs: Float64Array; ys: Float64Array; who: Uint8Array; before: Uint8Array; escaped: boolean };
+
+export const NONE = 255;
+
+export function playGame(maps: readonly Map2[], o: { throws: number; seed: number; startx: number; starty: number; equal?: boolean }): Played {
+  const own = o.equal ? maps.map((m) => ({ ...m, p: 1 })) : maps;
+  const roll = seeded(o.seed);
+  const n = o.throws + 1;
+  const [xs, ys, who, before] = [new Float64Array(n), new Float64Array(n), new Uint8Array(n).fill(NONE), new Uint8Array(n).fill(NONE)];
+  [xs[0], ys[0]] = [o.startx, o.starty];
+  let escaped = false;
+  for (let i = 1; i < n; i += 1) {
+    const k = pickMap(own, roll());
+    [xs[i], ys[i]] = applyAffine(own[k], [xs[i - 1], ys[i - 1]]);
+    who[i] = k;
+    before[i] = who[i - 1];
+    if (!isFinite(xs[i]) || !isFinite(ys[i]) || Math.abs(xs[i]) > 1e6 || Math.abs(ys[i]) > 1e6) {
+      escaped = true;
+      break;
+    }
+  }
+  return { xs, ys, who, before, escaped };
+}
+
+/** the distance between two points and between their images under a map, again and again: `n + 1` distances, the first the start */
+export function distancesUnder(m: Affine, p: [number, number], q: [number, number], n: number): number[] {
+  const out = [Math.hypot(p[0] - q[0], p[1] - q[1])];
+  let [a, b] = [p, q];
+  for (let k = 0; k < n; k += 1) {
+    [a, b] = [applyAffine(m, a), applyAffine(m, b)];
+    out.push(Math.hypot(a[0] - b[0], a[1] - b[1]));
+  }
+  return out;
+}
+
+/** the share of the throws of a played game, from the throw `from` on, that are each map */
+export function sharesOf(played: Played, maps: number, from = 1): number[] {
+  const tally = new Array<number>(maps).fill(0);
+  for (let i = from; i < played.who.length; i += 1) tally[played.who[i]] += 1;
+  const total = tally.reduce((a, b) => a + b, 0) || 1;
+  return tally.map((t) => t / total);
+}

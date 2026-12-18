@@ -50,6 +50,22 @@ export function rngFrom(seed: number) {
   };
 }
 
+/** where the pen stands and which way it faces after the first letters of a word, and the lines it has drawn so far */
+export type PenState = { x: number; y: number; heading: number; depth: number; segs: Seg[] };
+
+const NO_JITTER = () => 0;
+
+/**
+ * the pen after the first `letters` letters of a word, read through `turtle` itself: one more F is put after those letters, and the line that F draws starts where the
+ * pen stands and goes the way it faces. a letter that draws is a line; a bracket that closes puts the pen back where the bracket that opened it left it
+ */
+export function penAfter(word: string, angleDeg: number, letters: number): PenState {
+  const upTo = Math.max(0, Math.min(word.length, Math.floor(letters)));
+  const probe = turtle(`${word.slice(0, upTo)}F`, angleDeg, 0, NO_JITTER);
+  const last = probe[probe.length - 1];
+  return { x: last.x0, y: last.y0, heading: Math.atan2(last.y1 - last.y0, last.x1 - last.x0), depth: last.depth, segs: probe.slice(0, -1) };
+}
+
 export function turtle(word: string, angleDeg: number, jitter: number, rand: () => number): Seg[] {
   const a = (angleDeg * Math.PI) / 180;
   let x = 0;

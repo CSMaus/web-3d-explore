@@ -54,7 +54,7 @@ export function TopicRail({ topic }: { topic: BuiltTopic }) {
                       {group.heading ? <Label as="div">{group.heading}</Label> : null}
                       <ul>
                         {group.links.map((link) => (
-                          <li key={link.label}>
+                          <li key={`${link.to}${JSON.stringify(link.params ?? {})}`}>
                             <SideNavLink asChild>
                               <Link to={link.to} params={link.params as never} activeOptions={link.exact ? { exact: true } : undefined}>
                                 <span>

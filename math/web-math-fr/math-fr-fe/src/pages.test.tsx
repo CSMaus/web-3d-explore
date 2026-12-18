@@ -154,7 +154,8 @@ describe("Saving the picture", () => {
     it(`${path} offers a save button that reads the canvas`, async () => {
       await siteAt(path);
       await waitFor(() => expect(screen.getByRole("button", { name: "Save image" })).toBeTruthy());
-      const canvas = document.querySelector("canvas") as HTMLCanvasElement;
+      // the canvas of the experiment: the story above it has a canvas of its own
+      const canvas = document.querySelector('[data-slot="task-out"] canvas') as HTMLCanvasElement;
       const asUrl = vi.fn(() => "data:image/png;base64,AA==");
       canvas.toDataURL = asUrl as unknown as typeof canvas.toDataURL;
       screen.getByRole("button", { name: "Save image" }).click();
@@ -185,8 +186,8 @@ describe("The layout of a system page", () => {
   for (const path of ["/topics/fractals/play/ifs", "/topics/fractals/play/lsystem", "/topics/fractals/play/lichtenberg", "/topics/fractals/play/dla"]) {
     it(`${path} holds the picture in place while the controls scroll`, async () => {
       await siteAt(path);
-      await waitFor(() => expect(document.querySelector("canvas")).toBeTruthy());
-      const stage = document.querySelector("canvas")?.closest("section");
+      await waitFor(() => expect(document.querySelector('[data-slot="task-out"] canvas')).toBeTruthy());
+      const stage = document.querySelector('[data-slot="task-out"] canvas')?.closest("section");
       const column = stage?.parentElement;
       expect(column?.className).toContain("lg:sticky");
       expect(column?.className).toContain("lg:top-24");

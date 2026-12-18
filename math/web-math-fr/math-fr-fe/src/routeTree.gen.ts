@@ -88,6 +88,7 @@ import { Route as TopicsComplexUsesQuaternionsRouteImport } from './routes/topic
 import { Route as TopicsFractalsPlayIndexRouteImport } from './routes/topics/fractals/play/index'
 import { Route as TopicsFractalsPlaySystemRouteImport } from './routes/topics/fractals/play/$system'
 import { Route as TopicsFractalsPlayCredibilityRouteImport } from './routes/topics/fractals/play/credibility'
+import { Route as TopicsFractalsPlayDimensionRouteImport } from './routes/topics/fractals/play/dimension'
 import { Route as TopicsFractalsPlayDlaRouteImport } from './routes/topics/fractals/play/dla'
 import { Route as TopicsFractalsPlayHurstRouteImport } from './routes/topics/fractals/play/hurst'
 import { Route as TopicsFractalsPlayIfsRouteImport } from './routes/topics/fractals/play/ifs'
@@ -96,6 +97,8 @@ import { Route as TopicsFractalsPlayLichtenbergRouteImport } from './routes/topi
 import { Route as TopicsFractalsPlayLsystemRouteImport } from './routes/topics/fractals/play/lsystem'
 import { Route as TopicsFractalsPlayMandelbrotRouteImport } from './routes/topics/fractals/play/mandelbrot'
 import { Route as TopicsFractalsPlayMandelbulbRouteImport } from './routes/topics/fractals/play/mandelbulb'
+import { Route as TopicsFractalsPlayOrbitRouteImport } from './routes/topics/fractals/play/orbit'
+import { Route as TopicsFractalsPlaySimilarRouteImport } from './routes/topics/fractals/play/similar'
 import { Route as TopicsFractalsPlayTailsRouteImport } from './routes/topics/fractals/play/tails'
 import { Route as TopicsFractalsUsesIndexRouteImport } from './routes/topics/fractals/uses/index'
 import { Route as TopicsFractalsUsesPieceRouteImport } from './routes/topics/fractals/uses/$piece'
@@ -577,6 +580,12 @@ const TopicsFractalsPlayCredibilityRoute =
     path: '/play/credibility',
     getParentRoute: () => TopicsFractalsRouteRoute,
   } as any)
+const TopicsFractalsPlayDimensionRoute =
+  TopicsFractalsPlayDimensionRouteImport.update({
+    id: '/play/dimension',
+    path: '/play/dimension',
+    getParentRoute: () => TopicsFractalsRouteRoute,
+  } as any)
 const TopicsFractalsPlayDlaRoute = TopicsFractalsPlayDlaRouteImport.update({
   id: '/play/dla',
   path: '/play/dla',
@@ -619,6 +628,17 @@ const TopicsFractalsPlayMandelbulbRoute =
   TopicsFractalsPlayMandelbulbRouteImport.update({
     id: '/play/mandelbulb',
     path: '/play/mandelbulb',
+    getParentRoute: () => TopicsFractalsRouteRoute,
+  } as any)
+const TopicsFractalsPlayOrbitRoute = TopicsFractalsPlayOrbitRouteImport.update({
+  id: '/play/orbit',
+  path: '/play/orbit',
+  getParentRoute: () => TopicsFractalsRouteRoute,
+} as any)
+const TopicsFractalsPlaySimilarRoute =
+  TopicsFractalsPlaySimilarRouteImport.update({
+    id: '/play/similar',
+    path: '/play/similar',
     getParentRoute: () => TopicsFractalsRouteRoute,
   } as any)
 const TopicsFractalsPlayTailsRoute = TopicsFractalsPlayTailsRouteImport.update({
@@ -1124,6 +1144,7 @@ export interface FileRoutesByFullPath {
   '/topics/complex/uses/quaternions': typeof TopicsComplexUsesQuaternionsRoute
   '/topics/fractals/play/$system': typeof TopicsFractalsPlaySystemRoute
   '/topics/fractals/play/credibility': typeof TopicsFractalsPlayCredibilityRoute
+  '/topics/fractals/play/dimension': typeof TopicsFractalsPlayDimensionRoute
   '/topics/fractals/play/dla': typeof TopicsFractalsPlayDlaRoute
   '/topics/fractals/play/hurst': typeof TopicsFractalsPlayHurstRoute
   '/topics/fractals/play/ifs': typeof TopicsFractalsPlayIfsRoute
@@ -1132,6 +1153,8 @@ export interface FileRoutesByFullPath {
   '/topics/fractals/play/lsystem': typeof TopicsFractalsPlayLsystemRoute
   '/topics/fractals/play/mandelbrot': typeof TopicsFractalsPlayMandelbrotRoute
   '/topics/fractals/play/mandelbulb': typeof TopicsFractalsPlayMandelbulbRoute
+  '/topics/fractals/play/orbit': typeof TopicsFractalsPlayOrbitRoute
+  '/topics/fractals/play/similar': typeof TopicsFractalsPlaySimilarRoute
   '/topics/fractals/play/tails': typeof TopicsFractalsPlayTailsRoute
   '/topics/fractals/uses/$piece': typeof TopicsFractalsUsesPieceRoute
   '/topics/fractals/uses/credibility': typeof TopicsFractalsUsesCredibilityRoute
@@ -1284,6 +1307,7 @@ export interface FileRoutesByTo {
   '/topics/complex/uses/quaternions': typeof TopicsComplexUsesQuaternionsRoute
   '/topics/fractals/play/$system': typeof TopicsFractalsPlaySystemRoute
   '/topics/fractals/play/credibility': typeof TopicsFractalsPlayCredibilityRoute
+  '/topics/fractals/play/dimension': typeof TopicsFractalsPlayDimensionRoute
   '/topics/fractals/play/dla': typeof TopicsFractalsPlayDlaRoute
   '/topics/fractals/play/hurst': typeof TopicsFractalsPlayHurstRoute
   '/topics/fractals/play/ifs': typeof TopicsFractalsPlayIfsRoute
@@ -1292,6 +1316,8 @@ export interface FileRoutesByTo {
   '/topics/fractals/play/lsystem': typeof TopicsFractalsPlayLsystemRoute
   '/topics/fractals/play/mandelbrot': typeof TopicsFractalsPlayMandelbrotRoute
   '/topics/fractals/play/mandelbulb': typeof TopicsFractalsPlayMandelbulbRoute
+  '/topics/fractals/play/orbit': typeof TopicsFractalsPlayOrbitRoute
+  '/topics/fractals/play/similar': typeof TopicsFractalsPlaySimilarRoute
   '/topics/fractals/play/tails': typeof TopicsFractalsPlayTailsRoute
   '/topics/fractals/uses/$piece': typeof TopicsFractalsUsesPieceRoute
   '/topics/fractals/uses/credibility': typeof TopicsFractalsUsesCredibilityRoute
@@ -1453,6 +1479,7 @@ export interface FileRoutesById {
   '/topics/complex/uses/quaternions': typeof TopicsComplexUsesQuaternionsRoute
   '/topics/fractals/play/$system': typeof TopicsFractalsPlaySystemRoute
   '/topics/fractals/play/credibility': typeof TopicsFractalsPlayCredibilityRoute
+  '/topics/fractals/play/dimension': typeof TopicsFractalsPlayDimensionRoute
   '/topics/fractals/play/dla': typeof TopicsFractalsPlayDlaRoute
   '/topics/fractals/play/hurst': typeof TopicsFractalsPlayHurstRoute
   '/topics/fractals/play/ifs': typeof TopicsFractalsPlayIfsRoute
@@ -1461,6 +1488,8 @@ export interface FileRoutesById {
   '/topics/fractals/play/lsystem': typeof TopicsFractalsPlayLsystemRoute
   '/topics/fractals/play/mandelbrot': typeof TopicsFractalsPlayMandelbrotRoute
   '/topics/fractals/play/mandelbulb': typeof TopicsFractalsPlayMandelbulbRoute
+  '/topics/fractals/play/orbit': typeof TopicsFractalsPlayOrbitRoute
+  '/topics/fractals/play/similar': typeof TopicsFractalsPlaySimilarRoute
   '/topics/fractals/play/tails': typeof TopicsFractalsPlayTailsRoute
   '/topics/fractals/uses/$piece': typeof TopicsFractalsUsesPieceRoute
   '/topics/fractals/uses/credibility': typeof TopicsFractalsUsesCredibilityRoute
@@ -1623,6 +1652,7 @@ export interface FileRouteTypes {
     | '/topics/complex/uses/quaternions'
     | '/topics/fractals/play/$system'
     | '/topics/fractals/play/credibility'
+    | '/topics/fractals/play/dimension'
     | '/topics/fractals/play/dla'
     | '/topics/fractals/play/hurst'
     | '/topics/fractals/play/ifs'
@@ -1631,6 +1661,8 @@ export interface FileRouteTypes {
     | '/topics/fractals/play/lsystem'
     | '/topics/fractals/play/mandelbrot'
     | '/topics/fractals/play/mandelbulb'
+    | '/topics/fractals/play/orbit'
+    | '/topics/fractals/play/similar'
     | '/topics/fractals/play/tails'
     | '/topics/fractals/uses/$piece'
     | '/topics/fractals/uses/credibility'
@@ -1783,6 +1815,7 @@ export interface FileRouteTypes {
     | '/topics/complex/uses/quaternions'
     | '/topics/fractals/play/$system'
     | '/topics/fractals/play/credibility'
+    | '/topics/fractals/play/dimension'
     | '/topics/fractals/play/dla'
     | '/topics/fractals/play/hurst'
     | '/topics/fractals/play/ifs'
@@ -1791,6 +1824,8 @@ export interface FileRouteTypes {
     | '/topics/fractals/play/lsystem'
     | '/topics/fractals/play/mandelbrot'
     | '/topics/fractals/play/mandelbulb'
+    | '/topics/fractals/play/orbit'
+    | '/topics/fractals/play/similar'
     | '/topics/fractals/play/tails'
     | '/topics/fractals/uses/$piece'
     | '/topics/fractals/uses/credibility'
@@ -1951,6 +1986,7 @@ export interface FileRouteTypes {
     | '/topics/complex/uses/quaternions'
     | '/topics/fractals/play/$system'
     | '/topics/fractals/play/credibility'
+    | '/topics/fractals/play/dimension'
     | '/topics/fractals/play/dla'
     | '/topics/fractals/play/hurst'
     | '/topics/fractals/play/ifs'
@@ -1959,6 +1995,8 @@ export interface FileRouteTypes {
     | '/topics/fractals/play/lsystem'
     | '/topics/fractals/play/mandelbrot'
     | '/topics/fractals/play/mandelbulb'
+    | '/topics/fractals/play/orbit'
+    | '/topics/fractals/play/similar'
     | '/topics/fractals/play/tails'
     | '/topics/fractals/uses/$piece'
     | '/topics/fractals/uses/credibility'
@@ -2623,6 +2661,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TopicsFractalsPlayCredibilityRouteImport
       parentRoute: typeof TopicsFractalsRouteRoute
     }
+    '/topics/fractals/play/dimension': {
+      id: '/topics/fractals/play/dimension'
+      path: '/play/dimension'
+      fullPath: '/topics/fractals/play/dimension'
+      preLoaderRoute: typeof TopicsFractalsPlayDimensionRouteImport
+      parentRoute: typeof TopicsFractalsRouteRoute
+    }
     '/topics/fractals/play/dla': {
       id: '/topics/fractals/play/dla'
       path: '/play/dla'
@@ -2677,6 +2722,20 @@ declare module '@tanstack/react-router' {
       path: '/play/mandelbulb'
       fullPath: '/topics/fractals/play/mandelbulb'
       preLoaderRoute: typeof TopicsFractalsPlayMandelbulbRouteImport
+      parentRoute: typeof TopicsFractalsRouteRoute
+    }
+    '/topics/fractals/play/orbit': {
+      id: '/topics/fractals/play/orbit'
+      path: '/play/orbit'
+      fullPath: '/topics/fractals/play/orbit'
+      preLoaderRoute: typeof TopicsFractalsPlayOrbitRouteImport
+      parentRoute: typeof TopicsFractalsRouteRoute
+    }
+    '/topics/fractals/play/similar': {
+      id: '/topics/fractals/play/similar'
+      path: '/play/similar'
+      fullPath: '/topics/fractals/play/similar'
+      preLoaderRoute: typeof TopicsFractalsPlaySimilarRouteImport
       parentRoute: typeof TopicsFractalsRouteRoute
     }
     '/topics/fractals/play/tails': {
@@ -3324,6 +3383,7 @@ interface TopicsFractalsRouteRouteChildren {
   TopicsFractalsIndexRoute: typeof TopicsFractalsIndexRoute
   TopicsFractalsPlaySystemRoute: typeof TopicsFractalsPlaySystemRoute
   TopicsFractalsPlayCredibilityRoute: typeof TopicsFractalsPlayCredibilityRoute
+  TopicsFractalsPlayDimensionRoute: typeof TopicsFractalsPlayDimensionRoute
   TopicsFractalsPlayDlaRoute: typeof TopicsFractalsPlayDlaRoute
   TopicsFractalsPlayHurstRoute: typeof TopicsFractalsPlayHurstRoute
   TopicsFractalsPlayIfsRoute: typeof TopicsFractalsPlayIfsRoute
@@ -3332,6 +3392,8 @@ interface TopicsFractalsRouteRouteChildren {
   TopicsFractalsPlayLsystemRoute: typeof TopicsFractalsPlayLsystemRoute
   TopicsFractalsPlayMandelbrotRoute: typeof TopicsFractalsPlayMandelbrotRoute
   TopicsFractalsPlayMandelbulbRoute: typeof TopicsFractalsPlayMandelbulbRoute
+  TopicsFractalsPlayOrbitRoute: typeof TopicsFractalsPlayOrbitRoute
+  TopicsFractalsPlaySimilarRoute: typeof TopicsFractalsPlaySimilarRoute
   TopicsFractalsPlayTailsRoute: typeof TopicsFractalsPlayTailsRoute
   TopicsFractalsUsesPieceRoute: typeof TopicsFractalsUsesPieceRoute
   TopicsFractalsUsesCredibilityRoute: typeof TopicsFractalsUsesCredibilityRoute
@@ -3348,6 +3410,7 @@ const TopicsFractalsRouteRouteChildren: TopicsFractalsRouteRouteChildren = {
   TopicsFractalsIndexRoute: TopicsFractalsIndexRoute,
   TopicsFractalsPlaySystemRoute: TopicsFractalsPlaySystemRoute,
   TopicsFractalsPlayCredibilityRoute: TopicsFractalsPlayCredibilityRoute,
+  TopicsFractalsPlayDimensionRoute: TopicsFractalsPlayDimensionRoute,
   TopicsFractalsPlayDlaRoute: TopicsFractalsPlayDlaRoute,
   TopicsFractalsPlayHurstRoute: TopicsFractalsPlayHurstRoute,
   TopicsFractalsPlayIfsRoute: TopicsFractalsPlayIfsRoute,
@@ -3356,6 +3419,8 @@ const TopicsFractalsRouteRouteChildren: TopicsFractalsRouteRouteChildren = {
   TopicsFractalsPlayLsystemRoute: TopicsFractalsPlayLsystemRoute,
   TopicsFractalsPlayMandelbrotRoute: TopicsFractalsPlayMandelbrotRoute,
   TopicsFractalsPlayMandelbulbRoute: TopicsFractalsPlayMandelbulbRoute,
+  TopicsFractalsPlayOrbitRoute: TopicsFractalsPlayOrbitRoute,
+  TopicsFractalsPlaySimilarRoute: TopicsFractalsPlaySimilarRoute,
   TopicsFractalsPlayTailsRoute: TopicsFractalsPlayTailsRoute,
   TopicsFractalsUsesPieceRoute: TopicsFractalsUsesPieceRoute,
   TopicsFractalsUsesCredibilityRoute: TopicsFractalsUsesCredibilityRoute,

@@ -36,6 +36,49 @@ export function orbit(start: C, c: C, most: number, escape = 4): { path: C[]; le
   return { path, left: null };
 }
 
+/** the angle of the arrow in degrees, from 0 up to but not including 360 */
+export const degrees = (a: C): number => {
+  const d = turns(a) * 360;
+  return d >= 360 - 1e-9 ? 0 : d;
+};
+
+/** an arrow from a length and an angle in degrees */
+export const fromDegrees = (length: number, deg: number): C => fromPolar(length, deg / 360);
+
+/** the start and then each square of the one before it: the first `count` points of the orbit of z -> z^2, none left out */
+export function squares(start: C, count: number): C[] {
+  const path: C[] = [start];
+  for (let i = 1; i < count; i++) path.push(square(path[i - 1]));
+  return path;
+}
+
+/** the first `count` points of the orbit of z -> z^2 + c from a start, none left out however far they go */
+export function iterate(start: C, c: C, count: number): C[] {
+  const path: C[] = [start];
+  for (let i = 1; i < count; i++) path.push(add(square(path[i - 1]), c));
+  return path;
+}
+
+/** the point held in a box that holds the origin: a point outside it is drawn in along its ray from the origin, so its direction stays */
+export function holdIn(a: C, box: { xMin: number; xMax: number; yMin: number; yMax: number }): C {
+  const [x, y] = a;
+  const kx = x > box.xMax ? box.xMax / x : x < box.xMin ? box.xMin / x : 1;
+  const ky = y > box.yMax ? box.yMax / y : y < box.yMin ? box.yMin / y : 1;
+  return scale(a, Math.min(kx, ky));
+}
+
+/** the point nearest to a point among those not farther than `radius` from the origin */
+export function holdDisc(a: C, radius: number): C {
+  const r = abs(a);
+  return r <= radius ? a : scale(a, radius / r);
+}
+
+/** the point of the circle of `radius` round the origin nearest to a point; from the origin itself it is the one at angle 0 */
+export function holdCircle(a: C, radius: number): C {
+  const r = abs(a);
+  return r === 0 ? [radius, 0] : scale(a, radius / r);
+}
+
 /** the n numbers whose nth power is one, equally spaced round the circle */
 export function rootsOfUnity(n: number): C[] {
   return Array.from({ length: n }, (_, k) => fromPolar(1, k / n));

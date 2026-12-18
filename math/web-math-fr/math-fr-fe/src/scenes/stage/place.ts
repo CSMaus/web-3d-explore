@@ -44,6 +44,8 @@ export function drawText(pen: Pen, st: Stage, s: string, x: number, y: number, c
 /** a length on the stage that never falls below a size in pixels */
 export const fit = (st: Stage, stage: number, pixels: number) => Math.max(stage, pixels / st.unit);
 export const spaceOf = (st: Stage): Space => ({ gap: fit(st, GAP, GAP_PX), pad: fit(st, PAD, PAD_PX) });
+/** the same clear space and plate margin for a canvas of this many pixels to the stage unit, for a builder that has no stage yet */
+export const spaceAt = (unit: number): Space => ({ gap: Math.max(GAP, GAP_PX / unit), pad: Math.max(PAD, PAD_PX / unit) });
 /** half the width of a line of this many pixels, on the stage */
 export const half = (st: Stage, weight: number) => weight / 2 / st.unit;
 

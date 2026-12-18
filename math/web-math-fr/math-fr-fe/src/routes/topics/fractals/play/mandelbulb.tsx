@@ -1,267 +1,146 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { L } from "@/lib/lang";
-import { Label, Button, Text, Heading } from "@kit/index";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { Equations } from "@/components/Equations";
-import { PaletteBar } from "@/components/PaletteBar";
-import { useLook } from "@/lib/store";
-import { Readout } from "@/components/Readout";
-import { SaveImage } from "@/components/SaveImage";
+import { Button } from "@kit/index";
+import { MandelbulbExperiment } from "@/components/fractals/MandelbulbExperiment";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
+import type { At } from "@/components/StoryOf";
+import { pageText, pageTitle } from "@/explain/texts";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/systems";
-import { PlayColumns } from "@/components/TaskPage";
-
-const Bulb = lazy(() => import("@/components/Bulb").then((m) => ({ default: m.Bulb })));
-
-const START = {
-  power: 8,
-  inner: 9,
-  zoom: 1,
-  period: 42,
-  pulse: 0,
-  keyLight: 0.26,
-  fill: 0.8,
-  shine: 0,
-  glow: 2.5,
-  haze: 1.2,
-};
-const AIM = { azimuth: 0, elevation: 0.45 };
-// the palette being built in the picker is kept in the browser on every change, so a reload or an
-// edit of this page never loses it
-const DRAFT_KEY = "mathfr_palette_draft";
+import { scene } from "@/scenes/fractals/mandelbulb";
+import { NAMES } from "@/scenes/fractals/mandelbulbA";
+import { ACT_RANGE } from "@/scenes/fractals/mandelbulbActs";
+import { ACT_RANGE_B } from "@/scenes/fractals/mandelbulbBActs";
+import { ACTS_OF, move, press } from "@/scenes/fractals/mandelbulbDrag";
+import type { Held } from "@/scenes/fractals/mandelbulbDrag";
+import type { GlobeProps } from "@/scenes/fractals/mandelbulbSpace";
+import { word } from "@/scenes/fractals/mandelbulbText";
+import { connect } from "@/scenes/stage/connect";
+import { STEPS as STORY } from "@/storylines/fractals/mandelbulb";
+import type { Act, Fade, Top } from "@/storylines/fractals/mandelbulb";
 
 export const Route = createFileRoute("/topics/fractals/play/mandelbulb")({
   loader: () => api.system(TOPIC, "mandelbulb"),
   component: BulbPage,
 });
 
-function BulbPage() {
-  const system = Route.useLoaderData();
-  const stage = useRef<HTMLElement | null>(null);
-  const [look, setLook] = useState(START);
-  const [aim, setAim] = useState(AIM);
-  const [turning, setTurning] = useState(true);
-  const drag = useRef<{ x: number; y: number } | null>(null);
-  const [grabbing, setGrabbing] = useState(false);
-  const stored = useLook((s) => s.palette);
-  const addPalette = useLook((s) => s.addPalette);
-  const savedCount = useLook((s) => s.saved.length);
-  const [own, setOwn] = useState<{ ramp: string[]; back: string } | null>(() => {
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      return raw ? (JSON.parse(raw) as { ramp: string[]; back: string }) : null;
-    } catch {
-      return null;
-    }
-  });
-  useEffect(() => {
-    try {
-      if (own) localStorage.setItem(DRAFT_KEY, JSON.stringify(own));
-      else localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      return;
-    }
-  }, [own]);
-  const palette = own ? { ...stored, ...own } : stored;
-  const tint = (i: number, hex: string) => setOwn((p) => ({ back: (p ?? stored).back, ramp: (p ?? stored).ramp.map((c, k) => (k === i ? hex : c)) }));
+const PAGE = "fractals/mandelbulb";
+const adapter = connect(scene);
 
-  const set = <K extends keyof typeof START>(name: K) => (v: number) =>
-    setLook((prev) => ({ ...prev, [name]: v }));
+type Values = Record<string, number>;
 
+// how long a slider rests before the picture is made fine again, and how long the picture beside the frame waits for the page to catch its breath, in milliseconds
+const REST_MS = 220;
+const CATCH_UP_MS = 60;
+let timer: ReturnType<typeof setTimeout> | undefined;
+/** `then` is run once nothing has moved for `wait` milliseconds: each new move puts it off */
+function later(wait: number, then: () => void): void {
+  if (timer !== undefined) clearTimeout(timer);
+  timer = setTimeout(then, wait);
+}
+
+const whole = (v: number): string => String(Math.round(v));
+const degrees = (v: number): string => `${Math.round(v)}°`;
+// the angle from the pole is a quarter turn less the latitude the point is dragged by, so it runs from 0 to 180 degrees
+const QUARTER = 90;
+const POLE_FROM = QUARTER - ACT_RANGE.aLat.max;
+const POLE_TO = QUARTER - ACT_RANGE.aLat.min;
+
+/** a slider of the power whose picture is coarse while it moves and fine after it rests: `fine` is the act that says which */
+function powerSlider(act: "power" | "eight" | "folds", fine: "eightFine" | "foldsFine" | null, values: Values, change: (next: Values) => void) {
+  const range = ACT_RANGE_B[act];
   return (
-    <div>
-      <Heading level={1} className="mt-4">{system?.name ?? L("The three-dimensional set")}</Heading>
-      <PlayColumns
-        input={<>
-          <section data-slot="panel">
-            <Label>{L("THE SOLID")}</Label>
-            <div className="mt-3 space-y-2">
-              <Slider label={L("Power n")} min={2} max={12} step={1} value={look.power} format={(v) => String(Math.round(v))} onChange={(v) => set("power")(Math.round(v))} />
-              <Slider label={L("Steps per point")} min={3} max={18} step={1} value={look.inner} format={(v) => String(Math.round(v))} onChange={(v) => set("inner")(Math.round(v))} />
-              <Slider label={L("Zoom")} min={0.6} max={3} step={0.02} value={look.zoom} format={(v) => `x${v.toFixed(2)}`} onChange={set("zoom")} />
-              <Slider label={L("Length of one loop")} min={8} max={90} step={1} value={look.period} format={(v) => `${Math.round(v)} s`} onChange={(v) => set("period")(Math.round(v))} />
-              <Slider label={L("Haze pulses per loop")} min={0} max={8} step={1} value={look.pulse} format={(v) => (v === 0 ? L("off") : String(Math.round(v)))} onChange={(v) => set("pulse")(Math.round(v))} />
-              <PaletteBar />
-              {import.meta.env.DEV ? (
-                <div className="mt-2 space-y-1 border-t border-border pt-2">
-                  <span data-text="label">Own palette, dark to light, then the background</span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {palette.ramp.map((hex, i) => (
-                      <input key={i} type="color" value={hex} aria-label={`Stop `} onChange={(e) => tint(i, e.target.value)} className="h-7 w-9 cursor-pointer rounded border border-border bg-transparent" />
-                    ))}
-                    <input type="color" value={palette.back} aria-label="Background" onChange={(e) => setOwn((p) => ({ ramp: (p ?? stored).ramp, back: e.target.value }))} className="ml-2 h-7 w-9 cursor-pointer rounded border border-border bg-transparent" />
-                    {own ? (
-                      <Button
-                        variant="outline"
-                        type="button"
-                        onClick={() => {
-                          const n = savedCount + 1;
-                          addPalette({ id: `own-${n}`, name: `Own ${n}`, back: palette.back, ink: stored.ink, roles: [palette.ramp[2], palette.ramp[3], palette.ramp[1], palette.ramp[4]], ramp: palette.ramp });
-                          setOwn(null);
-                        }}
-                      >
-                        Add palette
-                      </Button>
-                    ) : null}
-                    {own ? <Button variant="link" type="button" onClick={() => setOwn(null)}>reset</Button> : null}
-                  </div>
-                  <code data-text="caption" className="block">{[...palette.ramp, palette.back].join(" ")}</code>
-                </div>
-              ) : null}
-            </div>
-            <div className="mt-4 border-t border-border pt-3">
-              <Label>{L("CAMERA MOVEMENT")}</Label>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {([true, false] as const).map((on) => (
-                  <Button variant="outline" size="sm"
-                    key={String(on)}
-                    type="button"
-                    onClick={() => setTurning(on)}
-                    aria-pressed={turning === on}
-                  >
-                    {on ? L("Turns by itself") : L("Turned by hand")}
-                  </Button>
-                ))}
-              </div>
-              {turning ? (
-                <Text kind="note" as="p" className="mt-2">
-                  {L("The camera circles the solid around its vertical axis. In one loop it turns by the angle of one fold. All folds are alike, so the last frame matches the first and the motion repeats without a jump.")}
-                </Text>
-              ) : (
-                <div className="mt-2 space-y-2">
-                  <Slider
-                    label={L("Camera angle around the axis")}
-                    min={-Math.PI}
-                    max={Math.PI}
-                    step={0.005}
-                    value={aim.azimuth}
-                    format={(v) => L("{{v}} degrees", { v: ((v * 180) / Math.PI).toFixed(0) })}
-                    onChange={(v) => setAim((prev) => ({ ...prev, azimuth: v }))}
-                  />
-                  <Slider
-                    label={L("Camera angle up or down")}
-                    min={-Math.PI / 2}
-                    max={Math.PI / 2}
-                    step={Math.PI / 360}
-                    value={aim.elevation}
-                    format={(v) => L("{{v}} degrees", { v: ((v * 180) / Math.PI).toFixed(0) })}
-                    onChange={(v) => setAim((prev) => ({ ...prev, elevation: v }))}
-                  />
-                  <Text kind="note" as="p">{L("Dragging the picture turns the solid.")}</Text>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-4 border-t border-border pt-3">
-              <Label>{L("LIGHT")}</Label>
-              <div className="mt-2 space-y-2">
-                <Slider label={L("Main light")} min={0} max={4} step={0.02} value={look.keyLight} format={(v) => v.toFixed(2)} onChange={set("keyLight")} />
-                <Slider label={L("Light from all sides")} min={0} max={2} step={0.01} value={look.fill} format={(v) => v.toFixed(2)} onChange={set("fill")} />
-                <Slider label={L("Shine on the surface")} min={0} max={4} step={0.02} value={look.shine} format={(v) => v.toFixed(2)} onChange={set("shine")} />
-                <Slider label={L("Light through the solid")} min={0} max={5} step={0.02} value={look.glow} format={(v) => v.toFixed(2)} onChange={set("glow")} />
-                <Slider label={L("Haze around the solid")} min={0} max={3} step={0.01} value={look.haze} format={(v) => v.toFixed(2)} onChange={set("haze")} />
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
-              <Button variant="outline" size="sm"
-                type="button"
-                onClick={() => setAim(AIM)}
-              >
-                {L("Reset camera angles")}
-              </Button>
-              <Button variant="outline" size="sm"
-                type="button"
-                onClick={() => {
-                  setLook(START);
-                  setTurning(true);
-                }}
-              >
-                {L("Reset all settings")}
-              </Button>
-            </div>
-            <Text kind="note" as="p" className="mt-3">
-              {L("The solid is made of the points of space that do not run off to infinity when the step 'raise to the power n, then add c' is repeated. The power n of the step sets the number of identical folds around the vertical axis: one fewer than the power. At power 8 there are seven folds. The flat Mandelbrot set built with the power n has n - 1 folds in the same way. On a slow device the picture gets less sharp, so the motion stays smooth.")}
-            </Text>
-          </section>
-
-          <Equations system={system} />
-        </>}
-
-        output={<>
-          <section
-            ref={stage}
-            data-slot="plot"
-            className="h-[min(620px,calc(100vh-12rem))] touch-none overflow-hidden"
-            style={{ cursor: turning ? "default" : grabbing ? "grabbing" : "grab" }}
-            onPointerDown={(e) => {
-              if (turning) return;
-              drag.current = { x: e.clientX, y: e.clientY };
-              setGrabbing(true);
-              e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              const from = drag.current;
-              if (!from) return;
-              const dx = e.clientX - from.x;
-              const dy = e.clientY - from.y;
-              drag.current = { x: e.clientX, y: e.clientY };
-              setAim((prev) => ({
-                azimuth: prev.azimuth - dx * 0.006,
-                elevation: Math.min(Math.PI / 2, Math.max(-Math.PI / 2, prev.elevation + dy * 0.006)),
-              }));
-            }}
-            onPointerUp={() => {
-              drag.current = null;
-              setGrabbing(false);
-            }}
-            onPointerCancel={() => {
-              drag.current = null;
-              setGrabbing(false);
-            }}
-          >
-            <Suspense fallback={<div className="h-full w-full bg-background" />}>
-              <Bulb
-                className="h-full w-full"
-                power={look.power}
-                inner={look.inner}
-                zoom={look.zoom}
-                period={look.period * 1000}
-                pulse={look.pulse}
-                keyLight={look.keyLight}
-                fill={look.fill}
-                shine={look.shine}
-                glow={look.glow}
-                haze={look.haze}
-                palette={palette}
-                turning={turning}
-                azimuth={aim.azimuth}
-                elevation={aim.elevation}
-              />
-            </Suspense>
-          </section>
-          <SaveImage stage={stage} name="mandelbulb" />
-          <Readout
-            rows={[
-              [L("Folds around the vertical axis"), String(look.power - 1)],
-              [L("Camera turn in one loop"), L("{{v}} degrees", { v: (360 / (look.power - 1)).toFixed(1) })],
-              [L("Camera movement"), turning ? L("turns by itself") : L("turned by hand")],
-              [
-                L("Camera angles, around and up"),
-                L("{{az}} and {{el}} degrees", { az: ((aim.azimuth * 180) / Math.PI).toFixed(0), el: ((aim.elevation * 180) / Math.PI).toFixed(0) }),
-              ],
-              [L("Length of one loop"), turning ? `${look.period} s` : "-"],
-              [
-                L("Time between haze pulses"),
-                look.pulse ? `${(look.period / look.pulse).toFixed(1)} s` : L("No pulses"),
-              ],
-              [L("Steps per point"), String(look.inner)],
-              [L("Main light / light from all sides / shine"), `${look.keyLight.toFixed(2)} / ${look.fill.toFixed(2)} / ${look.shine.toFixed(2)}`],
-              [L("Light through the solid / haze"), `${look.glow.toFixed(2)} / ${look.haze.toFixed(2)}`],
-            ]}
-          />
-        </>}
+    <div className="pr-4">
+      <Slider
+        label={word("power.slider")}
+        min={range.min}
+        max={range.max}
+        step={range.step}
+        value={values[act]}
+        format={whole}
+        onChange={(v) => {
+          if (fine === null) {
+            change({ ...values, [act]: v });
+            return;
+          }
+          const moving = { ...values, [act]: v, [fine]: 0 };
+          change(moving);
+          later(REST_MS, () => change({ ...moving, [fine]: 1 }));
+        }}
       />
     </div>
   );
+}
+
+/** the control of the action of a step: a slider, or a button that goes one step on; the ball of the steps `angles` and `double` is moved on the picture itself */
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  switch (act) {
+    case "power":
+      return powerSlider("power", null, values, change);
+    case "eight":
+      return powerSlider("eight", "eightFine", values, change);
+    case "folds":
+      return powerSlider("folds", "foldsFine", values, change);
+    case "march":
+      return (
+        <Button onClick={() => change({ ...values, march: values.march + 1 })} disabled={values.march >= ACT_RANGE_B.march.max}>
+          {word("march.button")}
+        </Button>
+      );
+    case "zoom":
+      return (
+        <Button
+          onClick={() => {
+            // the count goes up at once; the picture beside the frame is made a moment later, and shows the one before until then
+            const asked = { ...values, zoom: values.zoom + 1 };
+            change(asked);
+            later(CATCH_UP_MS, () => change({ ...asked, zoomShown: asked.zoom }));
+          }}
+          disabled={values.zoom >= ACT_RANGE_B.zoom.max}
+        >
+          {word("zoom.button")}
+        </Button>
+      );
+    case "angles":
+    case "double": {
+      // the point is dragged on the picture; the two sliders are the same two angles for a reader with no pointer, the second as the angle from the pole the recipe takes
+      const acts = ACTS_OF[act];
+      const [lon, lat] = [ACT_RANGE[acts.lon as "aLon"], ACT_RANGE[acts.lat as "aLat"]];
+      return (
+        <div className="space-y-2 pr-4">
+          <Slider label={word("longitude.name")} min={lon.min} max={lon.max} step={lon.step} value={values[acts.lon]} format={degrees} onChange={(v) => change({ ...values, [acts.lon]: v })} />
+          <Slider label={word("latitude.name")} min={POLE_FROM} max={POLE_TO} step={lat.step} value={QUARTER - values[acts.lat]} format={degrees} onChange={(v) => change({ ...values, [acts.lat]: QUARTER - v })} />
+        </div>
+      );
+    }
+  }
+}
+
+type Where = At<Fade, Record<string, number | string>, Top, Act, Values>;
+
+let held: Held | null = null;
+
+/** on the steps with a ball, a pointer takes the point when it comes down near it and drags it over the ball, and anywhere else turns the ball; the canvas takes no touch for scrolling */
+const storyPointer = {
+  onDrag: (sx: number, sy: number, at: Where) => {
+    const kind = at.step.act;
+    if (kind !== "angles" && kind !== "double") return;
+    const place = adapter.pointOf(sx, sy);
+    const globe = adapter.layerValues(NAMES[kind === "angles" ? "angles.globe" : "image.globe"]) as unknown as Record<GlobeProps, number>;
+    if (globe.x1 === undefined) return;
+    const here: [number, number] = [place.x, place.y];
+    held ??= press(globe, here, place.narrow);
+    const next = move(held, globe, here, ACTS_OF[kind]);
+    held = next.held;
+    at.change({ ...at.values, ...next.set });
+  },
+  onRelease: () => {
+    held = null;
+  },
+};
+
+function BulbPage() {
+  const system = Route.useLoaderData();
+  const head = { title: pageTitle(PAGE, system?.name ?? pageText(PAGE, "title")), where: pageText(PAGE, "where"), job: pageText(PAGE, "question"), lead: pageText(PAGE, "leads") };
+  return <MandelbulbExperiment system={system} head={head} story={<StoryOf steps={STORY} scene={adapter} act={storyAct} pointer={storyPointer} />} />;
 }

@@ -161,7 +161,9 @@ export function drawScene<Is extends Items>(pen: Pen, scene: Scene<Is>, state: S
   const ctx: Ctx = { pen, st: stageFor(pen, scene, state) };
   const read = readOf(scene, state);
   const layout = layoutOf(ctx, scene, state, kept);
-  for (const [name, def] of Object.entries(scene.items)) {
+  // an `under` item is drawn first; the sort is stable, so every other order stays as the scene names it
+  const under = (def: Item): number => (def.kind === "custom" && def.under ? 0 : 1);
+  for (const [name, def] of Object.entries(scene.items).sort((a, b) => under(a[1]) - under(b[1]))) {
     const alpha = alphaOf(read, def, name);
     if (alpha < HIDDEN) continue;
     const trail = state.trails[name];

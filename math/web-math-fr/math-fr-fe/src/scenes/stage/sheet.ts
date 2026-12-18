@@ -1,16 +1,28 @@
-import { FIELD, fieldOf, frameBox, graphEdge, titleSpots, unitsOf, TEXT_SIZES } from "@/scenes/stage/frames";
+import { arrowOf } from "@/scenes/stage/arrow";
+import { cellsOn } from "@/scenes/stage/cells";
+import type { Cells, Counter } from "@/scenes/stage/cells";
+import { moverOn } from "@/scenes/stage/drag";
+import type { Mover } from "@/scenes/stage/drag";
+import { FIELD, fieldOf, frameBox, graphEdge, titleSpots, unitPx, unitsOf, TEXT_SIZES } from "@/scenes/stage/frames";
 import type { Frame, Need } from "@/scenes/stage/frames";
 import type { Point } from "@/scenes/stage/geometry";
 import { barOf, dotOf, frameOf, labelOf, live, numberOf, scaleOf, segmentOf } from "@/scenes/stage/items";
+import { lensOn } from "@/scenes/stage/lens";
+import type { Lens } from "@/scenes/stage/lens";
 import { axesOf, curveOf, mapIn, propsOf, quantities } from "@/scenes/stage/parts";
 import type { AxesSpec, Quantity } from "@/scenes/stage/parts";
-import { localTex, plain, plainTo } from "@/scenes/stage/plain";
-import { LINE_STEP } from "@/scenes/stage/place";
-import type { Side } from "@/scenes/stage/place";
+import { planeOn } from "@/scenes/stage/planeAxes";
+import type { Plane, PlaneSpec } from "@/scenes/stage/planeAxes";
+import { fixedTo, localTex, plain, plainTo } from "@/scenes/stage/plain";
+import { LINE_STEP, spaceAt } from "@/scenes/stage/place";
+import type { Mark, Side } from "@/scenes/stage/place";
 import type { Lazy } from "@/scenes/stage/prepare";
+import { layerOn } from "@/scenes/stage/raster";
+import type { Raster } from "@/scenes/stage/raster";
+import { freeSpot } from "@/scenes/stage/spot";
 import { ROLE_TONES } from "@/scenes/stage/roles";
 import type { Tone } from "@/scenes/stage/roles";
-import { liveTex } from "@/scenes/stage/tex";
+import { laid, liveTex } from "@/scenes/stage/tex";
 import type { Role } from "@/scenes/stage/type";
 import type { Act, Cue, FormulaItem, Item, Items, LabelItem, Link, Pose, Read, Step, StepLayout, TieItem } from "@/scenes/stage/types";
 
@@ -130,7 +142,7 @@ type ActPose = (value: number) => Pose<Items>;
 
 /** two poses of acts laid one over the other, item by item */
 const mergePoses = (first: Record<string, object>, second: Record<string, object>): Record<string, object> =>
-  Object.fromEntries([...new Set([...Object.keys(first), ...Object.keys(second)])].map((name) => [name, { ...first[name], ...second[name] }]));
+  Object.fromEntries([...new Set([...Object.keys(first), ...Object.keys(second)])].map((name) => [name, laid(first[name], second[name])]));
 
 const APPEAR_OVER = 0.3;
 // what the step before leaves fades out in half a second, so nothing of this step comes in sooner: a new item
@@ -232,18 +244,22 @@ export class Sheet {
   /** the names of the items that stand in several steps: they stay at once where the next step or the step before has them too */
   readonly shared: string[] = [];
 
+  /** the names of the items this step leaves out on a phone (`hide`), which stand nowhere there */
+  private readonly hidden = new Set<string>();
+
   private put(name: string, def: Item, own: Loose, o: Base, stays = false): string {
     this.book.items[name] ??= def;
     if (o.hide && this.narrow) {
+      this.hidden.add(name);
       this.pose[name] = { alpha: 0 };
       return name;
     }
-    const props = o.side === undefined ? own : { ...own, side: o.side };
+    const props = o.side === undefined ? own : laid(own, { side: o.side });
     if (stays && o.at === undefined && !o.off) {
-      this.pose[name] = { ...props };
+      this.pose[name] = laid(props);
       return name;
     }
-    this.pose[name] = { ...props, alpha: 0 };
+    this.pose[name] = laid(props, { alpha: 0 });
     if (!o.off) this.cue(name, "alpha", 1, Math.max(o.at ?? 0, ENTER_AFTER), APPEAR_OVER);
     return name;
   }
@@ -252,7 +268,7 @@ export class Sheet {
   delayUnshared(neighbours: ReadonlySet<string>): void {
     for (const name of this.shared) {
       if (neighbours.has(name) || this.pose[name]?.alpha === 0) continue;
-      this.pose[name] = { ...this.pose[name], alpha: 0 };
+      this.pose[name] = laid(this.pose[name], { alpha: 0 });
       this.cue(name, "alpha", 1, ENTER_AFTER, APPEAR_OVER);
     }
   }
@@ -301,18 +317,26 @@ export class Sheet {
     return this.put(this.slot("d", tone, o.solo), dotOf(ROLE_TONES[tone]), { x, y, size: o.size ?? DOT_SIZE, ...(o.trail === undefined ? {} : { trail: o.trail }) }, o);
   }
 
+  /** a segment; with `at` it is drawn from its start to its end from that second, with `off` it starts at no opacity and with no cue, for an act or a link to bring in */
   seg(x0: number, y0: number, x1: number, y1: number, o: Base & { weight?: number } = {}): string {
     const [tone, weight] = [o.tone ?? "ink", o.weight ?? LINE_WEIGHT];
     const name = this.slot("s", `${tone}${weight}`, o.solo);
     this.book.items[name] ??= segmentOf(ROLE_TONES[tone], weight);
     if (o.hide && this.narrow) {
+      this.hidden.add(name);
       this.pose[name] = { alpha: 0 };
       return name;
     }
     this.pose[name] = { x0, y0, x1, y1, draw: o.at === undefined ? 1 : 0, alpha: 0, ...(o.side === undefined ? {} : { side: o.side }) };
-    this.cue(name, "alpha", 1, ENTER_AFTER, APPEAR_OVER);
+    if (!o.off) this.cue(name, "alpha", 1, ENTER_AFTER, APPEAR_OVER);
     if (o.at !== undefined) this.cue(name, "draw", 1, Math.max(o.at, ENTER_AFTER), o.over ?? DRAW_OVER);
     return name;
+  }
+
+  /** an arrow from one point to another with a head at the second; it comes in like a dot (`at`), and with `off` it starts at no opacity with no cue */
+  arrow(x0: number, y0: number, x1: number, y1: number, o: Base & { weight?: number } = {}): string {
+    const [tone, weight] = [o.tone ?? "ink", o.weight ?? LINE_WEIGHT];
+    return this.put(this.slot("r", `${tone}${weight}`, o.solo), arrowOf(ROLE_TONES[tone], weight), { x0, y0, x1, y1 }, o);
   }
 
   scale(x0: number, y0: number, x1: number, y1: number, divisions: number, o: Base = {}): string {
@@ -330,14 +354,23 @@ export class Sheet {
     return this.put(this.slot("b", tone, o.solo), barOf(ROLE_TONES[tone]), { x, base, height, width }, o);
   }
 
-  /** a number at its own place; `unit` is written after it, `whole` shows whole units only, `digits` is the most digits after the point */
-  num(x: number, y: number, value: number, o: Base & { align?: CanvasTextAlign; whole?: boolean; unit?: string; digits?: number } = {}): string {
+  /**
+   * a number at its own place; `unit` is written after it, `whole` shows whole units only, `digits` is the most digits after the point, `fixed` is exactly this many digits
+   * after the point, zeros kept (6,00), in the decimal sign of the language of the page
+   */
+  num(x: number, y: number, value: number, o: Base & { align?: CanvasTextAlign; whole?: boolean; unit?: string; digits?: number; fixed?: number } = {}): string {
     const [tone, align] = [o.tone ?? "ink", o.align ?? "center"];
-    const digits = o.digits;
-    const base = o.whole ? (v: number) => String(Math.floor(v + WHOLE_UP)) : digits === undefined ? plain : (v: number) => plainTo(v, digits);
+    const [digits, fixed] = [o.digits, o.fixed];
+    const base = o.whole
+      ? (v: number) => String(Math.floor(v + WHOLE_UP))
+      : fixed !== undefined
+        ? (v: number) => fixedTo(v, fixed)
+        : digits === undefined
+          ? plain
+          : (v: number) => plainTo(v, digits);
     const unit = o.unit;
     const format = unit ? (v: number) => `${base(v)} ${unit}` : base;
-    return this.put(this.slot("n", `${tone}${align}${o.whole ? "w" : ""}${unit ?? ""}${digits ?? ""}`, o.solo), numberOf(ROLE_TONES[tone], align, format), { x, y, value }, o);
+    return this.put(this.slot("n", `${tone}${align}${o.whole ? "w" : ""}${unit ?? ""}${digits ?? ""}${fixed === undefined ? "" : `f${fixed}`}`, o.solo), numberOf(ROLE_TONES[tone], align, format), { x, y, value }, o);
   }
 
   /** text at its own place: the approved text of a label id */
@@ -563,6 +596,111 @@ export class Sheet {
   panel(box: Box, list: Quantity[], opt: { hideHeads?: boolean; columns?: number } = {}): number {
     return quantities(this, box, list, opt);
   }
+
+  /**
+   * a plane of two numbers with axes, the mark of the unit on each axis and the names of the axes (`right` and `up` are the ids of their words); the plane is fitted to
+   * the box with one length of unit on both axes unless `square` is false. it gives back the box the plane takes and the way between stage points and pairs of numbers
+   */
+  plane(box: Box, spec: PlaneSpec, o: Base & { right?: string; up?: string; square?: boolean } = {}): Plane {
+    return planeOn(this, box, spec, o);
+  }
+
+  /**
+   * a point on a plane that the reader drags with a mouse or a finger without landing on it: it holds the pointer that comes down within `GRAB_PX` pixels of it, a ring shows
+   * the reach, and the pair of numbers it stands at is the value of the acts `acts.x` and `acts.y`. the page keeps the pointer with `dragOf`
+   */
+  mover(plane: Plane, spec: PlaneSpec, from: Point, acts: { x: string; y: string }, o: Base = {}): Mover {
+    return moverOn(this, plane, spec, from, acts, o);
+  }
+
+  /**
+   * the frame of magnification over a plane: the frame the reader moves and sizes (`acts`), and with `to`, the box of the enlargement with the two lines from the corners of
+   * the frame to its corners. `view` is the centre and the width the frame starts at, in numbers
+   */
+  lens(plane: Plane, spec: PlaneSpec, view: { x: number; y: number; w: number }, o: Base & { to?: Box; acts?: { x?: string; y?: string; w?: string } } = {}): Lens {
+    return lensOn(this, plane, spec, view, o);
+  }
+
+  /**
+   * a grid of square cells over a plane box in which the cells that hold the figure are filled; `size` is the side of a cell in numbers, set by the act `act`. the
+   * counter is made once for the figure with `counterOf` and given to every step; `sizes` are the sides whose cells are worked out ahead of the reader
+   */
+  cells(box: Box, range: PlaneSpec, counter: Counter, size: number, o: Base & { act?: string; sizes?: number[]; fill?: Tone } = {}): Cells {
+    return cellsOn(this, box, range, counter, size, o);
+  }
+
+  /** a layer for a heavy picture under the items of the step: its data is worked out ahead of the reader and its bitmap made once (see `rasterOf`) */
+  layer<T>(box: Box, raster: Raster<T>, o: Base = {}): string {
+    return layerOn(this, box, raster, o);
+  }
+
+  /** what the step has put down so far, as the marks a label keeps clear of: dots, lines, texts, formulas and boxes at their places on this stage */
+  standing(): Mark[] {
+    const [unit, marks] = [unitPx(this.narrow), [] as Mark[]];
+    for (const [name, p] of Object.entries(this.pose)) {
+      const def = this.book.items[name];
+      if (!def || this.hidden.has(name)) continue;
+      const n = (key: string): number => Number(p[key] ?? 0);
+      switch (def.kind) {
+        case "dot":
+          marks.push({ pts: [[n("x"), n("y")]], r: n("size") / unit });
+          break;
+        case "segment":
+          marks.push({ pts: [[n("x0"), n("y0")], [n("x1"), n("y1")]], r: def.weight / 2 / unit });
+          break;
+        case "frame":
+          marks.push({ pts: [[n("x0"), n("y0")], [n("x1"), n("y0")], [n("x1"), n("y1")], [n("x0"), n("y1")], [n("x0"), n("y0")]], r: def.weight / 2 / unit });
+          break;
+        case "bar":
+          marks.push({ box: { x0: n("x") - n("width") / 2, y0: Math.min(n("base"), n("base") + n("height")), x1: n("x") + n("width") / 2, y1: Math.max(n("base"), n("base") + n("height")) } });
+          break;
+        case "formula":
+          marks.push({ box: { x0: n("x") - n("w") / 2, y0: n("y") - n("h") / 2, x1: n("x") + n("w") / 2, y1: n("y") + n("h") / 2 } });
+          break;
+        case "label":
+        case "number": {
+          if (def.kind === "label" && def.of) break;
+          const text = def.kind === "label" ? String(p.text ?? "") : def.format(n("value"));
+          const px = def.kind === "number" ? TEXT_SIZES.number : def.role === "main" || def.role === "reading" ? TEXT_SIZES.main : TEXT_SIZES.label;
+          marks.push({ box: textBox(text, [n("x"), n("y")], def.align, unitsOf(this.narrow, px)) });
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    return marks;
+  }
+
+  /**
+   * the centre of a free place for a label of this text near a point, in the room `bounds` (the whole field when left out): the nearest place that keeps the clear space
+   * from everything the step has put down and from the marks in `avoid`. the text is set in the size of its role; the label is then put there, centred
+   */
+  room(text: string, near: Point, o: { role?: Role; bounds?: Box; avoid?: Mark[] } = {}): Point {
+    const px = o.role === "main" || o.role === "reading" ? TEXT_SIZES.main : o.role === "number" ? TEXT_SIZES.number : TEXT_SIZES.label;
+    const { gap, pad } = spaceAt(unitPx(this.narrow));
+    const box = textBox(text, [0, 0], "center", unitsOf(this.narrow, px));
+    const size = { w: box.x1 - box.x0 + 2 * pad, h: box.y1 - box.y0 + 2 * pad };
+    return freeSpot(near, size, o.bounds ?? this.lay.full, [...this.standing(), ...(o.avoid ?? [])], gap);
+  }
+
+  /** the approved text of a label id, centred at the free place nearest a point (see `room`) */
+  free(id: string, near: Point, o: Base & { bounds?: Box; avoid?: Mark[]; role?: Role } = {}): string {
+    this.book.words.add(id);
+    this.words.add(id);
+    const { bounds, avoid, ...rest } = o;
+    const [x, y] = this.room(this.book.word(id), near, { role: o.role, bounds, avoid });
+    return this.lit(x, y, this.book.word(id), { tone: "muted", align: "center", ...rest });
+  }
+}
+
+/** the box a text takes at a point: its width is its longest line at the width of a glyph of a label, its height its lines at the usual step of lines */
+function textBox(text: string, at: Point, align: CanvasTextAlign, height: number): Box {
+  const lines = text.split("\n");
+  const w = Math.max(...lines.map((line) => line.length)) * GLYPH_SHARE * height;
+  const h = height + (lines.length - 1) * height * LINE_STEP;
+  const left = align === "right" ? at[0] - w : align === "center" ? at[0] - w / 2 : at[0];
+  return { x0: left, y0: at[1] - h / 2, x1: left + w, y1: at[1] + h / 2 };
 }
 
 const FORMULA: FormulaItem = live<FormulaItem>({ kind: "formula" }, ROLE_TONES.ink);

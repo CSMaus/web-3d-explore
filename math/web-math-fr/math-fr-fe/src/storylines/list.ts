@@ -31,6 +31,16 @@ export const PAGES: string[] = [
   "chaos/rossler",
   "chaos/logistic",
   "chaos/bifurcation",
+  "fractals/similar",
+  "fractals/dimension",
+  "fractals/ifs",
+  "fractals/lsystem",
+  "fractals/dla",
+  "fractals/lichtenberg",
+  "fractals/orbit",
+  "fractals/julia",
+  "fractals/mandelbrot",
+  "fractals/mandelbulb",
 ];
 
 export const STORIES: Record<string, number> = Object.fromEntries(PAGES.map((key) => [key, files[`./${key}.ts`]?.STEPS.length ?? 0]));
@@ -57,4 +67,14 @@ export const JOBS: Record<string, string> = {
   "chaos/rossler": pageText("chaos/rossler", "question"),
   "chaos/logistic": pageText("chaos/logistic", "question"),
   "chaos/bifurcation": pageText("chaos/bifurcation", "question"),
+  "fractals/similar": pageText("fractals/similar", "question"),
+  "fractals/dimension": pageText("fractals/dimension", "question"),
+  "fractals/ifs": pageText("fractals/ifs", "question"),
+  "fractals/lsystem": pageText("fractals/lsystem", "question"),
+  "fractals/dla": pageText("fractals/dla", "question"),
+  "fractals/lichtenberg": pageText("fractals/lichtenberg", "question"),
+  "fractals/orbit": pageText("fractals/orbit", "question"),
+  "fractals/julia": pageText("fractals/julia", "question"),
+  "fractals/mandelbrot": pageText("fractals/mandelbrot", "question"),
+  "fractals/mandelbulb": pageText("fractals/mandelbulb", "question"),
 };

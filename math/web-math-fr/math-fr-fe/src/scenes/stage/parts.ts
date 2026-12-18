@@ -28,7 +28,17 @@ const BELOW_PX = 15;
 
 /** a graph: what its box stands for */
 export type Range = { xMin?: number; xMax: number; yMin: number; yMax: number };
-export type AxesSpec = Range & { xTicks: number[]; yTicks: number[]; xNumbers?: boolean };
+/**
+ * the axes of a graph cross at the values `crossX` and `crossY`, which are 0 where the range holds 0 and the nearest end of the range where it does not, so an axis whose
+ * range runs from 3 to 9 stands at its low end and not outside the box; a spec may name the crossing
+ */
+export type AxesSpec = Range & { xTicks: number[]; yTicks: number[]; xNumbers?: boolean; crossX?: number; crossY?: number };
+
+/** the values at which the axes of a graph cross */
+export const crossOf = (r: Range & { crossX?: number; crossY?: number }): Point => [
+  r.crossX ?? Math.max(r.xMin ?? 0, Math.min(r.xMax, 0)),
+  r.crossY ?? Math.max(r.yMin, Math.min(r.yMax, 0)),
+];
 type BoxProps = "x0" | "y0" | "x1" | "y1";
 type Frame = Record<BoxProps, number>;
 
@@ -67,7 +77,8 @@ function keptTicks(values: number[], at: (v: number) => number, apart: (a: strin
 }
 
 function axesParts(ctx: Ctx, p: Frame, spec: AxesSpec): { lines: Point[][]; texts: Text[] } {
-  const [across, zero] = mapIn(p, spec, 0, 0);
+  const [crossX, crossY] = crossOf(spec);
+  const [across, zero] = mapIn(p, spec, crossX, crossY);
   const below = fit(ctx.st, LEAST_BELOW, BELOW_PX);
   const lines: Point[][] = [[[p.x0, zero], [p.x1, zero]], [[across, p.y0], [across, p.y1]]];
   const texts: Text[] = [];

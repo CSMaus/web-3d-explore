@@ -1,126 +1,134 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { L } from "@/lib/lang";
-import { Label, Text, Heading } from "@kit/index";
-import { useRef, useState } from "react";
-import { Equations } from "@/components/Equations";
-import { Escape } from "@/components/Escape";
-import { PaletteBar } from "@/components/PaletteBar";
-import { Readout } from "@/components/Readout";
-import { SaveImage } from "@/components/SaveImage";
+import { Button, Text } from "@kit/index";
+import { Choices } from "@/components/Choices";
+import { JuliaExperiment } from "@/components/fractals/JuliaExperiment";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
+import { pageText, pageTitle } from "@/explain/texts";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/systems";
-import { useLook } from "@/lib/store";
-import { PlayColumns } from "@/components/TaskPage";
+import { scene } from "@/scenes/fractals/julia";
+import { ACT_RANGE } from "@/scenes/fractals/juliaActs";
+import { ACT_RANGE_B, TRY_CHOICES, laidAt } from "@/scenes/fractals/juliaBActs";
+import { MOVING } from "@/scenes/fractals/juliaKit";
+import { pointerOf } from "@/scenes/fractals/juliaPointer";
+import { word } from "@/scenes/fractals/juliaSheet";
+import { connect } from "@/scenes/stage/connect";
+import { plainTo } from "@/scenes/stage/plain";
+import { STEPS as STORY } from "@/storylines/fractals/julia";
+import type { Act } from "@/storylines/fractals/julia";
+import type { C } from "@/systems/escape";
 
 export const Route = createFileRoute("/topics/fractals/play/julia")({
   loader: () => api.system(TOPIC, "julia"),
   component: JuliaPage,
 });
 
-function JuliaPage() {
-  const system = Route.useLoaderData();
-  const palette = useLook((s) => s.palette);
-  const stage = useRef<HTMLElement | null>(null);
-  const [cx, setCx] = useState(-0.5);
-  const [cy, setCy] = useState(0.5);
-  const [zoom, setZoom] = useState(0);
-  const [iters, setIters] = useState(180);
-  const [radius, setRadius] = useState(2);
-  const [shift, setShift] = useState(0);
-  const [centre, setCentre] = useState<[number, number]>([0, 0]);
+const PAGE = "fractals/julia";
+const adapter = connect(scene);
 
-  const span = 1.8 / Math.pow(2, zoom);
+type Values = Record<string, number>;
 
+/** a number as the page writes it: the decimal sign of the language, two digits after it at most, so never more than three figures */
+const shown = (v: number): string => plainTo(v, 2);
+const degrees = (v: number): string => `${Math.round(v)}°`;
+
+/** the number c as a button names it: -1, 0,3, -0,123 + 0,745i */
+function nameOf(c: C): string {
+  const [re, im] = c;
+  if (im === 0) return plainTo(re, 3);
+  return `${plainTo(re, 3)} ${im < 0 ? "−" : "+"} ${plainTo(Math.abs(im), 3)}i`;
+}
+
+type Axis = { act: string; label: string; min: number; max: number; step: number };
+
+/** the two sliders of a point that is dragged: its number across and its number up, for the reader who has no pointer; `lay` is what a change of the point sets */
+function PointSliders({ across, up, values, change, lay }: { across: Axis; up: Axis; values: Values; change: (next: Values) => void; lay?: (next: Values) => Values }) {
+  const set = (axis: Axis, v: number) => {
+    const next = { ...values, [axis.act]: v };
+    change(lay ? lay(next) : next);
+  };
   return (
-    <div>
-      <Heading level={1} className="mt-4">{system?.name ?? L("Julia sets")}</Heading>
-      <PlayColumns
-        input={<>
-          <section data-slot="panel">
-            <Label>{L("THE ADDED NUMBER C")}</Label>
-            <div className="mt-3 space-y-2">
-              <Slider label={L("c, across (real part)")} min={-2} max={1} step={0.002} value={cx} onChange={setCx} />
-              <Slider label={L("c, up (imaginary part)")} min={-1.5} max={1.5} step={0.002} value={cy} onChange={setCy} />
-            </div>
-            <div className="mt-3 overflow-hidden rounded border border-selected/40">
-              <div className="relative h-[190px] w-full">
-                <Escape
-                  kind="mandelbrot"
-                  cx={0}
-                  cy={0}
-                  centre={[-0.6, 0]}
-                  span={1.5}
-                  iters={90}
-                  radius={2}
-                  ramp={palette.ramp}
-                  body={palette.roles[1] ?? palette.ink}
-                  className="absolute inset-0 h-full w-full"
-                  onPick={(x, y) => {
-                    setCx(x);
-                    setCy(y);
-                  }}
-                />
-                <span
-                  className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
-                  style={{
-                    borderColor: palette.roles[0],
-                    left: `calc(50% + ${((cx + 0.6) / 1.5) * 50}%)`,
-                    top: `calc(50% - ${(cy / 1.5) * 50}%)`,
-                  }}
-                />
-              </div>
-            </div>
-            <Text kind="note" as="p" className="mt-2">
-              {L("The small picture is a map of all the values of c. Its solid part is the Mandelbrot set: the values of c for which the big shape holds together in one piece. A click on the small map moves c to that point, and the ring shows where c is now. With c inside the solid part, the big shape is one piece. With c outside it, the shape breaks into separate specks, like dust.")}
-            </Text>
-          </section>
-
-          <section data-slot="panel">
-            <Label>{L("VIEW")}</Label>
-            <div className="mt-3 space-y-2">
-              <Slider label={L("Zoom")} min={0} max={10} step={0.05} value={zoom} format={(v) => `x${Math.pow(2, v).toFixed(v > 6 ? 0 : 2)}`} onChange={setZoom} />
-              <Slider label={L("Most steps per point")} min={30} max={500} step={10} value={iters} format={(v) => String(Math.round(v))} onChange={(v) => setIters(Math.round(v))} />
-              <Slider label={L("Escape distance")} min={2} max={6} step={0.1} value={radius} format={(v) => v.toFixed(1)} onChange={setRadius} />
-              <Slider label={L("Colour shift")} min={0} max={1} step={0.01} value={shift} format={(v) => v.toFixed(2)} onChange={setShift} />
-              <PaletteBar />
-            </div>
-            <Text kind="note" as="p" className="mt-3">
-              {L("A click on the big picture moves that point to the centre. The zoom slider magnifies around the centre. For every point of the picture the step 'square, then add c' is repeated, up to the most steps set above. A point that gets further from the centre than the escape distance has escaped, and its shade shows how many steps that took. A point that never escapes is drawn in the solid tone. The colour shift slides the shades along the bands.")}
-            </Text>
-          </section>
-
-          <Equations system={system} />
-        </>}
-
-        output={<>
-          <section ref={stage} data-slot="plot" className="h-[min(620px,calc(100vh-12rem))] overflow-hidden">
-            <Escape
-              kind="julia"
-              cx={cx}
-              cy={cy}
-              centre={centre}
-              span={span}
-              iters={iters}
-              radius={radius}
-              shift={shift}
-              ramp={palette.ramp}
-              body={palette.roles[1] ?? palette.ink}
-              className="h-full w-full"
-              onPick={(x, y) => setCentre([x, y])}
-            />
-          </section>
-          <SaveImage stage={stage} name="julia" />
-          <Readout
-            rows={[
-              [L("The added number c"), `${cx.toFixed(3)} ${cy < 0 ? "-" : "+"} ${Math.abs(cy).toFixed(3)}i`],
-              [L("Half the width of the view"), span.toFixed(6)],
-              [L("Centre of the view"), `${centre[0].toFixed(4)}, ${centre[1].toFixed(4)}`],
-              [L("Most steps per point"), String(iters)],
-            ]}
-          />
-        </>}
-      />
+    <div className="space-y-2 pr-4">
+      {[across, up].map((axis) => (
+        <Slider key={axis.act} label={axis.label} min={axis.min} max={axis.max} step={axis.step} value={values[axis.act]} format={shown} onChange={(v) => set(axis, v)} />
+      ))}
     </div>
   );
+}
+
+const axisOf = (range: { min: number; max: number; step: number }, act: string, label: string): Axis => ({ act, label, min: range.min, max: range.max, step: range.step });
+
+/** a button that adds one to an act that counts, and stops at its most */
+function CountButton({ act, label, values, change, most }: { act: string; label: string; values: Values; change: (next: Values) => void; most: number }) {
+  return (
+    <Button onClick={() => change({ ...values, [act]: values[act] + 1 })} disabled={values[act] >= most}>
+      {label}
+    </Button>
+  );
+}
+
+/** the control of the action of a step: a slider, a button, or a choice; the dragged points are also taken from the picture, by `pointer` below */
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  type Range = { min: number; max: number; step: number };
+  const dragged = (across: [string, Range], up: [string, Range], lay?: (next: Values) => Values) => (
+    <PointSliders across={axisOf(across[1], across[0], word("axis.right"))} up={axisOf(up[1], up[0], word("axis.up"))} values={values} change={change} lay={lay} />
+  );
+  switch (act) {
+    case "small":
+      return (
+        <div className="pr-4">
+          <Slider label={word("shift.slider")} min={ACT_RANGE.shift.min} max={ACT_RANGE.shift.max} step={ACT_RANGE.shift.step} value={values.shift} format={shown} onChange={(v) => change({ ...values, shift: v })} />
+        </div>
+      );
+    case "zoom":
+      return <CountButton act="zoom" label={word("zoom.button")} values={values} change={change} most={ACT_RANGE.zoom.max} />;
+    case "dust":
+      return <CountButton act="dust" label={word("zoom.button")} values={values} change={change} most={ACT_RANGE_B.dust.max} />;
+    case "mirror":
+      return dragged(["mirrorRe", ACT_RANGE.mirrorRe], ["mirrorIm", ACT_RANGE.mirrorIm]);
+    case "inside":
+      return dragged(["insideRe", ACT_RANGE.insideRe], ["insideIm", ACT_RANGE.insideIm]);
+    case "two":
+      return dragged(["twoRe", ACT_RANGE.twoRe], ["twoIm", ACT_RANGE.twoIm]);
+    case "edge":
+      return (
+        <div className="pr-4">
+          <Slider label={word("edge.at")} min={ACT_RANGE.edgeAt.min} max={ACT_RANGE.edgeAt.max} step={ACT_RANGE.edgeAt.step} value={values.edgeAt} format={degrees} onChange={(v) => change({ ...values, edgeAt: v })} />
+        </div>
+      );
+    case "try":
+      return (
+        <div className="space-y-2 pr-4">
+          <Text kind="note" as="p">
+            {word("c.choice")}
+          </Text>
+          <Choices options={TRY_CHOICES.map((c, k) => ({ id: String(k), label: nameOf(c) }))} value={String(Math.round(values.try))} onPick={(id) => change({ ...values, try: Number(id) })} />
+        </div>
+      );
+    case "walk":
+      return (
+        <div className="pr-4">
+          <Slider label={word("c.slider")} min={ACT_RANGE_B.walk.min} max={ACT_RANGE_B.walk.max} step={ACT_RANGE_B.walk.step} value={values.walk} format={shown} onChange={(v) => change({ ...values, walk: v })} />
+        </div>
+      );
+    case "mark":
+      // the sliders lay the marks as the drag does: a mark where the point has moved far enough from the last one
+      return dragged(["markRe", ACT_RANGE_B.markRe], ["markIm", ACT_RANGE_B.markIm], (next) => laidAt(next, [next.markRe, next.markIm]));
+    case "map":
+      return <CountButton act="more" label={word("more.button")} values={values} change={change} most={ACT_RANGE_B.more.max} />;
+  }
+}
+
+/** a press near a point of the picture takes it, and a move sets its two acts; the pointer of the canvas keeps the page from scrolling under a finger */
+const pointer = pointerOf(scene, adapter);
+
+/** the page of chapter 8: the story over the experiment */
+function JuliaPage() {
+  const system = Route.useLoaderData();
+  const head = { title: pageTitle(PAGE, system?.name ?? pageText(PAGE, "title")), where: pageText(PAGE, "where"), job: pageText(PAGE, "question"), lead: pageText(PAGE, "leads") };
+  // a figure that was drawn coarse while its c moved is worked out sharp once it has stopped: the plots are told to draw again, whether or not the clock is running
+  useEffect(() => MOVING.onSharp(() => window.dispatchEvent(new Event("retone"))), []);
+  return <JuliaExperiment system={system} head={head} story={<StoryOf steps={STORY} scene={adapter} act={storyAct} pointer={pointer} />} />;
 }

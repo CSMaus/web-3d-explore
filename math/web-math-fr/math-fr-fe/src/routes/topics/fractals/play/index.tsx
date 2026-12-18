@@ -4,7 +4,8 @@ import { Text, Heading } from "@kit/index";
 import { api } from "@/lib/api";
 import { PlayTile } from "@/components/PlayTile";
 import { useRise } from "@/lib/reveal";
-import { SYSTEMS, TOPIC, routeOf, type SystemRoute } from "@/lib/systems";
+import { pageText } from "@/explain/texts";
+import { SYSTEMS, TOPIC, routeOf, titleOf, type SystemRoute } from "@/lib/systems";
 
 export const Route = createFileRoute("/topics/fractals/play/")({
   loader: () => api.theory(TOPIC),
@@ -21,9 +22,18 @@ const LOCAL = [
   { id: "mandelbulb", name: L("The three-dimensional set"), summary: L("Is there a solid in space built the way the Mandelbrot set is built? The flat Mandelbrot set comes from one step: square a point of the plane, add a fixed point c, repeat from 0, and keep the c for which the point never runs off. Squaring a point of the plane squares its distance from the centre and doubles its angle. A point in space has a distance r from the centre and two angles. This solid replaces squaring with a power n: the distance is raised to the power n and both angles are multiplied by n. Then c is added, and the step is repeated. The points that never run off form the solid on the screen, drawn at power 8. The camera circles it. The thing to watch: the number of folds around the vertical axis is one fewer than the power") },
 ];
 
+/** the pages that have no entry in LOCAL: their name and description are the title and the lead of their chapter's texts */
+const OF_CHAPTER = ["similar", "dimension", "orbit"];
+
 function PlayIndex() {
   const theory = Route.useLoaderData();
-  const systems = (theory ? theory.systems : LOCAL).filter((s) => SYSTEMS.some((p) => p.id === s.id));
+  const served = theory?.systems ?? [];
+  // the tiles stand in the order of the chain of the topic; a tile takes its name from the title of its chapter's texts
+  const systems = SYSTEMS.flatMap((p) => {
+    if (OF_CHAPTER.includes(p.id)) return [{ id: p.id, name: pageText(`${TOPIC}/${p.id}`, "title"), summary: pageText(`${TOPIC}/${p.id}`, "leads") }];
+    const item = served.find((s) => s.id === p.id) ?? LOCAL.find((s) => s.id === p.id);
+    return item ? [{ ...item, name: titleOf(p.id, item.name) }] : [];
+  });
   return (
     <div>
       <Heading level={1} className="mt-6">{L("Rules that draw fractals")}</Heading>

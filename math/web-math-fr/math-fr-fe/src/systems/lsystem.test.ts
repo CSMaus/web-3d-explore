@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LSYS_PRESETS, expand, parseRules, rngFrom, turtle } from "./lsystem";
+import { LSYS_PRESETS, expand, parseRules, penAfter, rngFrom, turtle } from "./lsystem";
 
 const CAP = 900000;
 
@@ -41,6 +41,37 @@ describe("Rewriting systems", () => {
     const grown = expand("F", { F: "FFFF" }, 20, 5000);
     expect(grown.capped).toBe(true);
     expect(grown.reached).toBeLessThan(20);
+  });
+
+  it("Gives the pen after some letters: the lines so far, where it stands and which way it faces", () => {
+    const word = "F+F--F+F";
+    const start = penAfter(word, 60, 0);
+    expect([start.x, start.y, start.segs.length]).toEqual([0, 0, 0]);
+    expect(start.heading).toBeCloseTo(Math.PI / 2, 12);
+    // after F+ the pen has gone one step and turned left by the angle
+    const turned = penAfter(word, 60, 2);
+    expect(turned.segs).toHaveLength(1);
+    expect(turned.y).toBeCloseTo(1, 12);
+    expect(turned.heading).toBeCloseTo(Math.PI / 2 + Math.PI / 3, 12);
+    // the whole word is the lines of `turtle` and the pen at their end
+    const all = penAfter(word, 60, word.length);
+    const whole = turtle(word, 60, 0, () => 0);
+    expect(all.segs).toEqual(whole);
+    expect(all.x).toBeCloseTo(whole[whole.length - 1].x1, 12);
+    expect(all.y).toBeCloseTo(whole[whole.length - 1].y1, 12);
+    // more letters than the word has is the whole word
+    expect(penAfter(word, 60, 99).segs).toHaveLength(4);
+  });
+
+  it("Puts the pen back where a bracket was opened when it is closed, without a line", () => {
+    const open = penAfter("F[+F]F", 25, 2);
+    const closed = penAfter("F[+F]F", 25, 5);
+    expect(open.depth).toBe(1);
+    expect(closed.depth).toBe(0);
+    expect(closed.segs).toHaveLength(2);
+    expect(closed.x).toBeCloseTo(0, 12);
+    expect(closed.y).toBeCloseTo(1, 12);
+    expect(closed.heading).toBeCloseTo(Math.PI / 2, 12);
   });
 
   it("Moves the shape when the wobble is on and repeats with a seed", () => {

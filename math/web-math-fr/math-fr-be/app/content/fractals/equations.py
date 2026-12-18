@@ -1,5 +1,92 @@
 SYSTEMS = [
     {
+        "id": "similar",
+        "name": "Self-similarity",
+        "summary": (
+            "A part of the shape repeats the whole at every scale. Such a shape has no one "
+            "length: the shorter the ruler, the longer the coast. This property is called "
+            "self-similarity"
+        ),
+        "blocks": [
+            {
+                "label": "The length of the Koch curve at step n",
+                "tex": r"L_n = \left(\tfrac{4}{3}\right)^{n}",
+                "note": (
+                    "n is the number of the construction step. Each step replaces every segment "
+                    "by 4 segments a third as long, so the length is multiplied by 4/3: 1, 1.33, "
+                    "1.78, 2.37, 3.16, 4.21. Without end the length grows without limit"
+                ),
+            },
+            {
+                "label": "The number of segments at step n",
+                "tex": r"N_n = 4^{n}",
+                "note": (
+                    "Each step turns every segment into 4, so the count is 1, 4, 16, 64, 256, "
+                    "1024. The whole curve is made of 4 copies of itself, each 3 times smaller"
+                ),
+            },
+        ],
+        "dimension": {
+            "label": "Length and area do not tell such shapes apart",
+            "tex": r"L_n \to \infty, \qquad A_n \to 0",
+            "note": (
+                "The Koch curve has infinite length, the Sierpinski triangle has area 0 and the "
+                "Cantor dust has length 0. A different measure is needed to say how rough a "
+                "shape is, and the next page builds it"
+            ),
+        },
+    },
+    {
+        "id": "dimension",
+        "name": "Dimension",
+        "summary": (
+            "One number that says how rough a shape is. It counts how many copies of a shape "
+            "appear when it is magnified. A line gives 1, an area gives 2, and a fractal gives "
+            "a number between them"
+        ),
+        "blocks": [
+            {
+                "label": "Copies after a magnification",
+                "tex": r"N = k^{D}",
+                "note": (
+                    "A shape magnified k times holds N copies of the original. For a segment N "
+                    "is k, for a square k², for a cube k³. The power D is the dimension: 1, 2 "
+                    "and 3"
+                ),
+            },
+            {
+                "label": "The dimension from the number of copies",
+                "tex": r"D = \frac{\log N}{\log k}",
+                "note": (
+                    "A logarithm answers the question to what power k must be raised to give N. "
+                    "The Koch curve has k = 3 and N = 4, so D = log 4 / log 3 = 1.26. The "
+                    "Sierpinski triangle has k = 2 and N = 3, so D = 1.58. The Cantor dust has "
+                    "k = 3 and N = 2, so D = 0.63"
+                ),
+            },
+            {
+                "label": "Counting boxes",
+                "tex": r"2^{D} = \frac{N(\varepsilon/2)}{N(\varepsilon)}",
+                "note": (
+                    "N(ε) is the number of boxes of side ε that the shape touches. When the "
+                    "boxes are made twice smaller, this number grows 2^D times. On the model "
+                    "coast it grows about 2.4 times, so D is about 1.25"
+                ),
+            },
+        ],
+        "dimension": {
+            "label": "Dimensions of real coasts, measured by Lewis Richardson",
+            "tex": (
+                r"1.02 \;\text{(South Africa)}, \quad 1.25 \;\text{(Britain)}, \quad"
+                r" 1.52 \;\text{(Norway)}"
+            ),
+            "note": (
+                "The smoother the coast, the nearer its dimension is to 1. The coast of Norway, "
+                "full of fjords, is the roughest of the three"
+            ),
+        },
+    },
+    {
         "id": "ifs",
         "name": "Iterated maps",
         "summary": (
@@ -119,6 +206,67 @@ SYSTEMS = [
         },
     },
     {
+        "id": "dla",
+        "name": "Wandering particles",
+        "summary": (
+            "What shape grows when particles wander at random and stick where they land? One "
+            "particle is fixed at the centre of a square grid. Other particles are released one "
+            "at a time. Each one moves by random steps until it lands next to a particle already "
+            "in place, and then it stays there. The clump of stuck particles is called the "
+            "cluster. It grows thin branching arms. The process is called diffusion-limited "
+            "aggregation. Random wandering of particles is called diffusion, and the particles "
+            "gather, or aggregate, only as fast as their wandering brings them"
+        ),
+        "blocks": [
+            {
+                "label": "One random step",
+                "tex": (
+                    r"\Pr\bigl[(y,x) \to (y \pm 1, x)\bigr] = "
+                    r"\Pr\bigl[(y,x) \to (y, x \pm 1)\bigr] = \tfrac14"
+                ),
+                "note": (
+                    "(y, x) is the cell where the particle stands: row y, column x. Pr means "
+                    "the chance. The particle moves one cell up, down, left or right, each with "
+                    "chance 1/4. It prefers no direction and does not remember its earlier steps"
+                ),
+            },
+            {
+                "label": "When a particle stops",
+                "tex": r"\text{stop at the first site with a neighbour already in the cluster}",
+                "note": (
+                    "A particle stops at the first cell next to the cluster. A wandering particle "
+                    "almost always meets the tips of the arms first, so the gaps between the arms "
+                    "stay nearly empty"
+                ),
+            },
+            {
+                "label": "How the count of particles grows with distance",
+                "tex": (
+                    r"N(r) = k\,r^{d} \qquad \Longleftrightarrow \qquad"
+                    r" \log N = d \log r + \log k"
+                ),
+                "note": (
+                    "N(r) is the number of particles within r cells of the centre, k is a fixed "
+                    "number, and d is the dimension. For a filled disc d = 2: twice the radius "
+                    "holds four times the particles. For a line d = 1. A logarithm counts powers: "
+                    "in base 10, log 100 = 2 and log 1000 = 3. Drawn with log N up and log r "
+                    "across, the counts lie on a straight line, and its slope is d"
+                ),
+            },
+        ],
+        "dimension": {
+            "label": "Dimension of the cluster",
+            "tex": (
+                r"d \approx 1.67 \;\text{measured}, \qquad"
+                r" d \to 1.71 \;\text{for large clusters}"
+            ),
+            "note": (
+                "Measured on this page: about 1.67. For very large clusters the value approaches "
+                "1.71. A small cluster gives a value lower than a large one"
+            ),
+        },
+    },
+    {
         "id": "lichtenberg",
         "name": "Dielectric breakdown",
         "summary": (
@@ -185,63 +333,50 @@ SYSTEMS = [
         },
     },
     {
-        "id": "dla",
-        "name": "Wandering particles",
+        "id": "orbit",
+        "name": "Iteration on the plane",
         "summary": (
-            "What shape grows when particles wander at random and stick where they land? One "
-            "particle is fixed at the centre of a square grid. Other particles are released one "
-            "at a time. Each one moves by random steps until it lands next to a particle already "
-            "in place, and then it stays there. The clump of stuck particles is called the "
-            "cluster. It grows thin branching arms. The process is called diffusion-limited "
-            "aggregation. Random wandering of particles is called diffusion, and the particles "
-            "gather, or aggregate, only as fast as their wandering brings them"
+            "A point of the plane is squared, a fixed number is added, and the step is repeated. "
+            "Some starting points run away from the centre and some stay near it for ever. The "
+            "border between them is the fractal of the next pages"
         ),
         "blocks": [
             {
-                "label": "One random step",
-                "tex": (
-                    r"\Pr\bigl[(y,x) \to (y \pm 1, x)\bigr] = "
-                    r"\Pr\bigl[(y,x) \to (y, x \pm 1)\bigr] = \tfrac14"
-                ),
+                "label": "Squaring a point of the plane",
+                "tex": r"(r,\ \theta) \;\longmapsto\; (r^{2},\ 2\theta)",
                 "note": (
-                    "(y, x) is the cell where the particle stands: row y, column x. Pr means "
-                    "the chance. The particle moves one cell up, down, left or right, each with "
-                    "chance 1/4. It prefers no direction and does not remember its earlier steps"
+                    "A point of the plane is written as a number with two parts. r is its "
+                    "distance from the centre and theta is its angle from the rightward axis. "
+                    "Squaring the point squares its distance and doubles its angle. For example "
+                    "the distance 0.9 and the angle 30 degrees become 0.81 and 60 degrees"
                 ),
             },
             {
-                "label": "When a particle stops",
-                "tex": r"\text{stop at the first site with a neighbour already in the cluster}",
+                "label": "The step that is repeated",
+                "tex": r"z_{n+1} = z_n^{2} + c",
                 "note": (
-                    "A particle stops at the first cell next to the cluster. A wandering particle "
-                    "almost always meets the tips of the arms first, so the gaps between the arms "
-                    "stay nearly empty"
+                    "z is the current point and n counts the steps. After each squaring the same "
+                    "number c is added. The chain of points that results is called the orbit of "
+                    "the starting point. With c = -1 and the start 0, the orbit is 0, -1, 0, -1"
                 ),
             },
             {
-                "label": "How the count of particles grows with distance",
-                "tex": (
-                    r"N(r) = k\,r^{d} \qquad \Longleftrightarrow \qquad"
-                    r" \log N = d \log r + \log k"
-                ),
+                "label": "When a point has escaped",
+                "tex": r"|z_n| > 2 \;\Longrightarrow\; |z_{n+k}| \to \infty",
                 "note": (
-                    "N(r) is the number of particles within r cells of the centre, k is a fixed "
-                    "number, and d is the dimension. For a filled disc d = 2: twice the radius "
-                    "holds four times the particles. For a line d = 1. A logarithm counts powers: "
-                    "in base 10, log 100 = 2 and log 1000 = 3. Drawn with log N up and log r "
-                    "across, the counts lie on a straight line, and its slope is d"
+                    "A point that has got further than 2 from the centre never comes back. This "
+                    "holds when c is not further than 2 from the centre. The number of steps a "
+                    "point needs to get past 2 is what colours the picture"
                 ),
             },
         ],
         "dimension": {
-            "label": "Dimension of the cluster",
-            "tex": (
-                r"d \approx 1.67 \;\text{measured}, \qquad"
-                r" d \to 1.71 \;\text{for large clusters}"
-            ),
+            "label": "The border for c = 0 is a circle",
+            "tex": r"\dim_{\mathrm{B}} \{ |z| = 1 \} = 1",
             "note": (
-                "Measured on this page: about 1.67. For very large clusters the value approaches "
-                "1.71. A small cluster gives a value lower than a large one"
+                "With c = 0 the starting points that stay form a disc, and the border of the "
+                "disc is a circle, a smooth curve of dimension 1. For other c the border is "
+                "rough, and the pages that follow measure how rough"
             ),
         },
     },

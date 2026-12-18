@@ -1,236 +1,126 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { L } from "@/lib/lang";
-import { Label, Button, Text, Heading } from "@kit/index";
-import { useRef, useState } from "react";
-import { DeepView } from "@/components/DeepView";
-import { Equations } from "@/components/Equations";
-import { Escape, type Detail } from "@/components/Escape";
-import { PaletteBar } from "@/components/PaletteBar";
-import { Readout } from "@/components/Readout";
-import { SaveImage } from "@/components/SaveImage";
+import { Button } from "@kit/index";
+import { Choices } from "@/components/Choices";
+import { MandelbrotExperiment } from "@/components/fractals/MandelbrotExperiment";
 import { Slider } from "@/components/Slider";
+import { StoryOf } from "@/components/StoryOf";
+import { pageText, pageTitle } from "@/explain/texts";
 import { api } from "@/lib/api";
 import { TOPIC } from "@/lib/systems";
-import { useDeep } from "@/lib/deep";
-import { useLook } from "@/lib/store";
-import { PlayColumns } from "@/components/TaskPage";
+import { MOVING } from "@/scenes/fractals/juliaKit";
+import { scene } from "@/scenes/fractals/mandelbrot";
+import { ACTION, ACT_RANGE } from "@/scenes/fractals/mandelbrotActs";
+import { ACT_RANGE_B } from "@/scenes/fractals/mandelbrotBActs";
+import { pointerOf } from "@/scenes/fractals/mandelbrotPointer";
+import { word } from "@/scenes/fractals/mandelbrotText";
+import { connect } from "@/scenes/stage/connect";
+import { plainTo } from "@/scenes/stage/plain";
+import { STEPS as STORY } from "@/storylines/fractals/mandelbrot";
+import type { Act } from "@/storylines/fractals/mandelbrot";
+import { BUDS } from "@/systems/mandelbrotStory";
+import type { C } from "@/systems/complex";
 
 export const Route = createFileRoute("/topics/fractals/play/mandelbrot")({
   loader: () => api.system(TOPIC, "mandelbrot"),
   component: MandelbrotPage,
 });
 
-const GPU_LIMIT = 5;
-// the server render is asked for at the size of the stage, capped so the work
-// budget on the other end is never the thing that refuses it.
-const MAX_W = 1100;
-const MAX_H = 800;
+const PAGE = "fractals/mandelbrot";
+const adapter = connect(scene);
+
+type Values = Record<string, number>;
+type Range = { min: number; max: number; step: number };
+
+/** a number as the page writes it: the decimal sign of the language, two digits after it at most, so never more than three figures */
+const shown = (v: number): string => plainTo(v, 2);
+
+type Axis = { act: string; label: string; range: Range };
+
+/** the two sliders of a point that is dragged: its number across and its number up, for the reader who has no pointer; `lay` holds the pair to the part the point belongs to */
+function PointSliders({ across, up, values, change, lay }: { across: Axis; up: Axis; values: Values; change: (next: Values) => void; lay?: (c: C) => C }) {
+  const set = (axis: Axis, v: number) => {
+    const next = { ...values, [axis.act]: v };
+    if (!lay) return change(next);
+    const held = lay([next[across.act], next[up.act]]);
+    return change({ ...next, [across.act]: held[0], [up.act]: held[1] });
+  };
+  return (
+    <div className="space-y-2 pr-4">
+      {[across, up].map((axis) => (
+        <Slider key={axis.act} label={axis.label} min={axis.range.min} max={axis.range.max} step={axis.range.step} value={values[axis.act]} format={shown} onChange={(v) => set(axis, v)} />
+      ))}
+    </div>
+  );
+}
+
+/** a button that adds one to an act that counts, and stops at its most */
+function CountButton({ act, label, values, change, most }: { act: string; label: string; values: Values; change: (next: Values) => void; most: number }) {
+  return (
+    <Button onClick={() => change({ ...values, [act]: values[act] + 1 })} disabled={values[act] >= most}>
+      {label}
+    </Button>
+  );
+}
+
+/** the numbers the switch of step `spokes` offers: the buds of 3, 4 and 5, from the range of its act */
+const SPOKES_CHOICES = Array.from({ length: ACT_RANGE.spokes.max - ACT_RANGE.spokes.min + 1 }, (_, k) => ACT_RANGE.spokes.min + k);
+
+/** the name of a bud on its button: its number, and an arrow for the one over the axis and the one under it where the number stands twice */
+const budName = (index: number): string => {
+  const bud = BUDS[index];
+  const twice = BUDS.filter((b) => b.period === bud.period).length > 1;
+  return twice ? `${bud.period} ${bud.up ? "↑" : "↓"}` : String(bud.period);
+};
+
+/** the control of the action of a step: a button, sliders, or a choice; the dragged points and the press on a bud are also taken from the picture, by `pointer` below */
+function storyAct(act: Act, values: Values, change: (next: Values) => void) {
+  const dragged = (across: Axis, up: Axis, lay?: (c: C) => C) => <PointSliders across={across} up={up} values={values} change={change} lay={lay} />;
+  switch (act) {
+    case "scan":
+      return (
+        <Button onClick={() => change({ ...values, scan: 1 })} disabled={values.scan >= ACT_RANGE.scan.max}>
+          {word("scan.button")}
+        </Button>
+      );
+    case "heart":
+      return dragged({ act: "heartRe", label: word("axis.right"), range: ACT_RANGE.heartRe }, { act: "heartIm", label: word("axis.up"), range: ACT_RANGE.heartIm }, ACTION.heart.hold);
+    case "disc":
+      return dragged({ act: "discRe", label: word("axis.right"), range: ACT_RANGE.discRe }, { act: "discIm", label: word("axis.up"), range: ACT_RANGE.discIm }, ACTION.disc.hold);
+    case "buds":
+      return (
+        <div className="space-y-2 pr-4">
+          <Choices options={BUDS.map((_, k) => ({ id: String(k), label: budName(k) }))} value={String(Math.round(values.bud))} onPick={(id) => change({ ...values, bud: Number(id) })} />
+        </div>
+      );
+    case "spokes":
+      return (
+        <div className="space-y-2 pr-4">
+          <Choices options={SPOKES_CHOICES.map((n) => ({ id: String(n), label: String(n) }))} value={String(Math.round(values.spokes))} onPick={(id) => change({ ...values, spokes: Number(id) })} />
+        </div>
+      );
+    case "doubling":
+      return (
+        <div className="pr-4">
+          <Slider label={word("axis.c")} min={ACT_RANGE_B.doubling.min} max={ACT_RANGE_B.doubling.max} step={ACT_RANGE_B.doubling.step} value={values.doubling} format={shown} onChange={(v) => change({ ...values, doubling: v })} />
+        </div>
+      );
+    case "copy":
+      return <CountButton act="copy" label={word("zoom.button")} values={values} change={change} most={ACT_RANGE_B.copy.max} />;
+    case "deep":
+      return <CountButton act="deep" label={word("zoom.button")} values={values} change={change} most={ACT_RANGE_B.deep.max} />;
+    case "julia":
+      return dragged({ act: "juliaRe", label: word("axis.right"), range: ACT_RANGE_B.juliaRe }, { act: "juliaIm", label: word("axis.up"), range: ACT_RANGE_B.juliaIm });
+  }
+}
+
+/** a press near a point of the picture takes it, and a move sets its acts; a press on a bud chooses it; the pointer of the canvas keeps the page from scrolling under a finger */
+const pointer = pointerOf(scene, adapter);
 
 function MandelbrotPage() {
   const system = Route.useLoaderData();
-  const palette = useLook((s) => s.palette);
-  const stage = useRef<HTMLElement | null>(null);
-  const [zoom, setZoom] = useState(0);
-  const [iters, setIters] = useState(200);
-  const [shift, setShift] = useState(0);
-  const [centre, setCentre] = useState<[number, number]>([-0.6, 0]);
-  const [fine, setFine] = useState(0);
-  const [factor, setFactor] = useState(3);
-  const [detail, setDetail] = useState<Detail | null>(null);
-  const [stale, setStale] = useState(true);
-
-  const span = 1.6 / Math.pow(2, zoom);
-  const deep = Math.log10(1 / span) > GPU_LIMIT;
-
-  const { tile, stage: shot, ask, stop } = useDeep(deep);
-  const [drifted, setDrifted] = useState(false);
-
-  const change = <T,>(set: (v: T) => void) => (v: T) => {
-    set(v);
-    setStale(true);
-    setDrifted(true);
-  };
-
-  const render = () => {
-    const box = stage.current?.getBoundingClientRect();
-    ask({
-      cx: centre[0],
-      cy: centre[1],
-      span,
-      width: Math.min(MAX_W, Math.round(box?.width ?? 640)),
-      height: Math.min(MAX_H, Math.round(box?.height ?? 640)),
-      iters: Math.max(iters, 400),
-      ramp: palette.ramp,
-      body: palette.roles[1] ?? palette.ink,
-      shift,
-    });
-    setDrifted(false);
-  };
-
-  // a picture of a view the reader has left is worse than no picture, so the
-  // one on screen is hidden the moment the view moves rather than being left
-  // to look current. leaving the deep range hides it too, since the card can
-  // draw that range itself.
-  const showing = deep && tile !== null && !drifted;
-
-  return (
-    <div>
-      <Heading level={1} className="mt-4">{system?.name ?? L("The Mandelbrot set")}</Heading>
-      <PlayColumns
-        input={<>
-          <section data-slot="panel">
-            <Label>{L("VIEW")}</Label>
-            <div className="mt-3 space-y-2">
-              <Slider label={L("Zoom")} min={0} max={22} step={0.05} value={zoom} format={(v) => `x${Math.pow(2, v).toExponential(1)}`} onChange={change(setZoom)} />
-              <Slider label={L("Centre, across (real part of c)")} min={-2.5} max={1.5} step={0.0005} value={centre[0]} format={(v) => v.toFixed(5)} onChange={change((v: number) => setCentre([v, centre[1]]))} />
-              <Slider label={L("Centre, up (imaginary part of c)")} min={-1.6} max={1.6} step={0.0005} value={centre[1]} format={(v) => v.toFixed(5)} onChange={change((v: number) => setCentre([centre[0], v]))} />
-              <Slider label={L("Most steps per point")} min={40} max={900} step={20} value={iters} format={(v) => String(Math.round(v))} onChange={change((v: number) => setIters(Math.round(v)))} />
-              <Slider label={L("Colour shift")} min={0} max={1} step={0.01} value={shift} format={(v) => v.toFixed(2)} onChange={change(setShift)} />
-              <PaletteBar />
-            </div>
-            <Text kind="note" as="p" className="mt-3">
-              {L("Each point of the picture is one value of c. A click moves that point to the centre of the view. The zoom slider then magnifies around it. The number on the slider is how many times larger the picture is than at the start.")}
-            </Text>
-          </section>
-
-          <section data-slot="panel">
-            <Label>{L("SHARPNESS")}</Label>
-            <div className="mt-3 space-y-2">
-              <Slider
-                label={L("Extra detail, times the screen")}
-                min={1}
-                max={4}
-                step={0.5}
-                value={factor}
-                format={(v) => `${v.toFixed(1)} x`}
-                onChange={change(setFactor)}
-              />
-              <Button
-                variant="outline"
-                className="w-full"
-                type="button"
-                aria-pressed={stale}
-                onClick={() => {
-                  setFine((n) => n + 1);
-                  setStale(false);
-                }}
-              >
-                {stale ? L("Redraw sharper") : L("Sharp picture drawn")}
-              </Button>
-            </div>
-            <Text kind="note" as="p" className="mt-3">
-              {L("The sharp redraw computes the same view with more pixels than the screen has, then shrinks it to the size of the screen. This smooths the stair-step edges. The extra-detail slider sets how many times more pixels are computed along each side. If the device cannot handle that many, the detail is lowered until it fits.")}
-            </Text>
-          </section>
-
-          {deep ? (
-            <section className="rounded border border-destructive/40 p-4">
-              <Heading level={2} data-tone="destructive">
-                {L("DRAWING ON THE SERVER")}
-              </Heading>
-              <Text kind="note" as="p" className="mt-2">
-                {L("Past a zoom of about a hundred thousand times, the graphics card of this device runs out of digits. Neighbouring pixels get the same number, and the picture turns into blocks. This view is deeper than that. So it is drawn on the server, which keeps more than twice as many digits for each number. The picture arrives in four passes, each four times finer than the one before.")}
-              </Text>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button variant="outline" size="sm"
-                  type="button"
-                  onClick={render}
-                  disabled={shot.kind === "working" || shot.kind === "opening"}
-                >
-                  {shot.kind === "working" || shot.kind === "opening"
-                    ? L("Drawing")
-                    : L("Draw on the server")}
-                </Button>
-                <Button variant="outline" size="sm"
-                  type="button"
-                  onClick={stop}
-                  disabled={shot.kind === "idle"}
-                >
-                  {L("Stop")}
-                </Button>
-              </div>
-              <div data-text="caption" className="mt-3">
-                {shot.kind === "working" ? L("Pass {{done}} of 4 received", { done: shot.done }) : null}
-                {shot.kind === "done" ? L("Finished, at full detail") : null}
-                {shot.kind === "idle" ? L("Not started") : null}
-                {shot.kind === "opening" ? L("Connecting to the server") : null}
-                {shot.kind === "refused" || shot.kind === "busy" || shot.kind === "lost" ? (
-                  <span className="text-destructive">{shot.reason}</span>
-                ) : null}
-              </div>
-              {showing ? (
-                <Text kind="note" as="p" className="mt-2">
-                  {L("The connection to the server is closed as soon as the view is finished. An open connection keeps part of the server reserved, even while it computes nothing.")}
-                </Text>
-              ) : null}
-              {drifted && tile ? (
-                <Text kind="warning" as="p" className="mt-2">
-                  {L("The view moved after the server drew it, so that picture is hidden. Pressing 'Draw on the server' draws the new view.")}
-                </Text>
-              ) : null}
-            </section>
-          ) : null}
-
-          <Equations system={system} />
-        </>}
-
-        output={<>
-          <section
-            ref={stage}
-            data-slot="plot"
-            className="relative h-[min(620px,calc(100vh-12rem))] overflow-hidden"
-          >
-            <Escape
-              kind="mandelbrot"
-              cx={0}
-              cy={0}
-              centre={centre}
-              span={span}
-              iters={iters}
-              radius={2}
-              shift={shift}
-              ramp={palette.ramp}
-              body={palette.roles[1] ?? palette.ink}
-              className="h-full w-full"
-              onPick={(x, y) => {
-                setCentre([x, y]);
-                setStale(true);
-              }}
-              fine={fine}
-              fineFactor={factor}
-              fineIters={Math.round(iters * 1.6)}
-              onDetail={setDetail}
-            />
-            {showing ? (
-              <DeepView
-                tile={tile}
-                stage={shot}
-                className="pointer-events-none absolute inset-0"
-              />
-            ) : null}
-          </section>
-          <SaveImage stage={stage} name="mandelbrot" />
-          <Readout
-            rows={[
-              [L("Half the width of the view"), span.toExponential(3)],
-              [L("Centre of the view"), `${centre[0].toFixed(8)}, ${centre[1].toFixed(8)}`],
-              [L("Most steps per point"), showing && tile ? String(tile.iters) : String(iters)],
-              [
-                L("Pixels computed"),
-                detail
-                  ? L("{{w}} by {{h}}, {{mp}} million in all", { w: detail.width, h: detail.height, mp: (detail.pixels / 1e6).toFixed(1) })
-                  : "-",
-              ],
-              [L("Detail compared with the screen"), detail ? L("{{f}} times the screen", { f: detail.factor.toFixed(1) }) : "-"],
-              [L("Computed by"), showing ? L("The server, with extra digits") : L("The graphics card of this device")],
-              [
-                L("Last pass from the server"),
-                showing && tile ? L("{{w}} by {{h}} points, each covering {{step}} by {{step}} pixels", { w: tile.width, h: tile.height, step: tile.step }) : "-",
-              ],
-            ]}
-          />
-        </>}
-      />
-    </div>
-  );
+  const head = { title: pageTitle(PAGE, system?.name ?? pageText(PAGE, "title")), where: pageText(PAGE, "where"), job: pageText(PAGE, "question"), lead: pageText(PAGE, "leads") };
+  // a figure of Julia that was drawn coarse while its c moved is worked out sharp once it has stopped: the plots are told to draw again, whether or not the clock is running
+  useEffect(() => MOVING.onSharp(() => window.dispatchEvent(new Event("retone"))), []);
+  return <MandelbrotExperiment system={system} head={head} story={<StoryOf steps={STORY} scene={adapter} act={storyAct} pointer={pointer} />} />;
 }

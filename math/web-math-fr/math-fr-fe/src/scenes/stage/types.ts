@@ -33,6 +33,8 @@ export type CustomItem<P extends string = string> = {
   defaults?: { [K in P]?: number };
   draw: (ctx: Ctx, p: Record<P, number>) => void;
   marks?: (ctx: Ctx, p: Record<P, number>) => Mark[];
+  /** drawn before every item that is not `under`, whatever the order the items were named in: a heavy picture that the items of the scene stand over */
+  under?: boolean;
 };
 /**
  * a picture under the canvas, such as a solid in three dimensions: nothing is drawn here, its held values are read

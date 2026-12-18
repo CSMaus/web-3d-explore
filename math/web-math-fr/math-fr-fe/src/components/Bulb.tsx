@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { frag, vert } from "@/gl/bulb.glsl";
+import { makeBulbUniforms, setBulbUniforms } from "@/gl/bulbUniforms";
 import type { Palette } from "@/lib/palettes";
 import { useLook } from "@/lib/store";
 
@@ -8,7 +9,6 @@ const PERIOD_MS = 42000;
 const SCALE_MIN = 0.65;
 const SCALE_MAX = 1;
 const RATIO_CAP = 2;
-const STEPS_FIXED = 110;
 const TARGET_MS = 22;
 const TAU = Math.PI * 2;
 
@@ -51,11 +51,6 @@ const DEFAULTS = {
   elevation: 0.45,
 };
 
-function toVec(hex: string) {
-  const c = new THREE.Color(hex);
-  return new THREE.Vector3(c.r, c.g, c.b);
-}
-
 export function Bulb({ className, view = "solid", palette, light = "#9fe3ff", ...given }: BulbProps) {
   const host = useRef<HTMLDivElement | null>(null);
   const stored = useLook((s) => s.palette);
@@ -96,26 +91,7 @@ export function Bulb({ className, view = "solid", palette, light = "#9fe3ff", ..
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
 
-    const uniforms = {
-      uSize: { value: new THREE.Vector2(1, 1) },
-      uPhase: { value: 0 },
-      uSteps: { value: STEPS_FIXED },
-      uRamp: { value: [0, 0, 0, 0, 0].map(() => new THREE.Vector3()) },
-      uBack: { value: new THREE.Vector3() },
-      uPower: { value: DEFAULTS.power },
-      uInner: { value: DEFAULTS.inner },
-      uZoom: { value: DEFAULTS.zoom },
-      uPulse: { value: DEFAULTS.pulse },
-      uSpin: { value: 0 },
-      uElev: { value: DEFAULTS.elevation },
-      uKey: { value: DEFAULTS.keyLight },
-      uFill: { value: DEFAULTS.fill },
-      uShine: { value: DEFAULTS.shine },
-      uGlow: { value: DEFAULTS.glow },
-      uHaze: { value: DEFAULTS.haze },
-      uContour: { value: 0 },
-      uLight: { value: new THREE.Vector3(1, 1, 1) },
-    };
+    const uniforms = makeBulbUniforms(DEFAULTS);
 
     const scene = new THREE.Scene();
     const camera = new THREE.Camera();
@@ -175,27 +151,12 @@ export function Bulb({ className, view = "solid", palette, light = "#9fe3ff", ..
       }
 
       const phase = moving ? ((now - started) % p.period) / p.period : 0;
-      uniforms.uPhase.value = phase;
       // a bulb of whole power n looks the same after 1/(n - 1) of a turn about its axis, since each
       // step multiplies the angle by n and adds the point's own angle back; one period turns it by
       // exactly that much, so the wrap at the end of a period lands on the same view. a power that
       // is not whole has no such repeat, and then one period is a whole turn
       const fold = Number.isInteger(p.power) && p.power > 1 ? p.power - 1 : 1;
-      uniforms.uSpin.value = moving ? (phase * TAU) / fold : p.azimuth;
-      uniforms.uElev.value = p.elevation;
-      uniforms.uPower.value = p.power;
-      uniforms.uInner.value = p.inner;
-      uniforms.uZoom.value = p.zoom;
-      uniforms.uPulse.value = p.pulse;
-      uniforms.uKey.value = p.keyLight;
-      uniforms.uFill.value = p.fill;
-      uniforms.uShine.value = p.shine;
-      uniforms.uGlow.value = p.glow;
-      uniforms.uHaze.value = p.haze;
-      uniforms.uContour.value = p.contour;
-      uniforms.uLight.value.copy(toVec(p.light));
-      p.ramp.slice(0, 5).forEach((hex, i) => uniforms.uRamp.value[i].copy(toVec(hex)));
-      uniforms.uBack.value.copy(toVec(p.back));
+      setBulbUniforms(uniforms, { ...p, spin: moving ? (phase * TAU) / fold : p.azimuth, phase });
 
       renderer.render(scene, camera);
       dirty.current = false;
